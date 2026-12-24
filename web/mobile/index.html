@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e1e" />
+  <title>Partydea — Mando Móvil</title>
+  <link rel="stylesheet" href="/mobile/styles.css" />
+</head>
+<body>
+  <header class="m-header">
+    <div class="m-brand">🎉 <span>PARTYDEA</span></div>
+    <div class="m-header-right">
+      <span id="m-ping" class="ping-pill">Conectando...</span>
+      <button id="btn-open-meditor" class="icon-btn" title="Añadir o sugerir contenido">✏️</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: JOIN OR RECLAIM SLOT -->
+  <main id="view-join" class="m-main">
+    <section id="reclaim-box" class="card reclaim-card hidden">
+      <h3>🔄 ¿Te desconectaste? Recupera tu puesto</h3>
+      <p class="small">Toca tu personaje para volver sin perder puntos ni progreso:</p>
+      <div id="reclaim-list" class="reclaim-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Entrar a la Fiesta</h2>
+      <label class="m-label" for="input-name">Tu apodo</label>
+      <input type="text" id="input-name" class="m-input" maxlength="16" placeholder="Ej: Dani, Lucía..." autocomplete="off" />
+
+      <label class="m-label">Elige tu personaje</label>
+      <div id="avatar-picker" class="avatar-grid"></div>
+
+      <button id="btn-join" class="m-btn primary lg">🚀 ¡ENTRAR A LA SALA!</button>
+    </section>
+  </main>
+
+  <!-- VIEW 2: ACTIVE CONTROLLER -->
+  <main id="view-controller" class="m-main hidden">
+    <div class="player-bar">
+      <div class="pb-left">
+        <span id="pb-avatar" class="pb-av">🦊</span>
+        <div>
+          <strong id="pb-name">Jugador</strong>
+          <small id="pb-status">En sala</small>
+        </div>
+      </div>
+      <div class="pb-score" id="pb-score">0 pts</div>
+    </div>
+
+    <div id="controller-stage" class="controller-stage"></div>
+  </main>
+
+  <!-- MOBILE CONTENT EDITOR & SUGGESTIONS MODAL -->
+  <div id="m-editor-modal" class="m-modal hidden">
+    <div class="m-modal-card">
+      <div class="m-modal-head">
+        <h3>✏️ Contenido desde el móvil</h3>
+        <button id="btn-close-meditor" class="icon-btn">✕</button>
+      </div>
+      <div class="m-tabs">
+        <button id="mtab-add" class="m-tab active">➕ Añadir a la TV</button>
+        <button id="mtab-sug" class="m-tab">💡 Sugerir idea</button>
+      </div>
+
+      <div id="mpane-add">
+        <label class="m-label">Juego</label>
+        <select id="med-game" class="m-input">
+          <option value="buzz">⚡ Buzz! (Pregunta)</option>
+          <option value="impostor">🕵️ Impostor (Palabra)</option>
+          <option value="most_likely">👉 ¿Quién es más probable?</option>
+          <option value="pinturillo">🎨 Pinturillo (Palabra)</option>
+          <option value="drink">🍻 Drink! (Reto / Yo nunca)</option>
+        </select>
+        <label class="m-label" id="med-main-lbl">Texto / Pregunta</label>
+        <input type="text" id="med-main" class="m-input" placeholder="Escribe aquí..." />
+        <div id="med-extra"></div>
+        <button id="btn-med-send" class="m-btn primary">💾 Enviar a la TV</button>
+        <div id="med-msg" class="m-feedback"></div>
+      </div>
+
+      <div id="mpane-sug" class="hidden">
+        <label class="m-label">Juego</label>
+        <select id="msug-game" class="m-input">
+          <option value="Buzz!">⚡ Buzz!</option>
+          <option value="El Impostor">🕵️ El Impostor</option>
+          <option value="¿Quién es más probable?">👉 ¿Quién es más probable?</option>
+          <option value="Pinturillo">🎨 Pinturillo</option>
+          <option value="Drink!">🍻 Drink!</option>
+          <option value="Nuevo Modo">✨ Nuevo modo</option>
+        </select>
+        <label class="m-label">Tu sugerencia</label>
+        <textarea id="msug-text" rows="3" class="m-input" placeholder="Escribe tu idea para futuras actualizaciones..."></textarea>
+        <button id="btn-msug-send" class="m-btn primary">📨 Enviar sugerencia</button>
+        <a id="btn-msug-gh" class="m-btn secondary hidden" target="_blank" rel="noopener">🐙 Abrir en GitHub Issues</a>
+        <div id="msug-msg" class="m-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/mobile/app.js"></script>
+</body>
+</html>

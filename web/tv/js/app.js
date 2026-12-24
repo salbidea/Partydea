@@ -1,0 +1,987 @@
+/**
+ * Partydea Smart TV Main Controller
+ * Manages Intro, Main Menu, Game Modes, Unified Lobby, Active Games,
+ * Content Editor, Step-by-Step Help Wizard, Settings & GitHub Updater,
+ * WebSocket Hub connection, and the Global 2-Second OK Hold QR & Slot Recovery Overlay.
+ */
+(function () {
+  const AVATARS = ["🦊", "🐼", "🐸", "🦁", "🐙", "🦄", "🤖", "👽", "🐯", "🐧", "🐲", "🦖"];
+  const COLORS = ["#ff3d71", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#3b82f6", "#f97316"];
+
+  const MAIN_PREVIEWS = {
+    play: {
+      emoji: "🎉",
+      pill: "✨ 7 MODOS DE FIESTA",
+      title: "Convierte tu TV en el centro de la fiesta",
+      desc: "Buzz! ultrarrápido, El Impostor, ¿Quién es más probable?, Pueblo Duerme, Pinturillo/Gartic, Popurrí y Drink!",
+    },
+    editor: {
+      emoji: "✏️",
+      pill: "📦 TU PROPIA FIESTA",
+      title: "Personaliza preguntas, palabras y retos",
+      desc: "Añade contenido propio desde la TV o el móvil y envía sugerencias directas a la lista oficial.",
+    },
+    help: {
+      emoji: "📱",
+      pill: "⚡ SIN INSTALAR NADA",
+      title: "Enlaza los móviles en 5 segundos",
+      desc: "Te explicamos paso a paso cómo conectar cada móvil al Wi-Fi y cómo recuperar jugadores desconectados.",
+    },
+    settings: {
+      emoji: "⚙️",
+      pill: "🚀 ACTUALIZABLE DESDE GITHUB",
+      title: "Ajusta audio, temas y busca actualizaciones",
+      desc: "Modifica volúmenes en tiempo real, activa filtro familiar y descarga la última APK desde tu GitHub.",
+    },
+  };
+
+  const HELP_STEPS = [
+    {
+      visual: "📶",
+      title: "Paso 1: Mismo Wi-Fi",
+      body: "Asegúrate de que tu Smart TV y los móviles de los jugadores estén conectados a la misma red Wi-Fi (o al punto de acceso de un móvil).",
+      tip: "💡 Al ir todo por red local, el tiempo de respuesta en Buzz! y Pinturillo es casi instantáneo.",
+    },
+    {
+      visual: "📷",
+      title: "Paso 2: Escanea el código QR",
+      body: "Abre la cámara de cualquier móvil y apunta al código QR que aparece en la TV. Se abrirá el mando directamente en el navegador, sin instalar nada.",
+      tip: "💡 Si prefieres, también puedes escribir la dirección web que aparece debajo del QR.",
+    },
+    {
+      visual: "🦊",
+      title: "Paso 3: Elige nombre y personaje",
+      body: "En tu móvil escribe tu apodo y elige un avatar. Al pulsar Entrar aparecerás automáticamente en la sala de la TV.",
+      tip: "💡 Puedes jugar desde 1 persona (modo pruebas/Buzz) hasta 12 amigos a la vez.",
+    },
+    {
+      visual: "⏱️",
+      title: "Paso 4: ¿Alguien se desconectó? Mantén OK 2 segundos",
+      body: "En CUALQUIER pantalla o en mitad de una partida, mantén pulsado el botón OK del mando más de 2 segundos para desplegar el QR y la lista de huecos activos.",
+      tip: "🔥 Al volver a escanear el QR, el jugador toca su personaje y recupera al instante su puesto, rol y puntuación.",
+    },
+    {
+      visual: "🎉",
+      title: "Paso 5: ¡A jugar y crear contenido!",
+      body: "Elige un modo en Jugar (o prueba Popurrí y Drink! para previas). En Editor de contenido podéis añadir bromas internas del grupo desde vuestros móviles.",
+      tip: "🚀 ¡Pulsa Finalizar para volver al menú y empezar la fiesta!",
+    },
+  ];
+
+  class PartyApp {
+    constructor() {
+      this.info = {
+        appName: "Partydea",
+        version: "1.0.0",
+        versionCode: 1,
+        githubRepo: "salbidea/Partydea",
+        joinUrl: location.origin + "/play",
+        platform: "desktop",
+      };
+      this.screen = "intro";
+      this.prevScreenBeforeModal = null;
+      this.modalOpen = false;
+
+      // Players / Slots state (preserves score, sips, avatar even when disconnected!)
+      this.players = [];
+      this.nextSlot = 1;
+
+      // Lobby state
+      this.selectedGame = null;
+      this.lobbyConfigIdx = 0;
+
+      // Help wizard state
+      this.helpIdx = 0;
+
+      // Update state
+      this.latestRelease = null;
+
+      // WebSocket
+      this.ws = null;
+      this.runner = new window.PartyGameRunner(this);
+    }
+
+    async init() {
+      // Load server info (/api/info)
+      try {
+        const res = await fetch("/api/info");
+        if (res.ok) this.info = { ...this.info, ...(await res.json()) };
+      } catch (_) {}
+
+      await window.PartyContent.load(this.info);
+      window.PartyContent.onChange = () => this.onStoreUpdated();
+
+      this.applySettingsToRuntime();
+      this.bindUI();
+      this.renderModesGrid();
+      this.renderEditorLists();
+      this.renderHelpStep();
+      this.connectWebSocket();
+
+      document.getElementById("main-version").textContent = `Smart TV Party · v${this.info.version}`;
+      document.getElementById("settings-ver-pill").textContent = `v${this.info.version}`;
+
+      window.PartyDPad.init({
+        onBack: () => this.handleBack(),
+        onLongPressOk: () => this.toggleSessionModal(true),
+      });
+
+      // Play intro animation then transition smoothly to main menu
+      setTimeout(() => {
+        if (window.PartyAudio) window.PartyAudio.playIntro();
+      }, 200);
+
+      this._introTimer = setTimeout(() => {
+        if (this.screen === "intro") this.goTo("main");
+      }, 2400);
+
+      // Allow skipping intro immediately on any key/click
+      const skipIntro = () => {
+        if (this.screen === "intro") {
+          clearTimeout(this._introTimer);
+          this.goTo("main");
+        }
+      };
+      window.addEventListener("keydown", skipIntro, { once: true });
+      document.getElementById("screen-intro").addEventListener("click", skipIntro, { once: true });
+
+      // Listen for native Android TV APK download progress events
+      window.onPartydeaUpdateProgress = (pct, statusMsg) => {
+        const bar = document.getElementById("update-progress");
+        const fill = document.getElementById("update-progress-fill");
+        const st = document.getElementById("update-status");
+        if (bar) bar.classList.remove("hidden");
+        if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        if (st && statusMsg) st.textContent = statusMsg;
+      };
+    }
+
+    // ==================== WEBSOCKET HUB ====================
+    connectWebSocket() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${proto}//${location.host}/ws`;
+      try {
+        this.ws = new WebSocket(wsUrl);
+      } catch (_) {
+        setTimeout(() => this.connectWebSocket(), 2000);
+        return;
+      }
+
+      this.ws.onopen = () => {
+        this.wsSend({ type: "hello", role: "tv" });
+      };
+
+      this.ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          this.handleWSMessage(msg);
+        } catch (_) {}
+      };
+
+      this.ws.onclose = () => {
+        setTimeout(() => this.connectWebSocket(), 1800);
+      };
+    }
+
+    wsSend(obj) {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.send(JSON.stringify(obj));
+      }
+    }
+
+    sendToPlayer(player, msg) {
+      if (!player || !player.clientId) return;
+      this.wsSend({ ...msg, toClientId: player.clientId });
+    }
+
+    broadcastMobileState(stateObj) {
+      this.wsSend({ type: "game_state", ...stateObj });
+    }
+
+    handleWSMessage(msg) {
+      const t = msg.type;
+      if (t === "mobile_connected") {
+        // Auto-rejoin if token matches an existing player slot!
+        const existing = msg.token ? this.players.find((p) => p.token === msg.token) : null;
+        if (existing) {
+          existing.clientId = msg.clientId;
+          existing.connected = true;
+          if (window.PartyAudio) window.PartyAudio.playJoin();
+          this.sendJoinedPayload(existing, true);
+          this.refreshPlayersUI();
+          return;
+        }
+        // Otherwise send room snapshot including any disconnected slots they can reclaim!
+        this.wsSend({
+          type: "room_info",
+          toClientId: msg.clientId,
+          appName: this.info.appName,
+          githubRepo: window.PartyContent.settings.githubRepo,
+          slots: this.getPublicSlots(),
+        });
+        return;
+      }
+
+      if (t === "mobile_disconnected") {
+        const p = this.players.find((x) => x.clientId === msg.clientId || (msg.playerId && x.id === msg.playerId));
+        if (p) {
+          p.connected = false;
+          p.clientId = null;
+          if (window.PartyAudio) window.PartyAudio.playLeave();
+          this.refreshPlayersUI();
+          this.broadcastRoomSlots();
+        }
+        return;
+      }
+
+      if (t === "join_new") {
+        const name = String(msg.name || "Jugador").trim().slice(0, 16) || `Jugador ${this.nextSlot}`;
+        const avatar = msg.avatar || AVATARS[(this.nextSlot - 1) % AVATARS.length];
+        const color = COLORS[(this.nextSlot - 1) % COLORS.length];
+        const token = msg.token || "tok_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        const player = {
+          id: "p" + this.nextSlot,
+          slot: this.nextSlot++,
+          name,
+          avatar,
+          color,
+          token,
+          score: 0,
+          sips: 0,
+          alive: true,
+          bot: false,
+          connected: true,
+          clientId: msg.clientId,
+        };
+        this.players.push(player);
+        if (window.PartyAudio) window.PartyAudio.playJoin();
+        this.sendJoinedPayload(player, false);
+        this.refreshPlayersUI();
+        this.broadcastRoomSlots();
+        return;
+      }
+
+      if (t === "reclaim_slot") {
+        const slotPlayer = this.players.find((p) => p.id === msg.playerId);
+        if (slotPlayer) {
+          slotPlayer.clientId = msg.clientId;
+          slotPlayer.connected = true;
+          slotPlayer.bot = false;
+          if (msg.token) slotPlayer.token = msg.token;
+          if (window.PartyAudio) window.PartyAudio.playJoin();
+          this.sendJoinedPayload(slotPlayer, true);
+          this.refreshPlayersUI();
+          this.broadcastRoomSlots();
+        }
+        return;
+      }
+
+      if (t === "player_action") {
+        const p = this.players.find((x) => x.clientId === msg.clientId || x.id === msg.playerId);
+        if (p) this.runner.handleAction(p, msg);
+        return;
+      }
+
+      if (t === "mobile_add_content") {
+        const { game, item } = msg;
+        if (game && item) {
+          window.PartyContent.addCustomItem(game, item).then(() => {
+            if (window.PartyAudio) window.PartyAudio.playCorrect();
+            this.wsSend({ type: "content_ack", toClientId: msg.clientId, ok: true, message: "¡Añadido a la TV!" });
+          });
+        }
+        return;
+      }
+
+      if (t === "mobile_suggest") {
+        window.PartyContent.addSuggestion({
+          game: msg.game,
+          author: msg.author,
+          text: msg.text,
+        }).then((res) => {
+          const ghUrl = window.PartyContent.buildGithubIssueUrl(msg.game, msg.text, msg.author);
+          this.wsSend({
+            type: "suggest_ack",
+            toClientId: msg.clientId,
+            ok: res.ok,
+            sentRemote: res.entry && res.entry.sentRemote,
+            githubIssueUrl: ghUrl,
+          });
+        });
+      }
+    }
+
+    sendJoinedPayload(player, reclaimed) {
+      this.sendToPlayer(player, {
+        type: "joined_ok",
+        playerId: player.id,
+        token: player.token,
+        name: player.name,
+        avatar: player.avatar,
+        color: player.color,
+        score: player.score,
+        reclaimed,
+        githubRepo: window.PartyContent.settings.githubRepo,
+      });
+      if (this.runner.active) {
+        this.runner.syncPlayer(player);
+      } else {
+        this.sendToPlayer(player, {
+          type: "game_state",
+          view: "lobby",
+          gameName: this.selectedGame ? this.selectedGame.name : "Partydea",
+          score: player.score,
+        });
+      }
+    }
+
+    getPublicSlots() {
+      return this.players.map((p) => ({
+        id: p.id,
+        slot: p.slot,
+        name: p.name,
+        avatar: p.avatar,
+        color: p.color,
+        score: p.score,
+        connected: p.connected,
+        bot: p.bot,
+      }));
+    }
+
+    broadcastRoomSlots() {
+      this.wsSend({ type: "slots_update", slots: this.getPublicSlots() });
+    }
+
+    getActivePlayers() {
+      return this.players;
+    }
+
+    getPlayerById(id) {
+      return this.players.find((p) => p.id === id);
+    }
+
+    addDemoBot() {
+      const idx = this.nextSlot;
+      const bot = {
+        id: "p" + idx,
+        slot: this.nextSlot++,
+        name: "Bot " + idx,
+        avatar: AVATARS[(idx - 1) % AVATARS.length],
+        color: COLORS[(idx - 1) % COLORS.length],
+        token: "bot_" + idx,
+        score: 0,
+        sips: 0,
+        alive: true,
+        bot: true,
+        connected: true,
+        clientId: null,
+      };
+      this.players.push(bot);
+      if (window.PartyAudio) window.PartyAudio.playJoin();
+      this.refreshPlayersUI();
+    }
+
+    removePlayerSlot(playerId) {
+      const p = this.getPlayerById(playerId);
+      if (p && p.clientId) {
+        this.sendToPlayer(p, { type: "kicked" });
+      }
+      this.players = this.players.filter((x) => x.id !== playerId);
+      this.refreshPlayersUI();
+      this.broadcastRoomSlots();
+    }
+
+    // ==================== NAVIGATION ====================
+    goTo(screenName) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      const target = document.getElementById(`screen-${screenName}`);
+      if (!target) return;
+      target.classList.add("active");
+      this.screen = screenName;
+
+      if (screenName === "lobby") {
+        this.renderLobby();
+      } else if (screenName === "editor") {
+        this.renderEditorFields();
+        this.renderEditorLists();
+      } else if (screenName === "settings") {
+        this.renderSettingsUI();
+      } else if (screenName === "help") {
+        this.renderHelpStep();
+      }
+
+      if (!this.modalOpen) {
+        window.PartyDPad.setScope(`#screen-${screenName}`, true);
+      }
+    }
+
+    handleBack() {
+      if (this.modalOpen) {
+        this.toggleSessionModal(false);
+        return;
+      }
+      if (this.screen === "modes" || this.screen === "editor" || this.screen === "help" || this.screen === "settings") {
+        this.goTo("main");
+      } else if (this.screen === "lobby") {
+        this.goTo("modes");
+      } else if (this.screen === "game") {
+        this.exitGameToModes();
+      }
+    }
+
+    exitGameToModes() {
+      this.runner.stop(true);
+      this.goTo("modes");
+    }
+
+    // ==================== GLOBAL 2-SECOND OK HOLD MODAL ====================
+    toggleSessionModal(forceOpen) {
+      const next = typeof forceOpen === "boolean" ? forceOpen : !this.modalOpen;
+      const modal = document.getElementById("modal-session");
+      if (next) {
+        this.modalOpen = true;
+        this.prevScreenBeforeModal = `#screen-${this.screen}`;
+        modal.classList.remove("hidden");
+        this.renderSessionModal();
+        window.PartyDPad.setScope("#modal-session", true);
+      } else {
+        this.modalOpen = false;
+        modal.classList.add("hidden");
+        window.PartyDPad.setScope(this.prevScreenBeforeModal || `#screen-${this.screen}`, true);
+      }
+    }
+
+    renderSessionModal() {
+      const url = this.info.joinUrl;
+      document.getElementById("modal-join-url").textContent = url;
+      window.PartyQR.renderToCanvas(document.getElementById("modal-qr-canvas"), url, { size: 240 });
+      document.getElementById("modal-slot-count").textContent = String(this.players.length);
+
+      const list = document.getElementById("modal-slots-list");
+      if (this.players.length === 0) {
+        list.innerHTML = `<div class="list-item"><div><strong>Aún no hay jugadores conectados</strong><small>Escanea el código QR de la izquierda con tu móvil para unirte.</small></div></div>`;
+        return;
+      }
+      list.innerHTML = this.players
+        .map(
+          (p) => `
+        <div class="slot-row ${p.connected ? "" : "disconnected"}" style="--pcol:${p.color}">
+          <div class="slot-left">
+            <span class="slot-av">${p.avatar}</span>
+            <div>
+              <strong>Puesto #${p.slot} · ${this._esc(p.name)}</strong>
+              <div class="small-muted">🏆 ${p.score} pts ${p.sips ? `· 🍺 ${p.sips} tragos` : ""}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="slot-status ${p.connected ? "online" : "offline"}">
+              ${p.bot ? "🤖 Bot" : p.connected ? "🟢 Conectado" : "🟠 Desconectado (Hueco listo)"}
+            </span>
+            <button class="tv-btn danger sm focusable" data-kick="${p.id}">Quitar</button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      list.querySelectorAll("[data-kick]").forEach((btn) => {
+        btn.onclick = () => this.removePlayerSlot(btn.dataset.kick);
+      });
+    }
+
+    // ==================== RENDERERS ====================
+    refreshPlayersUI() {
+      const online = this.players.filter((p) => p.connected).length;
+      const total = this.players.length;
+      const hudText = `${online}/${total} jugadores`;
+      document.getElementById("hud-players-count").textContent = total === 0 ? "0 jugadores" : hudText;
+      document.getElementById("modes-players-pill").textContent = `👥 ${online} conectados`;
+      document.getElementById("hero-players-status").textContent =
+        total === 0
+          ? "0 jugadores conectados · Mantén OK 2s para ver QR"
+          : `${online} de ${total} jugadores conectados · Mantén OK 2s para QR y huecos`;
+
+      if (this.screen === "lobby") this.renderLobbyPlayers();
+      if (this.modalOpen) this.renderSessionModal();
+    }
+
+    renderModesGrid() {
+      const grid = document.getElementById("modes-grid");
+      grid.innerHTML = window.PARTY_GAMES.map(
+        (g, i) => `
+        <button class="mode-card focusable ${g.extra ? "extra" : ""}" data-game="${g.id}" ${i === 0 ? 'data-autofocus="true"' : ""}>
+          <div class="mode-card-top">
+            <div class="mode-ico" style="--accent-bg:${g.accent}33">${g.icon}</div>
+            <span class="mode-badge">${this._esc(g.tag)}</span>
+          </div>
+          <h3>${this._esc(g.name)}</h3>
+          <p>${this._esc(g.desc)}</p>
+          <div class="mode-meta">
+            <span>👥 ${g.playersLabel}</span>
+            <span>⏱ ${g.duration}</span>
+          </div>
+        </button>
+      `
+      ).join("");
+
+      grid.querySelectorAll(".mode-card").forEach((btn) => {
+        btn.onclick = () => {
+          this.selectedGame = window.PARTY_GAMES.find((g) => g.id === btn.dataset.game);
+          this.lobbyConfigIdx = 0;
+          this.goTo("lobby");
+        };
+      });
+    }
+
+    renderLobby() {
+      const g = this.selectedGame || window.PARTY_GAMES[0];
+      document.getElementById("lobby-game-icon").textContent = g.icon;
+      document.getElementById("lobby-game-icon").style.setProperty("--lobby-accent", g.accent);
+      document.getElementById("lobby-game-name").textContent = g.name;
+      document.getElementById("lobby-game-desc").textContent = g.desc;
+      document.getElementById("lobby-game-tag").textContent = g.tag;
+      document.getElementById("lobby-min-hint").textContent = `Recomendado: ${g.playersLabel}`;
+      document.getElementById("lobby-config-label").textContent = `${g.configLabel}:`;
+
+      const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
+      document.getElementById("btn-lobby-config").textContent = `◀ ${opt.label} ▶`;
+
+      const url = this.info.joinUrl;
+      document.getElementById("lobby-join-url").textContent = url;
+      window.PartyQR.renderToCanvas(document.getElementById("lobby-qr-canvas"), url, { size: 220 });
+      this.renderLobbyPlayers();
+    }
+
+    renderLobbyPlayers() {
+      const list = document.getElementById("lobby-players-list");
+      document.getElementById("lobby-player-count").textContent = String(this.players.length);
+      if (this.players.length === 0) {
+        list.innerHTML = `<div class="player-chip offline"><span class="p-av">📱</span><div><div class="p-name">Esperando móviles...</div><div class="p-sub">Escanea el QR o añade un Bot de prueba</div></div></div>`;
+        return;
+      }
+      list.innerHTML = this.players
+        .map(
+          (p) => `
+        <div class="player-chip ${p.connected ? "" : "offline"}" style="--pcol:${p.color}">
+          <span class="p-av">${p.avatar}</span>
+          <div>
+            <div class="p-name">${this._esc(p.name)}</div>
+            <div class="p-sub">${p.connected ? `🏆 ${p.score} pts` : "🟠 Desconectado"}</div>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    // ==================== CONTENT EDITOR ====================
+    renderEditorFields() {
+      const game = document.getElementById("ed-game-select").value;
+      const extra = document.getElementById("ed-extra-fields");
+      const label = document.getElementById("ed-main-label");
+
+      if (game === "buzz") {
+        label.textContent = "Pregunta de trivia";
+        extra.innerHTML = `
+          <div class="form-row"><label>Opción A (Correcta)</label><input type="text" id="ed-opt-0" class="tv-input focusable" placeholder="Respuesta correcta" /></div>
+          <div class="form-row"><label>Opción B</label><input type="text" id="ed-opt-1" class="tv-input focusable" placeholder="Opción falsa 1" /></div>
+          <div class="form-row"><label>Opción C</label><input type="text" id="ed-opt-2" class="tv-input focusable" placeholder="Opción falsa 2" /></div>
+          <div class="form-row"><label>Opción D</label><input type="text" id="ed-opt-3" class="tv-input focusable" placeholder="Opción falsa 3" /></div>
+        `;
+      } else if (game === "impostor") {
+        label.textContent = "Palabra secreta";
+        extra.innerHTML = `
+          <div class="form-row"><label>Pista para el Impostor</label><input type="text" id="ed-hint" class="tv-input focusable" placeholder="Ej: Comida rápida" /></div>
+        `;
+      } else if (game === "most_likely") {
+        label.textContent = "Frase (¿Quién es más probable que...?)";
+        extra.innerHTML = "";
+      } else if (game === "pinturillo") {
+        label.textContent = "Palabra para dibujar";
+        extra.innerHTML = "";
+      } else if (game === "drink") {
+        label.textContent = "Texto del reto / Yo nunca";
+        extra.innerHTML = `
+          <div class="form-row"><label>Tragos (1 a 5)</label><input type="number" id="ed-sips" min="1" max="5" value="2" class="tv-input focusable" /></div>
+        `;
+      }
+    }
+
+    renderEditorLists() {
+      const customItems = window.PartyContent.getAllCustomFlat();
+      document.getElementById("ed-custom-count").textContent = String(customItems.length);
+      const cList = document.getElementById("ed-custom-list");
+      if (customItems.length === 0) {
+        cList.innerHTML = `<div class="list-item"><div><strong>Sin contenido propio todavía</strong><small>Añade tu primera pregunta o palabra usando el formulario o tu móvil.</small></div></div>`;
+      } else {
+        cList.innerHTML = customItems
+          .map((item) => {
+            const title = item.q || item.word || item.text || "Elemento";
+            return `
+            <div class="list-item">
+              <div>
+                <strong>[${item.game}] ${this._esc(title)}</strong>
+                <small>${item.hint ? `Pista: ${this._esc(item.hint)}` : item.sips ? `🍺 ${item.sips} tragos` : "Personalizado"}</small>
+              </div>
+              <button class="tv-btn danger sm focusable" data-del-game="${item.game}" data-del-id="${item.id}">🗑️</button>
+            </div>
+          `;
+          })
+          .join("");
+        cList.querySelectorAll("[data-del-id]").forEach((btn) => {
+          btn.onclick = () => window.PartyContent.removeCustomItem(btn.dataset.delGame, btn.dataset.delId);
+        });
+      }
+
+      const sugs = window.PartyContent.suggestions;
+      document.getElementById("sug-count").textContent = String(sugs.length);
+      const sList = document.getElementById("sug-list");
+      if (sugs.length === 0) {
+        sList.innerHTML = `<div class="list-item"><div><strong>Bandeja vacía</strong><small>Las sugerencias enviadas desde la TV o los móviles aparecerán aquí.</small></div></div>`;
+      } else {
+        sList.innerHTML = sugs
+          .map(
+            (s) => `
+          <div class="list-item">
+            <div>
+              <strong>[${this._esc(s.game)}] ${this._esc(s.text)}</strong>
+              <small>Por ${this._esc(s.author)} · ${this._esc(s.createdAt)} ${s.sentRemote ? "· ✅ Enviado online" : "· 💾 Local"}</small>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+    }
+
+    // ==================== HELP WIZARD ====================
+    renderHelpStep() {
+      const step = HELP_STEPS[this.helpIdx];
+      document.getElementById("help-step-pill").textContent = `Paso ${this.helpIdx + 1} de ${HELP_STEPS.length}`;
+      document.getElementById("help-visual").textContent = step.visual;
+      document.getElementById("help-title").textContent = step.title;
+      document.getElementById("help-body").textContent = step.body;
+      document.getElementById("help-tip").textContent = step.tip;
+
+      const dots = document.getElementById("help-dots");
+      dots.innerHTML = HELP_STEPS.map((_, i) => `<div class="help-dot ${i === this.helpIdx ? "active" : ""}"></div>`).join("");
+
+      const prevBtn = document.getElementById("btn-help-prev");
+      const nextBtn = document.getElementById("btn-help-next");
+      prevBtn.style.visibility = this.helpIdx === 0 ? "hidden" : "visible";
+      nextBtn.textContent = this.helpIdx === HELP_STEPS.length - 1 ? "✅ ¡Entendido! Ir al Menú" : "Siguiente →";
+    }
+
+    // ==================== SETTINGS & GITHUB UPDATER ====================
+    applySettingsToRuntime() {
+      const s = window.PartyContent.settings;
+      document.body.dataset.theme = s.theme || "neon";
+      if (window.PartyAudio) {
+        window.PartyAudio.setVolumes({
+          master: (s.masterVol ?? 80) / 100,
+          sfx: (s.sfxVol ?? 85) / 100,
+          music: (s.musicVol ?? 35) / 100,
+          musicEnabled: s.musicEnabled !== false,
+        });
+      }
+    }
+
+    renderSettingsUI() {
+      const s = window.PartyContent.settings;
+      document.getElementById("bar-master").style.width = `${s.masterVol}%`;
+      document.getElementById("val-master").textContent = `${s.masterVol}%`;
+      document.getElementById("bar-sfx").style.width = `${s.sfxVol}%`;
+      document.getElementById("val-sfx").textContent = `${s.sfxVol}%`;
+      document.getElementById("bar-music").style.width = `${s.musicEnabled ? s.musicVol : 0}%`;
+      document.getElementById("val-music").textContent = s.musicEnabled ? `${s.musicVol}%` : "OFF";
+
+      const speedMap = { fast: "Rápido", normal: "Normal", relaxed: "Relajado" };
+      const themeMap = { neon: "Neón Fiesta", retro: "Noche Retro", sunset: "Atardecer Pop" };
+      document.getElementById("val-speed").textContent = speedMap[s.roundSpeed] || "Normal";
+      document.getElementById("val-theme").textContent = themeMap[s.theme] || "Neón Fiesta";
+      document.getElementById("val-spicy").textContent = s.spicyFilter ? "Activado (Familiar)" : "Desactivado";
+
+      document.getElementById("set-github-repo").value = s.githubRepo || "";
+      document.getElementById("set-webhook").value = s.suggestionsWebhook || "";
+    }
+
+    onStoreUpdated() {
+      this.applySettingsToRuntime();
+      if (this.screen === "editor") this.renderEditorLists();
+      if (this.screen === "settings") this.renderSettingsUI();
+    }
+
+    async checkGithubUpdates() {
+      const repo = (window.PartyContent.settings.githubRepo || "").trim();
+      const st = document.getElementById("update-status");
+      const notes = document.getElementById("update-notes");
+      const installBtn = document.getElementById("btn-install-update");
+      installBtn.classList.add("hidden");
+
+      if (!repo || repo.includes("TU_USUARIO")) {
+        st.innerHTML = `⚠️ Configura primero tu repositorio de GitHub arriba (ej: <code>miusuario/Partydea</code>) y guarda.`;
+        return;
+      }
+
+      st.textContent = `🔍 Comprobando última versión en github.com/${repo}...`;
+      notes.textContent = "";
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rel = await res.json();
+        const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
+        const localVer = String(this.info.version || "1.0.0").replace(/^v/i, "");
+        const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
+
+        this.latestRelease = {
+          version: remoteVer || rel.tag_name,
+          apkUrl: apkAsset ? apkAsset.browser_download_url : rel.html_url,
+          apkName: apkAsset ? apkAsset.name : "Release",
+          isApk: Boolean(apkAsset),
+          htmlUrl: rel.html_url,
+        };
+
+        const isNewer = this.compareSemver(remoteVer, localVer) > 0;
+        if (isNewer) {
+          st.innerHTML = `🎉 <strong>¡Nueva versión disponible: v${this._esc(remoteVer)}!</strong> (Instalada: v${this._esc(localVer)})`;
+          notes.textContent = rel.body ? rel.body.slice(0, 260) : "Incluye mejoras y nuevos contenidos.";
+          installBtn.textContent = apkAsset ? `⬇️ Descargar e Instalar ${apkAsset.name}` : "🌐 Abrir Release en GitHub";
+          installBtn.classList.remove("hidden");
+        } else {
+          st.innerHTML = `✅ Estás al día con la última versión (<strong>v${this._esc(localVer)}</strong>).`;
+          notes.textContent = `Última publicación en GitHub: ${rel.tag_name || localVer}`;
+          if (apkAsset) {
+            installBtn.textContent = `🔄 Reinstalar ${apkAsset.name}`;
+            installBtn.classList.remove("hidden");
+          }
+        }
+      } catch (err) {
+        st.innerHTML = `❌ No se pudo consultar GitHub Releases (${this._esc(err.message)}). Revisa el nombre del repo y que exista al menos una Release publicada.`;
+      }
+    }
+
+    installLatestUpdate() {
+      if (!this.latestRelease) return;
+      if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallApk === "function" && this.latestRelease.isApk) {
+        document.getElementById("update-status").textContent = "⬇️ Descargando actualización APK...";
+        document.getElementById("update-progress").classList.remove("hidden");
+        window.AndroidBridge.downloadAndInstallApk(this.latestRelease.apkUrl);
+      } else {
+        window.open(this.latestRelease.apkUrl || this.latestRelease.htmlUrl, "_blank");
+      }
+    }
+
+    compareSemver(a, b) {
+      const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
+      const pb = String(b || "0").split(".").map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < 3; i++) {
+        if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+        if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+      }
+      return 0;
+    }
+
+    // ==================== EVENT BINDINGS ====================
+    bindUI() {
+      // Main menu buttons + dynamic right artwork preview
+      document.querySelectorAll(".menu-btn").forEach((btn) => {
+        btn.addEventListener("tvfocus", () => {
+          const p = MAIN_PREVIEWS[btn.dataset.preview];
+          if (!p) return;
+          document.getElementById("hero-svg-emoji").textContent = p.emoji;
+          document.getElementById("hero-pill").textContent = p.pill;
+          document.getElementById("hero-title").textContent = p.title;
+          document.getElementById("hero-desc").textContent = p.desc;
+        });
+      });
+
+      document.getElementById("nav-play").onclick = () => this.goTo("modes");
+      document.getElementById("nav-editor").onclick = () => this.goTo("editor");
+      document.getElementById("nav-help").onclick = () => { this.helpIdx = 0; this.goTo("help"); };
+      document.getElementById("nav-settings").onclick = () => this.goTo("settings");
+
+      // Back buttons
+      document.getElementById("btn-modes-back").onclick = () => this.goTo("main");
+      document.getElementById("btn-lobby-back").onclick = () => this.goTo("modes");
+      document.getElementById("btn-editor-back").onclick = () => this.goTo("main");
+      document.getElementById("btn-help-back").onclick = () => this.goTo("main");
+      document.getElementById("btn-settings-back").onclick = () => this.goTo("main");
+      document.getElementById("btn-game-exit").onclick = () => this.exitGameToModes();
+
+      // Lobby controls
+      const cfgBtn = document.getElementById("btn-lobby-config");
+      const cycleLobbyConfig = (delta) => {
+        const g = this.selectedGame || window.PARTY_GAMES[0];
+        this.lobbyConfigIdx = (this.lobbyConfigIdx + delta + g.configOptions.length) % g.configOptions.length;
+        const opt = g.configOptions[this.lobbyConfigIdx];
+        cfgBtn.textContent = `◀ ${opt.label} ▶`;
+      };
+      cfgBtn.onclick = () => cycleLobbyConfig(1);
+      cfgBtn.addEventListener("tvstep", (e) => cycleLobbyConfig(e.detail.delta));
+
+      document.getElementById("btn-lobby-add-bot").onclick = () => this.addDemoBot();
+      document.getElementById("btn-lobby-start").onclick = () => {
+        const g = this.selectedGame || window.PARTY_GAMES[0];
+        if (this.players.length === 0) {
+          // Auto-add 1 demo player so user can test immediately even without a phone
+          this.addDemoBot();
+        }
+        const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
+        this.goTo("game");
+        this.runner.start(g.id, opt.value);
+      };
+
+      // Editor tabs & save
+      document.getElementById("tab-editor-add").onclick = () => {
+        document.getElementById("editor-pane-add").classList.remove("hidden");
+        document.getElementById("editor-pane-suggest").classList.add("hidden");
+        document.getElementById("tab-editor-add").className = "tv-btn primary focusable";
+        document.getElementById("tab-editor-suggest").className = "tv-btn secondary focusable";
+      };
+      document.getElementById("tab-editor-suggest").onclick = () => {
+        document.getElementById("editor-pane-add").classList.add("hidden");
+        document.getElementById("editor-pane-suggest").classList.remove("hidden");
+        document.getElementById("tab-editor-add").className = "tv-btn secondary focusable";
+        document.getElementById("tab-editor-suggest").className = "tv-btn primary focusable";
+      };
+      document.getElementById("ed-game-select").onchange = () => this.renderEditorFields();
+
+      document.getElementById("btn-ed-save").onclick = async () => {
+        const game = document.getElementById("ed-game-select").value;
+        const mainText = document.getElementById("ed-main-text").value.trim();
+        const st = document.getElementById("ed-save-status");
+        if (!mainText) {
+          st.textContent = "⚠️ Escribe algo primero";
+          return;
+        }
+        let item = null;
+        if (game === "buzz") {
+          const opts = [0, 1, 2, 3].map((i) => (document.getElementById(`ed-opt-${i}`)?.value || "").trim() || `Opción ${i + 1}`);
+          item = { q: mainText, options: opts, answer: 0, cat: "Personalizada" };
+        } else if (game === "impostor") {
+          const hint = (document.getElementById("ed-hint")?.value || "").trim() || "Personalizada";
+          item = { word: mainText, hint, cat: "Personalizada" };
+        } else if (game === "most_likely") {
+          item = { text: mainText, spicy: false };
+        } else if (game === "pinturillo") {
+          item = { word: mainText, diff: "Personalizada" };
+        } else if (game === "drink") {
+          const sips = Number(document.getElementById("ed-sips")?.value) || 2;
+          item = { kind: "reto", text: mainText, sips, level: 1 };
+        }
+        await window.PartyContent.addCustomItem(game, item);
+        document.getElementById("ed-main-text").value = "";
+        st.textContent = "✅ ¡Guardado correctamente!";
+        setTimeout(() => (st.textContent = ""), 3000);
+      };
+
+      document.getElementById("btn-sug-send").onclick = async () => {
+        const game = document.getElementById("sug-game").value;
+        const author = document.getElementById("sug-author").value.trim() || "TV Host";
+        const text = document.getElementById("sug-text").value.trim();
+        const st = document.getElementById("sug-status");
+        if (!text) {
+          st.textContent = "⚠️ Escribe tu sugerencia";
+          return;
+        }
+        const res = await window.PartyContent.addSuggestion({ game, author, text });
+        if (res.ok) {
+          document.getElementById("sug-text").value = "";
+          st.textContent = res.entry.sentRemote ? "✅ ¡Enviado a tu Webhook y guardado!" : "✅ ¡Guardado en Bandeja! Escanea el QR para subirlo a GitHub Issues.";
+          const ghUrl = window.PartyContent.buildGithubIssueUrl(game, text, author);
+          const wrap = document.getElementById("sug-github-qr-wrap");
+          wrap.classList.remove("hidden");
+          window.PartyQR.renderToCanvas(document.getElementById("sug-qr-canvas"), ghUrl, { size: 140 });
+        }
+      };
+
+      // Help wizard navigation
+      document.getElementById("btn-help-prev").onclick = () => {
+        if (this.helpIdx > 0) {
+          this.helpIdx--;
+          this.renderHelpStep();
+        }
+      };
+      document.getElementById("btn-help-next").onclick = () => {
+        if (this.helpIdx < HELP_STEPS.length - 1) {
+          this.helpIdx++;
+          this.renderHelpStep();
+        } else {
+          this.goTo("main");
+        }
+      };
+
+      // Settings steppers
+      const stepVol = (key, delta) => {
+        const s = window.PartyContent.settings;
+        s[key] = Math.max(0, Math.min(100, (s[key] ?? 80) + delta * 10));
+        if (key === "musicVol") s.musicEnabled = s.musicVol > 0;
+        window.PartyContent.persist();
+      };
+      ["masterVol", "sfxVol", "musicVol"].forEach((key, idx) => {
+        const id = ["set-master", "set-sfx", "set-music"][idx];
+        const el = document.getElementById(id);
+        el.addEventListener("tvstep", (e) => stepVol(key, e.detail.delta));
+        el.onclick = () => {
+          if (key === "musicVol") {
+            window.PartyContent.settings.musicEnabled = !window.PartyContent.settings.musicEnabled;
+            window.PartyContent.persist();
+          } else {
+            stepVol(key, window.PartyContent.settings[key] >= 100 ? -10 : 1);
+          }
+        };
+      });
+
+      const cycleSetting = (key, values, delta = 1) => {
+        const s = window.PartyContent.settings;
+        const cur = values.indexOf(s[key]);
+        s[key] = values[(cur + delta + values.length) % values.length];
+        window.PartyContent.persist();
+      };
+
+      document.getElementById("set-speed").onclick = () => cycleSetting("roundSpeed", ["fast", "normal", "relaxed"], 1);
+      document.getElementById("set-speed").addEventListener("tvstep", (e) => cycleSetting("roundSpeed", ["fast", "normal", "relaxed"], e.detail.delta));
+
+      document.getElementById("set-theme").onclick = () => cycleSetting("theme", ["neon", "retro", "sunset"], 1);
+      document.getElementById("set-theme").addEventListener("tvstep", (e) => cycleSetting("theme", ["neon", "retro", "sunset"], e.detail.delta));
+
+      const toggleSpicy = () => {
+        window.PartyContent.settings.spicyFilter = !window.PartyContent.settings.spicyFilter;
+        window.PartyContent.persist();
+      };
+      document.getElementById("set-spicy").onclick = toggleSpicy;
+      document.getElementById("set-spicy").addEventListener("tvstep", toggleSpicy);
+
+      document.getElementById("btn-save-repo").onclick = async () => {
+        window.PartyContent.settings.githubRepo = document.getElementById("set-github-repo").value.trim();
+        window.PartyContent.settings.suggestionsWebhook = document.getElementById("set-webhook").value.trim();
+        await window.PartyContent.persist();
+        document.getElementById("update-status").textContent = "✅ Enlaces guardados correctamente.";
+      };
+
+      document.getElementById("btn-check-update").onclick = () => this.checkGithubUpdates();
+      document.getElementById("btn-install-update").onclick = () => this.installLatestUpdate();
+
+      // Modal close & HUD click
+      document.getElementById("btn-modal-close").onclick = () => this.toggleSessionModal(false);
+      document.getElementById("global-hud-pill").onclick = () => {
+        if (window.PartyAudio) window.PartyAudio.playOverlayOpen();
+        this.toggleSessionModal(true);
+      };
+    }
+
+    _esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  }
+
+  window.PartyApp = new PartyApp();
+  window.addEventListener("DOMContentLoaded", () => window.PartyApp.init());
+})();

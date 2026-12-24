@@ -1,0 +1,8 @@
+{
+  "appName": "Partydea",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "githubRepo": "salbidea/Partydea",
+  "suggestionsWebhook": "",
+  "port": 8080
+}
