@@ -1,13 +1,31 @@
 /**
- * Partydea Ultra-Low-Latency Mobile Controller
- * - Direct LAN WebSocket with instant pointerdown events (0ms click delay)
- * - Automatic token reconnect + Manual disconnected slot recovery UI
- * - Real-time stroke streaming canvas for Pinturillo & Gartic
- * - Mobile content creator & suggestions sender
+ * Partydea Ultra-Low-Latency Mobile Controller v1.1
+ * - Direct LAN WebSocket with instant pointerdown events + local mobile buzzer SFX
+ * - Classic 4-color Buzz! buttons (Blue, Orange, Green, Yellow) + Pasa la Bomba urgent pulse
+ * - iOS Safari & Android Chrome smooth drawing canvas (touch + pointer with scroll lock)
+ * - Clean visual game-chip selector for Adding Content & Suggestions
  */
 (function () {
   const AVATARS = ["🦊", "🐼", "🐸", "🦁", "🐙", "🦄", "🤖", "👽", "🐯", "🐧", "🐲", "🦖"];
   const DRAW_COLORS = ["#111827", "#ef4444", "#f97316", "#eab308", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#ffffff"];
+
+  const ADD_GAMES = [
+    { id: "buzz", label: "⚡ Buzz!", prompt: "Pregunta para Buzz!", placeholder: "Ej: ¿Cuál es la capital de Aragón?" },
+    { id: "impostor", label: "🕵️ Impostor", prompt: "Palabra secreta (El Impostor)", placeholder: "Ej: Croqueta" },
+    { id: "most_likely", label: "👉 Más Probable", prompt: "Frase (¿Quién es más probable...?)", placeholder: "Ej: ¿Quién es más probable que...?" },
+    { id: "pinturillo", label: "🎨 Pinturillo", prompt: "Palabra a dibujar (Pinturillo)", placeholder: "Ej: Sagrada Familia" },
+    { id: "drink", label: "🍻 Drink!", prompt: "Reto / Yo Nunca (Drink!)", placeholder: "Ej: Yo nunca he..." },
+  ];
+
+  const SUG_GAMES = [
+    "✨ Idea general",
+    "⚡ Buzz!",
+    "🕵️ El Impostor",
+    "👉 Más Probable",
+    "🐺 Pueblo Duerme",
+    "🎨 Pinturillo / Gartic",
+    "🍻 Drink!",
+  ];
 
   let ws = null;
   let joined = false;
@@ -17,8 +35,40 @@
   let pingTimer = null;
   let currentDrawColor = "#111827";
   let currentBrushSize = 5;
+  let selectedAddGame = "buzz";
+  let selectedSugGame = "✨ Idea general";
+  let audioCtx = null;
 
   const $ = (id) => document.getElementById(id);
+
+  function playMobileSound(kind = "tap") {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      if (kind === "buzz") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(195, now + 0.25);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.28);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.09);
+      }
+    } catch (_) {}
+  }
 
   function vibrate(ms = 35) {
     try {
@@ -28,9 +78,7 @@
 
   async function requestWakeLock() {
     try {
-      if ("wakeLock" in navigator) {
-        await navigator.wakeLock.request("screen");
-      }
+      if ("wakeLock" in navigator) await navigator.wakeLock.request("screen");
     } catch (_) {}
   }
 
@@ -50,6 +98,7 @@
     grid.querySelectorAll(".av-opt").forEach((btn) => {
       btn.onclick = () => {
         selectedAvatar = btn.dataset.av;
+        playMobileSound("tap");
         renderAvatars();
       };
     });
@@ -79,8 +128,7 @@
 
     ws.onmessage = (ev) => {
       try {
-        const msg = JSON.parse(ev.data);
-        handleMessage(msg);
+        handleMessage(JSON.parse(ev.data));
       } catch (_) {}
     };
 
@@ -93,23 +141,16 @@
   }
 
   function wsSend(obj) {
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(obj));
-    }
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
   }
 
   function startPingLoop() {
     stopPingLoop();
-    pingTimer = setInterval(() => {
-      wsSend({ type: "ping", t: performance.now() });
-    }, 3500);
+    pingTimer = setInterval(() => wsSend({ type: "ping", t: performance.now() }), 3500);
   }
 
   function stopPingLoop() {
-    if (pingTimer) {
-      clearInterval(pingTimer);
-      pingTimer = null;
-    }
+    if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
   }
 
   function handleMessage(msg) {
@@ -118,17 +159,14 @@
       $("m-ping").textContent = `🟢 ${rtt}ms`;
       return;
     }
-
     if (msg.type === "tv_ready") {
       wsSend({ type: "hello", role: "mobile", token: playerToken || null });
       return;
     }
-
     if (msg.type === "room_info" || msg.type === "slots_update") {
       renderReclaimSlots(msg.slots || []);
       return;
     }
-
     if (msg.type === "joined_ok") {
       joined = true;
       player = {
@@ -151,7 +189,6 @@
       vibrate(50);
       return;
     }
-
     if (msg.type === "kicked") {
       joined = false;
       player = null;
@@ -161,22 +198,17 @@
       $("view-join").classList.remove("hidden");
       return;
     }
-
     if (msg.type === "game_state") {
-      if (typeof msg.score === "number") {
-        $("pb-score").textContent = `${msg.score} pts`;
-      }
+      if (typeof msg.score === "number") $("pb-score").textContent = `${msg.score} pts`;
       if (joined) renderGameState(msg);
       return;
     }
-
     if (msg.type === "content_ack") {
-      $("med-msg").textContent = msg.ok ? "✅ ¡Enviado a la TV!" : "❌ Error al enviar";
+      $("med-msg").textContent = msg.ok ? "✅ ¡Añadido a la TV!" : "❌ Error al enviar";
       $("med-main").value = "";
       setTimeout(() => ($("med-msg").textContent = ""), 3000);
       return;
     }
-
     if (msg.type === "suggest_ack") {
       $("msug-msg").textContent = msg.sentRemote
         ? "✅ ¡Sugerencia enviada y guardada!"
@@ -195,10 +227,7 @@
     const reclaimable = slots.filter((s) => !s.connected && !s.bot);
     const box = $("reclaim-box");
     const list = $("reclaim-list");
-    if (reclaimable.length === 0) {
-      box.classList.add("hidden");
-      return;
-    }
+    if (reclaimable.length === 0) { box.classList.add("hidden"); return; }
     box.classList.remove("hidden");
     list.innerHTML = reclaimable
       .map(
@@ -213,6 +242,7 @@
     list.querySelectorAll(".reclaim-btn").forEach((btn) => {
       btn.onclick = () => {
         vibrate(40);
+        playMobileSound("tap");
         wsSend({
           type: "reclaim_slot",
           playerId: btn.dataset.slot,
@@ -223,12 +253,7 @@
   }
 
   function sendAction(action, extra = {}) {
-    wsSend({
-      type: "player_action",
-      playerId: player ? player.id : null,
-      action,
-      ...extra,
-    });
+    wsSend({ type: "player_action", playerId: player ? player.id : null, action, ...extra });
   }
 
   // ==================== GAME CONTROLLER VIEWS ====================
@@ -238,11 +263,11 @@
 
     if (view === "lobby") {
       stage.innerHTML = `
-        <div class="card" style="text-align:center; padding: 30px 18px;">
-          <div style="font-size:56px; margin-bottom:10px;">🎉</div>
+        <div class="card" style="text-align:center; padding: 28px 16px;">
+          <div style="font-size:52px; margin-bottom:8px;">🎉</div>
           <h2>¡Estás dentro!</h2>
-          <p class="small">Mira la Smart TV. Cuando el anfitrión elija juego y pulse Empezar, tu mando cambiará automáticamente.</p>
-          <p class="small" style="color:#67e8f9;">💡 ¿Quieres añadir una broma o pregunta propia? Pulsa ✏️ arriba.</p>
+          <p class="small">Mira la Smart TV. Cuando empiece la partida, tu mando cambiará automáticamente.</p>
+          <p class="small" style="color:#67e8f9;">💡 Pulsa ✏️ arriba para añadir preguntas o sugerir ideas.</p>
         </div>
       `;
       return;
@@ -250,8 +275,8 @@
 
     if (view === "waiting") {
       stage.innerHTML = `
-        <div class="card" style="text-align:center; padding: 34px 18px;">
-          <div style="font-size:48px; margin-bottom:10px;">📺</div>
+        <div class="card" style="text-align:center; padding: 32px 16px;">
+          <div style="font-size:48px; margin-bottom:8px;">📺</div>
           <h2>${esc(st.title || "Mira la TV")}</h2>
           <p class="small">${esc(st.subtitle || "")}</p>
         </div>
@@ -275,7 +300,8 @@
           if (fired) return;
           fired = true;
           btn.disabled = true;
-          vibrate(60);
+          playMobileSound("buzz");
+          vibrate(65);
           sendAction("buzz");
         };
         btn.addEventListener("pointerdown", trigger, { passive: false });
@@ -283,17 +309,18 @@
       return;
     }
 
-    if (view === "options") {
+    if (view === "options" || view === "buzz_options") {
       const opts = st.options || [];
+      const isBuzz = view === "buzz_options";
       stage.innerHTML = `
-        <div class="card">
+        <div class="card ${st.urgent ? "urgent-bomb" : ""}">
           <h3>${esc(st.title || "Elige una opción")}</h3>
           <p class="small">${esc(st.subtitle || "")}</p>
           <div class="opt-stack">
             ${opts
               .map(
                 (o, i) => `
-              <button class="opt-btn" data-idx="${i}">
+              <button class="opt-btn ${isBuzz ? `buzz-c${i % 4}` : ""}" data-idx="${i}">
                 <span class="opt-tag">${"ABCD"[i] || i + 1}</span>
                 <span>${esc(o)}</span>
               </button>
@@ -303,8 +330,13 @@
           </div>
         </div>
       `;
+      let locked = false;
       stage.querySelectorAll(".opt-btn").forEach((b) => {
-        b.addEventListener("pointerdown", () => {
+        b.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (locked) return;
+          locked = true;
+          playMobileSound("tap");
           vibrate(40);
           sendAction("option", { index: Number(b.dataset.idx) });
           stage.querySelectorAll(".opt-btn").forEach((x) => (x.disabled = true));
@@ -355,6 +387,7 @@
       `;
       stage.querySelectorAll(".vote-btn").forEach((b) => {
         b.onclick = () => {
+          playMobileSound("tap");
           vibrate(35);
           sendAction("vote", { targetId: b.dataset.pid });
         };
@@ -370,12 +403,15 @@
           <p class="small">${esc(st.subtitle || "")}</p>
           <div class="draw-tools">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${DRAW_COLORS.map((c) => `<button class="color-swatch ${c === currentDrawColor ? "active" : ""}" style="background:${c}" data-col="${c}"></button>`).join("")}
+              ${DRAW_COLORS.map((c) => `<button type="button" class="color-swatch ${c === currentDrawColor ? "active" : ""}" style="background:${c}" data-col="${c}"></button>`).join("")}
             </div>
-            <button id="btn-draw-clear" class="icon-btn" title="Borrar">🗑️</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="btn-draw-size" class="icon-btn" title="Grosor">●</button>
+              <button type="button" id="btn-draw-clear" class="icon-btn" title="Borrar">🗑️</button>
+            </div>
           </div>
           <canvas id="m-draw-canvas" width="640" height="360"></canvas>
-          ${isSubmit ? `<button id="btn-gartic-draw-send" class="m-btn primary" ${st.disabled ? "disabled" : ""}>📤 Enviar dibujo</button>` : ""}
+          ${isSubmit ? `<button type="button" id="btn-gartic-draw-send" class="m-btn primary" ${st.disabled ? "disabled" : ""}>📤 Enviar dibujo</button>` : ""}
         </div>
       `;
       setupDrawCanvas(isSubmit, st.disabled);
@@ -389,7 +425,7 @@
           <p class="small">${esc(st.subtitle || "")}</p>
           ${st.image ? `<img src="${st.image}" style="width:100%;border-radius:12px;background:#fff;margin-bottom:10px;" />` : ""}
           <form id="m-text-form">
-            <input type="text" id="m-guess-input" class="m-input" placeholder="${esc(st.placeholder || "Escribe tu respuesta...")}" ${st.disabled ? "disabled" : ""} autocomplete="off" />
+            <input type="text" id="m-guess-input" class="m-input" placeholder="${esc(st.placeholder || "Escribe aquí tu respuesta...")}" ${st.disabled ? "disabled" : ""} autocomplete="off" />
             <button type="submit" class="m-btn primary" ${st.disabled ? "disabled" : ""}>🚀 Enviar</button>
           </form>
         </div>
@@ -399,6 +435,7 @@
         e.preventDefault();
         const val = $("m-guess-input").value.trim();
         if (!val) return;
+        playMobileSound("tap");
         vibrate(30);
         if (view === "guess_input") {
           sendAction("guess", { text: val });
@@ -433,7 +470,7 @@
     if (view === "drink_confirm") {
       stage.innerHTML = `
         <div class="card" style="text-align:center; padding: 24px 16px;">
-          <div style="font-size:52px;">🍻</div>
+          <div style="font-size:50px;">🍻</div>
           <h3>${esc(st.title)}</h3>
           <p class="small">${esc(st.subtitle || "")}</p>
           <button id="btn-drink-go" class="m-btn primary lg" ${st.disabled ? "disabled" : ""}>${esc(st.buttonLabel || "🍺 Beber")}</button>
@@ -442,6 +479,7 @@
       const b = $("btn-drink-go");
       if (b && !st.disabled) {
         b.onclick = () => {
+          playMobileSound("tap");
           vibrate(45);
           sendAction("drink_sip");
         };
@@ -449,6 +487,7 @@
     }
   }
 
+  /** iOS Safari + Android Chrome bulletproof touch/pointer drawing canvas */
   function setupDrawCanvas(isSubmitOnly, disabled) {
     const canvas = $("m-draw-canvas");
     const ctx = canvas.getContext("2d");
@@ -463,6 +502,14 @@
       };
     });
 
+    const sizes = [4, 8, 14];
+    let sizeIdx = 0;
+    $("btn-draw-size").onclick = () => {
+      sizeIdx = (sizeIdx + 1) % sizes.length;
+      currentBrushSize = sizes[sizeIdx];
+      $("btn-draw-size").textContent = ["•", "●", "⬤"][sizeIdx];
+    };
+
     $("btn-draw-clear").onclick = () => {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -472,54 +519,76 @@
     let drawing = false;
     let last = null;
 
-    const getPos = (e) => {
+    const getPos = (clientX, clientY) => {
       const rect = canvas.getBoundingClientRect();
       return {
-        x: (e.clientX - rect.left) / rect.width,
-        y: (e.clientY - rect.top) / rect.height,
+        x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
       };
     };
 
-    canvas.addEventListener("pointerdown", (e) => {
-      if (disabled) return;
-      canvas.setPointerCapture(e.pointerId);
-      drawing = true;
-      last = getPos(e);
-    });
-
-    canvas.addEventListener("pointermove", (e) => {
-      if (!drawing || !last || disabled) return;
-      const cur = getPos(e);
+    const drawSegment = (from, to) => {
       ctx.strokeStyle = currentDrawColor;
       ctx.lineWidth = currentBrushSize * 1.3;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(last.x * canvas.width, last.y * canvas.height);
-      ctx.lineTo(cur.x * canvas.width, cur.y * canvas.height);
+      ctx.moveTo(from.x * canvas.width, from.y * canvas.height);
+      ctx.lineTo(to.x * canvas.width, to.y * canvas.height);
       ctx.stroke();
 
       if (!isSubmitOnly) {
         sendAction("draw_stroke", {
-          x1: Number(last.x.toFixed(4)),
-          y1: Number(last.y.toFixed(4)),
-          x2: Number(cur.x.toFixed(4)),
-          y2: Number(cur.y.toFixed(4)),
+          x1: Number(from.x.toFixed(4)),
+          y1: Number(from.y.toFixed(4)),
+          x2: Number(to.x.toFixed(4)),
+          y2: Number(to.y.toFixed(4)),
           color: currentDrawColor,
           size: currentBrushSize,
         });
       }
+    };
+
+    // Touch events (critical for smooth iOS Safari drawing without page scroll!)
+    canvas.addEventListener("touchstart", (e) => {
+      if (disabled) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      drawing = true;
+      last = getPos(t.clientX, t.clientY);
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (!drawing || !last || disabled) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      const cur = getPos(t.clientX, t.clientY);
+      drawSegment(last, cur);
+      last = cur;
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", () => { drawing = false; last = null; });
+    canvas.addEventListener("touchcancel", () => { drawing = false; last = null; });
+
+    // Mouse fallback for desktop testing
+    canvas.addEventListener("mousedown", (e) => {
+      if (disabled) return;
+      drawing = true;
+      last = getPos(e.clientX, e.clientY);
+    });
+    canvas.addEventListener("mousemove", (e) => {
+      if (!drawing || !last || disabled) return;
+      const cur = getPos(e.clientX, e.clientY);
+      drawSegment(last, cur);
       last = cur;
     });
-
-    const stopDraw = () => { drawing = false; last = null; };
-    canvas.addEventListener("pointerup", stopDraw);
-    canvas.addEventListener("pointercancel", stopDraw);
+    window.addEventListener("mouseup", () => { drawing = false; last = null; });
 
     if (isSubmitOnly) {
       const sendBtn = $("btn-gartic-draw-send");
       if (sendBtn && !disabled) {
         sendBtn.onclick = () => {
+          playMobileSound("tap");
           vibrate(40);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
           sendAction("gartic_submit", { value: dataUrl });
@@ -529,30 +598,58 @@
     }
   }
 
-  // ==================== MOBILE EDITOR & SUGGESTIONS ====================
-  function renderMobileEditorExtra() {
-    const g = $("med-game").value;
+  // ==================== CLEAN VISUAL MOBILE EDITOR & SUGGESTIONS ====================
+  function renderMobileEditorUI() {
+    // Add-content game chips
+    const addWrap = $("med-game-chips");
+    addWrap.innerHTML = ADD_GAMES.map(
+      (g) => `<button type="button" class="chip-btn ${g.id === selectedAddGame ? "active" : ""}" data-ag="${g.id}">${g.label}</button>`
+    ).join("");
+    addWrap.querySelectorAll(".chip-btn").forEach((b) => {
+      b.onclick = () => {
+        selectedAddGame = b.dataset.ag;
+        renderMobileEditorUI();
+      };
+    });
+
+    const meta = ADD_GAMES.find((g) => g.id === selectedAddGame) || ADD_GAMES[0];
+    $("med-main-lbl").textContent = meta.prompt;
+    $("med-main").placeholder = meta.placeholder;
+
     const ex = $("med-extra");
-    if (g === "buzz") {
+    if (selectedAddGame === "buzz") {
       ex.innerHTML = `
         <input type="text" id="med-o0" class="m-input" style="margin-top:8px" placeholder="Opción A (Correcta)" />
         <input type="text" id="med-o1" class="m-input" style="margin-top:8px" placeholder="Opción B (Falsa)" />
         <input type="text" id="med-o2" class="m-input" style="margin-top:8px" placeholder="Opción C (Falsa)" />
         <input type="text" id="med-o3" class="m-input" style="margin-top:8px" placeholder="Opción D (Falsa)" />
       `;
-    } else if (g === "impostor") {
+    } else if (selectedAddGame === "impostor") {
       ex.innerHTML = `<input type="text" id="med-hint" class="m-input" style="margin-top:8px" placeholder="Pista para el impostor (ej: Comida)" />`;
-    } else if (g === "drink") {
+    } else if (selectedAddGame === "drink") {
       ex.innerHTML = `<input type="number" id="med-sips" class="m-input" style="margin-top:8px" value="2" min="1" max="5" placeholder="Tragos" />`;
     } else {
       ex.innerHTML = "";
     }
+
+    // Suggest game chips
+    const sugWrap = $("msug-game-chips");
+    sugWrap.innerHTML = SUG_GAMES.map(
+      (g) => `<button type="button" class="chip-btn ${g === selectedSugGame ? "active" : ""}" data-sg="${esc(g)}">${esc(g)}</button>`
+    ).join("");
+    sugWrap.querySelectorAll(".chip-btn").forEach((b) => {
+      b.onclick = () => {
+        selectedSugGame = b.dataset.sg;
+        renderMobileEditorUI();
+      };
+    });
   }
 
   function bindStaticEvents() {
     $("btn-join").onclick = () => {
       const name = $("input-name").value.trim() || "Jugador";
       localStorage.setItem("partydea_last_name", name);
+      playMobileSound("tap");
       vibrate(35);
       wsSend({
         type: "join_new",
@@ -565,13 +662,11 @@
     const savedName = localStorage.getItem("partydea_last_name");
     if (savedName) $("input-name").value = savedName;
 
-    // Mobile editor modal
     $("btn-open-meditor").onclick = () => {
       $("m-editor-modal").classList.remove("hidden");
-      renderMobileEditorExtra();
+      renderMobileEditorUI();
     };
     $("btn-close-meditor").onclick = () => $("m-editor-modal").classList.add("hidden");
-    $("med-game").onchange = renderMobileEditorExtra;
 
     $("mtab-add").onclick = () => {
       $("mtab-add").classList.add("active");
@@ -587,7 +682,7 @@
     };
 
     $("btn-med-send").onclick = () => {
-      const game = $("med-game").value;
+      const game = selectedAddGame;
       const main = $("med-main").value.trim();
       if (!main) return;
       let item = null;
@@ -604,6 +699,7 @@
         item = { kind: "reto", text: main, sips: Number($("med-sips")?.value) || 2, level: 1 };
       }
       wsSend({ type: "mobile_add_content", game, item });
+      playMobileSound("tap");
       vibrate(30);
     };
 
@@ -612,10 +708,11 @@
       if (!text) return;
       wsSend({
         type: "mobile_suggest",
-        game: $("msug-game").value,
+        game: selectedSugGame,
         author: player ? player.name : $("input-name").value.trim() || "Móvil",
         text,
       });
+      playMobileSound("tap");
       vibrate(30);
     };
   }
