@@ -1,6 +1,6 @@
 /**
- * ¡PARTYDEA! Content Store v1.3
- * - Loads the Mega Pack (~480+ items) from window.PARTY_MEGA_PACK
+ * ¡PARTYDEA! Content Store v1.4
+ * - Loads the Mega Pack (~1,830+ items) from window.PARTY_MEGA_PACK
  * - Equal-probability Generational Balanced Deck builder (all active generations get fair equal turns!)
  * - Multi-select Difficulty filter (any combo of Fácil=1, Normal=2, Difícil=3)
  * - Persistent anti-repeat history so questions don't repeat across games
@@ -109,7 +109,7 @@
       if (!Array.isArray(this.seen[gameKey])) this.seen[gameKey] = [];
       if (!this.seen[gameKey].includes(fp)) {
         this.seen[gameKey].push(fp);
-        if (this.seen[gameKey].length > 350) this.seen[gameKey].shift();
+        if (this.seen[gameKey].length > 2500) this.seen[gameKey].shift();
         try { localStorage.setItem("partydea_seen_v1", JSON.stringify(this.seen)); } catch (_) {}
       }
     }
