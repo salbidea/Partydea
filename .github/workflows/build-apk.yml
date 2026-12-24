@@ -68,8 +68,27 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Decode permanent Android signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            KS_PATH="${RUNNER_TEMP}/partydea-release.p12"
+            echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$KS_PATH"
+            keytool -list -keystore "$KS_PATH" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD"
+            echo "KEYSTORE_PATH=${KS_PATH}" >> "$GITHUB_ENV"
+            echo "✅ Using permanent release keystore"
+          else
+            echo "⚠️ KEYSTORE_BASE64 secret not set, falling back to debug keystore"
+          fi
+
       - name: Build Android TV Release APK
         working-directory: android-tv
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           gradle assembleRelease \
             -PAPP_VERSION_NAME=${{ steps.ver.outputs.version }} \
