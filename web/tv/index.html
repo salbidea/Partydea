@@ -33,7 +33,7 @@
           <img src="/tv/assets/logo-square.jpg" alt="Partydea" class="brand-logo-sq" />
           <div>
             <div class="brand-name">¡PARTY<span>DEA!</span></div>
-            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v1.2.0</div>
+            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v1.3.0</div>
           </div>
         </div>
 
@@ -149,6 +149,30 @@
         <div class="lobby-config-bar">
           <span id="lobby-config-label">Modo:</span>
           <button class="tv-btn secondary sm focusable" id="btn-lobby-config" data-steppable="true">◀ Concurso Completo ▶</button>
+        </div>
+
+        <!-- Combinable Difficulty Checkboxes (Fácil / Normal / Difícil) -->
+        <div class="lobby-extra-bar hidden" id="lobby-diff-bar">
+          <span class="extra-lbl">Dificultad:</span>
+          <div class="extra-toggles">
+            <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-1">✅ 🟢 Fácil</button>
+            <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-2">✅ 🟡 Normal</button>
+            <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-3">✅ 🔴 Difícil</button>
+          </div>
+        </div>
+
+        <!-- Pueblo Duerme Configurable Roles + 1-line description -->
+        <div class="lobby-extra-bar col hidden" id="lobby-pueblo-bar">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:0.5rem;">
+            <span class="extra-lbl">Roles:</span>
+            <div class="extra-toggles">
+              <button class="tv-btn secondary sm focusable diff-on" id="btn-role-medico" data-roledesc="🩺 Médico: Cada noche protege a un jugador del ataque de los lobos.">✅ 🩺 Médico</button>
+              <button class="tv-btn secondary sm focusable diff-on" id="btn-role-vidente" data-roledesc="🔮 Vidente: Cada noche descubre en secreto si alguien es Lobo o Pueblo.">✅ 🔮 Vidente</button>
+              <button class="tv-btn secondary sm focusable" id="btn-role-cazador" data-roledesc="🏹 Cazador: Si muere, dispara inmediatamente a otro jugador antes de caer.">⭕ 🏹 Cazador</button>
+              <button class="tv-btn secondary sm focusable" id="btn-role-cupido" data-roledesc="💘 Cupido: La noche 1 enamora a 2 jugadores; si cae uno, cae el otro.">⭕ 💘 Cupido</button>
+            </div>
+          </div>
+          <div class="role-desc-line" id="lobby-role-desc">🩺 Médico: Cada noche protege a un jugador del ataque de los lobos.</div>
         </div>
 
         <div class="lobby-actions">
@@ -299,7 +323,7 @@
       <button class="tv-btn ghost focusable" id="btn-settings-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>⚙️ Ajustes</h2>
-        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v1.2.0 · Muévete con ◀ ▶ por las pestañas</p>
+        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v1.3.0 · Muévete con ◀ ▶ por las pestañas</p>
       </div>
       <div class="editor-tabs">
         <button class="tv-btn primary sm focusable" id="stab-audio" data-autofocus="true">🔊 Audio y Estilo</button>
@@ -365,7 +389,7 @@
     <div id="spane-updates" class="settings-single-panel panel hidden">
       <div class="settings-1col">
         <div id="update-box" class="update-box">
-          <div id="update-status">Versión instalada: <strong>v1.2.0</strong></div>
+          <div id="update-status">Versión instalada: <strong>v1.3.0</strong></div>
           <div id="update-notes" class="small-muted">Pulsa "Buscar actualizaciones" para comprobar si hay una nueva versión disponible.</div>
           <div class="update-progress hidden" id="update-progress"><div class="update-progress-fill" id="update-progress-fill"></div></div>
           <div class="form-actions">
@@ -436,6 +460,7 @@
   <script src="/tv/js/audio.js"></script>
   <script src="/tv/js/qr.js"></script>
   <script src="/tv/js/dpad.js"></script>
+  <script src="/tv/js/questions_pack.js"></script>
   <script src="/tv/js/content.js"></script>
   <script src="/tv/js/games.js"></script>
   <script src="/tv/js/app.js"></script>

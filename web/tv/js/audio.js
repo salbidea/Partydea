@@ -1,16 +1,15 @@
 /**
- * Partydea Pro Game-Show Web Audio Engine
- * - Dynamic Kahoot-style looping music tracks: 'lobby', 'quiz', 'quiz_fast', 'bomb', 'night'
- * - Authentic Buzz! buzzer horn, explosion, point steal, drumroll, countdown, UI clicks & fanfares
- * - 100% synthesized offline — zero MP3 latency or loading failures
+ * ¡PARTYDEA! Pro TV Game-Show Audio Engine v1.3
+ * - Immediately audible upbeat lobby groove & Kahoot-style quiz soundtrack (speeds up at <=5s!)
+ * - Rich game-show SFX: Buzz horn, mode transition fanfare, wolf howl, sunrise chime, ejection drama, bomb explosion, steal swoosh
  */
 (function () {
   class PartyAudio {
     constructor() {
       this.ctx = null;
-      this.masterVol = 0.8;
-      this.sfxVol = 0.85;
-      this.musicVol = 0.4;
+      this.masterVol = 0.85;
+      this.sfxVol = 0.9;
+      this.musicVol = 0.55;
       this.musicEnabled = true;
       this.musicMode = "lobby"; // 'off' | 'lobby' | 'quiz' | 'quiz_fast' | 'bomb' | 'night'
       this.musicTimer = null;
@@ -54,20 +53,16 @@
       this.musicStep = 0;
       if (this.musicMode === "off" || !this.musicEnabled) {
         this.stopMusic();
-      } else if (this.unlocked) {
+      } else {
+        this.ensureContext();
         this._restartMusicLoop();
       }
     }
 
-    _sfxGain() {
-      return this.masterVol * this.sfxVol;
-    }
+    _sfxGain() { return this.masterVol * this.sfxVol; }
+    _musicGain() { return this.masterVol * this.musicVol * 0.55; }
 
-    _musicGain() {
-      return this.masterVol * this.musicVol;
-    }
-
-    _tone(freq, dur, type = "sine", vol = 0.2, delay = 0, freqEnd = null, isMusic = false) {
+    _tone(freq, dur, type = "sine", vol = 0.25, delay = 0, freqEnd = null, isMusic = false) {
       const ctx = this.ensureContext();
       const base = isMusic ? this._musicGain() : this._sfxGain();
       const g = base * vol;
@@ -86,10 +81,10 @@
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + dur + 0.02);
+      osc.stop(now + dur + 0.025);
     }
 
-    _noise(dur, vol = 0.2, delay = 0, highpass = 1200, isMusic = false) {
+    _noise(dur, vol = 0.22, delay = 0, highpass = 1200, isMusic = false) {
       const ctx = this.ensureContext();
       const base = isMusic ? this._musicGain() : this._sfxGain();
       const g = base * vol;
@@ -113,185 +108,196 @@
       src.start(now);
     }
 
-    // ==================== UI SOUNDS ====================
+    // ==================== MENU & UI SFX ====================
     playMove() {
-      this._tone(620, 0.048, "triangle", 0.2, 0, 820);
+      this._tone(640, 0.048, "triangle", 0.24, 0, 860);
     }
 
     playSelect() {
-      this._tone(523.25, 0.13, "triangle", 0.28, 0, 659.25);
-      this._tone(783.99, 0.2, "sine", 0.26, 0.045, 1046.5);
-      this._tone(1046.5, 0.24, "triangle", 0.18, 0.09);
+      this._tone(523.25, 0.12, "triangle", 0.32, 0, 659.25);
+      this._tone(783.99, 0.2, "sine", 0.3, 0.045, 1046.5);
+      this._tone(1046.5, 0.25, "triangle", 0.2, 0.09);
+    }
+
+    playTab() {
+      this._tone(480, 0.07, "sine", 0.2, 0, 720);
     }
 
     playBack() {
-      this._tone(440, 0.09, "triangle", 0.22, 0, 260);
+      this._tone(460, 0.09, "triangle", 0.24, 0, 260);
     }
 
     playIntro() {
       const notes = [392, 523.25, 659.25, 783.99, 1046.5];
       notes.forEach((n, i) => {
-        this._tone(n, 0.34, "triangle", 0.24, i * 0.085);
-        this._tone(n * 0.5, 0.34, "sine", 0.14, i * 0.085);
+        this._tone(n, 0.38, "triangle", 0.28, i * 0.085);
+        this._tone(n * 0.5, 0.38, "sine", 0.18, i * 0.085);
       });
     }
 
     playOverlayOpen() {
-      this._tone(330, 0.15, "sine", 0.26, 0, 660);
-      this._tone(660, 0.26, "triangle", 0.26, 0.07, 990);
+      this._tone(330, 0.15, "sine", 0.28, 0, 660);
+      this._tone(660, 0.26, "triangle", 0.28, 0.07, 990);
     }
 
     playJoin() {
-      this._tone(587.33, 0.11, "sine", 0.24, 0);
-      this._tone(880, 0.19, "triangle", 0.26, 0.065);
+      this._tone(587.33, 0.11, "sine", 0.26, 0);
+      this._tone(880, 0.2, "triangle", 0.28, 0.065);
     }
 
     playLeave() {
-      this._tone(440, 0.14, "sine", 0.18, 0, 290);
+      this._tone(440, 0.14, "sine", 0.2, 0, 280);
     }
 
     // ==================== GAME-SHOW SFX ====================
-    /** Classic PS2/PS3 Buzz! loud electronic game-show horn */
     playBuzz() {
-      this._tone(215, 0.34, "sawtooth", 0.3, 0, 205);
-      this._tone(219, 0.34, "square", 0.22, 0, 212);
-      this._tone(430, 0.26, "sawtooth", 0.18, 0, 415);
-      this._tone(108, 0.36, "triangle", 0.28, 0, 95);
+      this._tone(215, 0.36, "sawtooth", 0.36, 0, 205);
+      this._tone(219, 0.36, "square", 0.26, 0, 212);
+      this._tone(430, 0.28, "sawtooth", 0.2, 0, 415);
+      this._tone(108, 0.38, "triangle", 0.32, 0, 95);
     }
 
-    /** Crisp vote / lock-in sound (Kahoot answer click) */
     playVote() {
-      this._tone(740, 0.07, "triangle", 0.2, 0, 980);
+      this._tone(760, 0.065, "triangle", 0.24, 0, 1020);
     }
 
     playCorrect() {
-      this._tone(523.25, 0.11, "triangle", 0.28, 0);
-      this._tone(659.25, 0.11, "triangle", 0.28, 0.075);
-      this._tone(783.99, 0.13, "triangle", 0.28, 0.15);
-      this._tone(1046.5, 0.3, "sine", 0.3, 0.22);
+      this._tone(523.25, 0.11, "triangle", 0.32, 0);
+      this._tone(659.25, 0.11, "triangle", 0.32, 0.075);
+      this._tone(783.99, 0.13, "triangle", 0.32, 0.15);
+      this._tone(1046.5, 0.32, "sine", 0.34, 0.22);
     }
 
     playWrong() {
-      this._tone(220, 0.19, "sawtooth", 0.26, 0, 180);
-      this._tone(164.8, 0.34, "sawtooth", 0.26, 0.16, 128);
+      this._tone(220, 0.19, "sawtooth", 0.3, 0, 180);
+      this._tone(164.8, 0.36, "sawtooth", 0.3, 0.16, 125);
     }
 
     playTimeUp() {
-      this._tone(310, 0.22, "sawtooth", 0.26, 0, 295);
-      this._tone(230, 0.4, "sawtooth", 0.26, 0.2, 190);
+      this._tone(310, 0.22, "sawtooth", 0.3, 0, 290);
+      this._tone(225, 0.42, "sawtooth", 0.3, 0.2, 180);
     }
 
     playTick(urgent = false) {
       if (urgent) {
-        this._tone(1120, 0.06, "square", 0.16);
-        this._tone(560, 0.05, "triangle", 0.14, 0.02);
+        this._tone(1140, 0.06, "square", 0.2);
+        this._tone(570, 0.05, "triangle", 0.16, 0.02);
       } else {
-        this._tone(680, 0.045, "triangle", 0.12);
+        this._tone(680, 0.045, "triangle", 0.14);
       }
     }
 
-    /** Pasa la Bomba explosion! */
-    playBombExplode() {
-      this._noise(0.65, 0.55, 0, -520);
-      this._tone(130, 0.55, "sawtooth", 0.42, 0, 28);
-      this._tone(80, 0.65, "sine", 0.48, 0.02, 22);
-    }
-
-    /** Pasa la Bomba pass swoosh */
-    playBombPass() {
-      this._tone(360, 0.14, "triangle", 0.24, 0, 880);
-      this._tone(880, 0.1, "sine", 0.2, 0.09, 1180);
-    }
-
-    /** Robapuntos mischievous steal sound */
-    playSteal() {
-      this._tone(880, 0.1, "sawtooth", 0.2, 0, 440);
-      this._tone(440, 0.12, "triangle", 0.24, 0.09, 987.7);
-      this._tone(1174.6, 0.22, "sine", 0.26, 0.18);
-    }
-
-    /** New Buzz round fanfare sting */
-    playRoundIntro() {
-      const notes = [392, 493.88, 587.33, 783.99];
-      notes.forEach((f, i) => {
-        this._tone(f, 0.18, "sawtooth", 0.14, i * 0.065);
-        this._tone(f * 2, 0.22, "triangle", 0.16, i * 0.065);
+    playModeTransition() {
+      this._noise(0.28, 0.16, 0, 900);
+      const seq = [392, 523.25, 659.25, 783.99, 1046.5];
+      seq.forEach((f, i) => {
+        this._tone(f, 0.24, "sawtooth", 0.16, 0.06 + i * 0.065);
+        this._tone(f * 2, 0.28, "triangle", 0.18, 0.06 + i * 0.065);
       });
+    }
+
+    playRoundIntro() {
+      this.playModeTransition();
+    }
+
+    playBombExplode() {
+      this._noise(0.7, 0.62, 0, -520);
+      this._tone(135, 0.58, "sawtooth", 0.46, 0, 26);
+      this._tone(80, 0.68, "sine", 0.52, 0.02, 22);
+    }
+
+    playBombPass() {
+      this._tone(360, 0.14, "triangle", 0.28, 0, 920);
+      this._tone(920, 0.11, "sine", 0.22, 0.09, 1240);
+    }
+
+    playSteal() {
+      this._tone(880, 0.1, "sawtooth", 0.24, 0, 440);
+      this._tone(440, 0.12, "triangle", 0.28, 0.09, 987.7);
+      this._tone(1174.6, 0.24, "sine", 0.3, 0.18);
+    }
+
+    playEject() {
+      this._tone(311, 0.22, "sawtooth", 0.24, 0, 277);
+      this._tone(277, 0.24, "sawtooth", 0.24, 0.2, 220);
+      this._tone(185, 0.45, "triangle", 0.3, 0.42, 110);
+    }
+
+    playNight() {
+      this._tone(260, 0.75, "sine", 0.26, 0, 175);
+      this._tone(390, 0.65, "triangle", 0.16, 0.22, 290);
+    }
+
+    playDawn() {
+      const notes = [440, 554.37, 659.25, 880];
+      notes.forEach((f, i) => this._tone(f, 0.36, "triangle", 0.26, i * 0.1));
+    }
+
+    playDrink() {
+      this._tone(1520, 0.18, "sine", 0.28, 0, 1620);
+      this._tone(2060, 0.22, "sine", 0.24, 0.04, 1940);
     }
 
     playWin() {
       const seq = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
       const times = [0, 0.09, 0.18, 0.29, 0.44, 0.54, 0.68];
       seq.forEach((f, i) => {
-        this._tone(f, i === 6 ? 0.65 : 0.16, "triangle", 0.28, times[i]);
-        this._tone(f * 0.5, i === 6 ? 0.65 : 0.14, "sine", 0.16, times[i]);
+        this._tone(f, i === 6 ? 0.68 : 0.17, "triangle", 0.32, times[i]);
+        this._tone(f * 0.5, i === 6 ? 0.68 : 0.16, "sine", 0.2, times[i]);
       });
     }
 
-    playNight() {
-      this._tone(220, 0.65, "sine", 0.24, 0, 196);
-      this._tone(329.63, 0.6, "sine", 0.16, 0.2, 293.66);
-    }
-
-    playDrink() {
-      this._tone(1520, 0.18, "sine", 0.24, 0, 1620);
-      this._tone(2060, 0.22, "sine", 0.2, 0.04, 1940);
-    }
-
-    // ==================== KAHOOT-STYLE DYNAMIC MUSIC LOOPS ====================
+    // ==================== AUDIBLE KAHOOT-STYLE DYNAMIC MUSIC LOOPS ====================
     _restartMusicLoop() {
       this.stopMusic();
       if (!this.musicEnabled || this.musicMode === "off") return;
 
       const stepMs =
         this.musicMode === "quiz_fast"
-          ? 175
+          ? 170
           : this.musicMode === "quiz"
-          ? 235
+          ? 230
           : this.musicMode === "bomb"
-          ? 190
+          ? 185
           : this.musicMode === "night"
-          ? 560
-          : 320; // lobby
+          ? 520
+          : 280; // cheerful upbeat lobby groove!
 
       this.musicTimer = setInterval(() => {
         if (!this.musicEnabled || !this.unlocked || !this.ctx || this.ctx.state !== "running") return;
         const s = this.musicStep++;
 
         if (this.musicMode === "quiz" || this.musicMode === "quiz_fast") {
-          // Bouncy Kahoot-style marimba + groovy bass + kick/hat groove!
-          const bassLine = [130.81, 0, 130.81, 164.81, 174.61, 0, 174.61, 196.0, 146.83, 0, 146.83, 174.61, 196.0, 0, 196.0, 246.94];
-          const melody = [523.25, 659.25, 783.99, 659.25, 698.46, 880.0, 783.99, 659.25, 587.33, 739.99, 880.0, 739.99, 783.99, 987.77, 1046.5, 783.99];
-          const b = bassLine[s % bassLine.length];
-          const m = melody[s % melody.length];
-          if (b > 0) this._tone(b, 0.16, "triangle", 0.28, 0, null, true);
+          // Catchy Kahoot-inspired bouncy marimba + groovy bass + punchy kick/hat!
+          const bass = [130.81, 0, 130.81, 164.81, 174.61, 0, 174.61, 196.0, 146.83, 0, 146.83, 174.61, 196.0, 0, 196.0, 246.94];
+          const lead = [523.25, 659.25, 783.99, 659.25, 698.46, 880.0, 783.99, 659.25, 587.33, 739.99, 880.0, 739.99, 783.99, 987.77, 1046.5, 880.0];
+          const b = bass[s % bass.length];
+          const m = lead[s % lead.length];
+          if (b > 0) this._tone(b, 0.18, "triangle", 0.42, 0, null, true);
           if (s % 2 === 0 || this.musicMode === "quiz_fast") {
-            this._tone(m, 0.12, "sine", 0.16, 0, null, true);
+            this._tone(m, 0.14, "triangle", 0.24, 0, null, true);
           }
-          // Kick on 0, 4, 8, 12
-          if (s % 4 === 0) this._tone(115, 0.08, "sine", 0.34, 0, 38, true);
-          // Snare/Hat on offbeats
-          if (s % 4 === 2) this._noise(0.055, 0.14, 0, 2600, true);
-          else if (s % 2 === 1) this._noise(0.025, 0.06, 0, 5000, true);
+          if (s % 4 === 0) this._tone(120, 0.09, "sine", 0.48, 0, 38, true);
+          if (s % 4 === 2) this._noise(0.06, 0.2, 0, 2400, true);
+          else if (s % 2 === 1) this._noise(0.025, 0.09, 0, 4800, true);
           return;
         }
 
         if (this.musicMode === "bomb") {
-          // Tense accelerating ticking + heartbeat bass
           const pat = [110, 0, 110, 130.81, 110, 0, 146.83, 138.59];
           const f = pat[s % pat.length];
-          if (f > 0) this._tone(f, 0.12, "sawtooth", 0.18, 0, f * 0.9, true);
-          this._tone(s % 2 === 0 ? 920 : 720, 0.04, "square", 0.08, 0, null, true);
+          if (f > 0) this._tone(f, 0.14, "sawtooth", 0.26, 0, f * 0.9, true);
+          this._tone(s % 2 === 0 ? 960 : 760, 0.045, "square", 0.12, 0, null, true);
           return;
         }
 
         if (this.musicMode === "night") {
           const notes = [220, 261.63, 329.63, 246.94, 196, 246.94, 293.66, 220];
-          this._tone(notes[s % notes.length], 0.48, "sine", 0.14, 0, null, true);
+          this._tone(notes[s % notes.length], 0.5, "sine", 0.22, 0, null, true);
           return;
         }
 
-        // Default 'lobby': cheerful upbeat party groove
+        // Cheerful TV Game-Show / Party Lobby groove (C - Am - F - G with bass & light percussion)
         const chords = [
           [261.63, 329.63, 392.0, 523.25],
           [220.0, 261.63, 329.63, 440.0],
@@ -300,19 +306,16 @@
         ];
         const bar = Math.floor(s / 4) % chords.length;
         const note = chords[bar][s % 4];
-        this._tone(note, 0.24, "triangle", 0.15, 0, null, true);
+        this._tone(note, 0.22, "triangle", 0.24, 0, null, true);
         if (s % 4 === 0) {
-          this._tone(chords[bar][0] * 0.5, 0.28, "sine", 0.24, 0, null, true);
+          this._tone(chords[bar][0] * 0.5, 0.3, "sine", 0.36, 0, null, true);
+          this._tone(105, 0.08, "sine", 0.32, 0, 42, true);
         }
-        if (s % 2 === 1) {
-          this._noise(0.025, 0.05, 0, 4800, true);
-        }
+        if (s % 4 === 2) this._noise(0.04, 0.12, 0, 3200, true);
       }, stepMs);
     }
 
-    startMusic() {
-      this._restartMusicLoop();
-    }
+    startMusic() { this._restartMusicLoop(); }
 
     stopMusic() {
       if (this.musicTimer) {

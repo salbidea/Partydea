@@ -72,8 +72,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "1.2.0",
-        versionCode: 3,
+        version: "1.3.0",
+        versionCode: 4,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -85,6 +85,8 @@
       this.nextSlot = 1;
       this.selectedGame = null;
       this.lobbyConfigIdx = 0;
+      this.lobbyDiffs = { 1: true, 2: true, 3: true };
+      this.lobbyPuebloRoles = { medico: true, vidente: true, cazador: false, cupido: false };
       this.helpIdx = 0;
       this.latestRelease = null;
       this.ws = null;
@@ -116,8 +118,12 @@
       });
 
       setTimeout(() => {
-        if (window.PartyAudio) window.PartyAudio.playIntro();
-      }, 200);
+        if (window.PartyAudio) {
+          window.PartyAudio.ensureContext();
+          window.PartyAudio.playIntro();
+          window.PartyAudio.setMusicMode("lobby");
+        }
+      }, 220);
 
       this._introTimer = setTimeout(() => {
         if (this.screen === "intro") this.goTo("main");
@@ -515,10 +521,42 @@
       const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
       document.getElementById("btn-lobby-config").textContent = `◀ ${opt.label} ▶`;
 
+      // Show combinable difficulty toggles for games that support difficulty
+      const diffBar = document.getElementById("lobby-diff-bar");
+      diffBar.classList.toggle("hidden", !g.supportsDifficulty);
+      if (g.supportsDifficulty) this.renderLobbyDiffButtons();
+
+      // Show Pueblo Duerme configurable roles + descriptions
+      const pdBar = document.getElementById("lobby-pueblo-bar");
+      pdBar.classList.toggle("hidden", !g.supportsPuebloConfig);
+      if (g.supportsPuebloConfig) this.renderLobbyPuebloButtons();
+
       const url = this.info.joinUrl;
       document.getElementById("lobby-join-url").textContent = url;
       window.PartyQR.renderToCanvas(document.getElementById("lobby-qr-canvas"), url, { size: 220 });
       this.renderLobbyPlayers();
+    }
+
+    renderLobbyDiffButtons() {
+      const labels = { 1: "🟢 Fácil", 2: "🟡 Normal", 3: "🔴 Difícil" };
+      [1, 2, 3].forEach((d) => {
+        const btn = document.getElementById(`btn-diff-${d}`);
+        if (!btn) return;
+        const on = Boolean(this.lobbyDiffs[d]);
+        btn.textContent = `${on ? "✅" : "⭕"} ${labels[d]}`;
+        btn.classList.toggle("diff-on", on);
+      });
+    }
+
+    renderLobbyPuebloButtons() {
+      const roles = { medico: "🩺 Médico", vidente: "🔮 Vidente", cazador: "🏹 Cazador", cupido: "💘 Cupido" };
+      Object.entries(roles).forEach(([k, lbl]) => {
+        const btn = document.getElementById(`btn-role-${k}`);
+        if (!btn) return;
+        const on = Boolean(this.lobbyPuebloRoles[k]);
+        btn.textContent = `${on ? "✅" : "⭕"} ${lbl}`;
+        btn.classList.toggle("diff-on", on);
+      });
     }
 
     renderLobbyPlayers() {
@@ -716,7 +754,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "1.2.0").replace(/^v/i, "");
+        const localVer = String(this.info.version || "1.3.0").replace(/^v/i, "");
         const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
 
         this.latestRelease = {
@@ -801,13 +839,45 @@
       cfgBtn.onclick = () => cycleLobbyConfig(1);
       cfgBtn.addEventListener("tvstep", (e) => cycleLobbyConfig(e.detail.delta));
 
+      // Combinable difficulty toggles (always keep at least 1 active!)
+      [1, 2, 3].forEach((d) => {
+        const btn = document.getElementById(`btn-diff-${d}`);
+        if (!btn) return;
+        btn.onclick = () => {
+          const activeCount = [1, 2, 3].filter((x) => this.lobbyDiffs[x]).length;
+          if (this.lobbyDiffs[d] && activeCount <= 1) return;
+          this.lobbyDiffs[d] = !this.lobbyDiffs[d];
+          this.renderLobbyDiffButtons();
+        };
+      });
+
+      // Pueblo Duerme role toggles + live 1-line description on focus/click
+      ["medico", "vidente", "cazador", "cupido"].forEach((rk) => {
+        const btn = document.getElementById(`btn-role-${rk}`);
+        if (!btn) return;
+        const showDesc = () => {
+          const line = document.getElementById("lobby-role-desc");
+          if (line && btn.dataset.roledesc) line.textContent = btn.dataset.roledesc;
+        };
+        btn.addEventListener("tvfocus", showDesc);
+        btn.onclick = () => {
+          this.lobbyPuebloRoles[rk] = !this.lobbyPuebloRoles[rk];
+          this.renderLobbyPuebloButtons();
+          showDesc();
+        };
+      });
+
       document.getElementById("btn-lobby-add-bot").onclick = () => this.addDemoBot();
       document.getElementById("btn-lobby-start").onclick = () => {
         const g = this.selectedGame || window.PARTY_GAMES[0];
         if (this.players.length === 0) this.addDemoBot();
         const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
+        const activeDiffs = [1, 2, 3].filter((d) => this.lobbyDiffs[d]);
         this.goTo("game");
-        this.runner.start(g.id, opt.value);
+        this.runner.start(g.id, opt.value, {
+          difficulties: activeDiffs.length ? activeDiffs : [1, 2, 3],
+          puebloRoles: { ...this.lobbyPuebloRoles },
+        });
       };
 
       // Editor tabs (preserve .focused class!)

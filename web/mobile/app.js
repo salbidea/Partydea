@@ -284,8 +284,7 @@
 
     if (view === "buzz_handset") {
       const mode = st.handsetMode || "colors"; // 'buzz' or 'colors'
-      const opts = st.options || ["Azul", "Naranja", "Verde", "Amarillo"];
-      const colorNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
+      const colorNames = ["🔵 AZUL", "🟠 NARANJA", "🟢 VERDE", "🟡 AMARILLO"];
       const redEnabled = mode === "buzz" && !st.disabled;
       const colorsEnabled = mode === "colors" && !st.disabled;
 
@@ -293,19 +292,17 @@
         <div class="ps2-buzz-shell ${st.urgent ? "urgent-bomb" : ""}">
           <div class="ps2-buzz-head">
             <h3>${esc(st.title || "BUZZ!")}</h3>
-            <p>${esc(st.subtitle || "")}</p>
+            <p>${mode === "buzz" ? (st.disabled ? "Espera a la siguiente ronda" : "¡Mira la TV y pulsa BUZZ!") : "¡Mira la TV y pulsa el color correcto!"}</p>
           </div>
           <button id="btn-ps2-red" class="ps2-red-dome ${redEnabled ? "pulse-ready" : ""}" ${redEnabled ? "" : "disabled"}>
             BUZZ!
           </button>
           <div class="ps2-color-stack">
-            ${opts
-              .slice(0, 4)
+            ${colorNames
               .map(
-                (o, i) => `
-              <button class="ps2-color-btn ps2-c${i}" data-idx="${i}" ${colorsEnabled ? "" : "disabled"}>
-                <span class="ps2-c-badge">${colorNames[i]}</span>
-                <span>${esc(o)}</span>
+                (label, i) => `
+              <button class="ps2-color-btn ps2-c${i} pure-color" data-idx="${i}" ${colorsEnabled ? "" : "disabled"}>
+                <span>${label}</span>
               </button>
             `
               )

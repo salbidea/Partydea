@@ -1,12 +1,12 @@
 /**
- * Partydea Game Engines v1.1 — All 7 Party Modes
- * 1. buzz          - Buzz! El Concurso (5 modos clásicos PS3: Dedo Más Veloz, Pulsador Clásico, Robapuntos, Pasa la Bomba, Apuesta Final)
- * 2. impostor      - El Impostor
+ * ¡PARTYDEA! Game Engines v1.3 — All 7 Party Modes
+ * 1. buzz          - Buzz! Concurso PS2 (5 modos, transición animada entre modos, puntuación por ms, mando móvil solo colores, bots simulados)
+ * 2. impostor      - El Impostor (supervivencia multi-ronda: impostores ganan si impostores vivos >= inocentes vivos, nº impostores configurable)
  * 3. most_likely   - ¿Quién es más probable?
- * 4. pueblo_duerme - Pueblo Duerme (Mafia)
- * 5. pinturillo    - Pinturillo en vivo & Gartic Phone (Teléfono Roto) — fixed routing & solo/bot handling
- * 6. popurri       - Popurrí (Mezcla rápida de rondas)
- * 7. drink         - Drink! (Previas y tragos)
+ * 4. pueblo_duerme - Pueblo Duerme (roles y lobos configurables con descripción + fases nocturnas SECUENCIALES en pantalla)
+ * 5. pinturillo    - Pinturillo en vivo & Gartic Phone
+ * 6. popurri       - Popurrí (Mix rápido)
+ * 7. drink         - Drink! Previas
  */
 (function () {
   const GAME_CATALOG = [
@@ -14,12 +14,13 @@
       id: "buzz",
       name: "Buzz! Concurso",
       icon: "⚡",
-      accent: "#ff3d71",
+      accent: "#e6213a",
       tag: "5 Modos · TV Show",
+      supportsDifficulty: true,
       minPlayers: 1,
       playersLabel: "1–12 jugadores",
       duration: "6–12 min",
-      desc: "El concurso clásico de TV: Dedo Más Veloz, Pulsador, Robapuntos, Pasa la Bomba y Apuesta Final.",
+      desc: "Concurso clásico estilo PS2: Dedo Más Veloz, Pulsador, Robapuntos, Pasa la Bomba y Apuesta Final.",
       configLabel: "Modo Buzz",
       configOptions: [
         { value: "mix", label: "🏆 Concurso Completo (5 rondas)" },
@@ -35,16 +36,19 @@
       name: "El Impostor",
       icon: "🕵️",
       accent: "#8b5cf6",
-      tag: "Engaño · Deducción",
+      tag: "Supervivencia · Engaño",
+      supportsDifficulty: true,
+      supportsImpostorConfig: true,
       minPlayers: 3,
       playersLabel: "3–12 jugadores",
       duration: "5–15 min",
-      desc: "Todos reciben la misma palabra secreta... menos el Impostor. Dad pistas y votad quién miente.",
-      configLabel: "Rondas",
+      desc: "Varias rondas de pistas y expulsiones. Los Impostores ganan si igualan a los supervivientes.",
+      configLabel: "Impostores",
       configOptions: [
-        { value: 3, label: "3 rondas" },
-        { value: 5, label: "5 rondas" },
-        { value: 8, label: "8 rondas" },
+        { value: "auto", label: "🤖 Automático según jugadores" },
+        { value: 1, label: "🕵️ 1 Impostor" },
+        { value: 2, label: "🕵️🕵️ 2 Impostores" },
+        { value: 3, label: "🕵️🕵️🕵️ 3 Impostores" },
       ],
     },
     {
@@ -53,6 +57,7 @@
       icon: "👉",
       accent: "#f59e0b",
       tag: "Risas · Votación",
+      supportsDifficulty: false,
       minPlayers: 2,
       playersLabel: "2–12 jugadores",
       duration: "5–10 min",
@@ -69,16 +74,18 @@
       name: "Pueblo Duerme",
       icon: "🐺",
       accent: "#3b82f6",
-      tag: "Roles · Noche y Día",
+      tag: "Roles · Fases Nocturnas",
+      supportsDifficulty: false,
+      supportsPuebloConfig: true,
       minPlayers: 3,
       playersLabel: "3–12 jugadores",
       duration: "10–20 min",
-      desc: "Lobos, Aldeanos, Médico y Vidente. La TV narra la noche mientras cada uno actúa en secreto en su móvil.",
-      configLabel: "Debate",
+      desc: "Noche por fases en vivo: primero Lobos, luego Vidente y Médico. Roles y nº de lobos configurables.",
+      configLabel: "Lobos",
       configOptions: [
-        { value: 45, label: "45 seg" },
-        { value: 75, label: "75 seg" },
-        { value: 120, label: "120 seg" },
+        { value: 1, label: "🐺 1 Lobo" },
+        { value: 2, label: "🐺🐺 2 Lobos" },
+        { value: 3, label: "🐺🐺🐺 3 Lobos" },
       ],
     },
     {
@@ -87,6 +94,7 @@
       icon: "🎨",
       accent: "#10b981",
       tag: "Dibujo en vivo",
+      supportsDifficulty: true,
       minPlayers: 1,
       playersLabel: "1–12 jugadores",
       duration: "8–15 min",
@@ -103,6 +111,7 @@
       icon: "🎰",
       accent: "#ec4899",
       tag: "EXTRA · Mix Rápido",
+      supportsDifficulty: true,
       extra: true,
       minPlayers: 1,
       playersLabel: "1–12 jugadores",
@@ -121,6 +130,7 @@
       icon: "🍻",
       accent: "#f97316",
       tag: "EXTRA · +18 Previas",
+      supportsDifficulty: false,
       extra: true,
       minPlayers: 2,
       playersLabel: "2–12 jugadores",
@@ -136,11 +146,31 @@
   ];
 
   const BUZZ_ROUND_META = {
-    fastest: { name: "⚡ Dedo Más Veloz", desc: "Todos respondéis a la vez — ¡cuanto más rápido aciertes, más puntos!" },
-    classic: { name: "🔴 Pulsador Clásico", desc: "¡Pulsa el botón rojo antes que nadie! Si fallas, rebota al resto." },
-    steal: { name: "🏴‍☠️ Robapuntos", desc: "El más rápido en acertar elige a un rival y le ROBA 200 puntos." },
-    bomb: { name: "💣 Pasa la Bomba", desc: "Acierta para pasar la bomba al siguiente... ¡al que le explote pierde 200 pts!" },
-    bet: { name: "🔥 Apuesta Final", desc: "Mira la categoría, apuesta puntos en tu móvil y juégatelo todo." },
+    fastest: {
+      icon: "⚡",
+      name: "Dedo Más Veloz",
+      desc: "Todos respondéis a la vez pulsando el color en vuestro móvil. ¡Cuanto más rápido aciertes, más puntos ganas!",
+    },
+    classic: {
+      icon: "🔴",
+      name: "Pulsador Clásico",
+      desc: "¡Pulsa el botón ROJO antes que nadie para bloquear la pregunta! Si fallas pierdes puntos y rebota al resto.",
+    },
+    steal: {
+      icon: "🏴‍☠️",
+      name: "Robapuntos",
+      desc: "Todos votan el color correcto — el jugador más rápido en acertar elige a un rival y le ROBA 200 puntos.",
+    },
+    bomb: {
+      icon: "💣",
+      name: "Pasa la Bomba",
+      desc: "¡Patata caliente! Quien tiene la bomba debe acertar el color para pasarla al siguiente antes de que explote.",
+    },
+    bet: {
+      icon: "🔥",
+      name: "Apuesta Final",
+      desc: "Primero verás la categoría y apostarás tus puntos (100, 250 o 500). ¡Si aciertas los ganas, si fallas los pierdes!",
+    },
   };
 
   function shuffle(arr) {
@@ -153,19 +183,11 @@
   }
 
   function normalizeText(s) {
-    return String(s || "")
-      .trim()
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
+    return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
   function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   class GameRunner {
@@ -174,16 +196,18 @@
       this.active = false;
       this.gameId = null;
       this.configValue = null;
+      this.lobbyOpts = {};
       this.round = 0;
       this.maxRounds = 6;
       this.phase = "IDLE";
       this.timer = null;
+      this.botTimers = [];
+      this.transitionTimer = null;
       this.timeLeft = 0;
       this.state = {};
       this.stageEl = null;
     }
 
-    /** Single source of truth for effective sub-mode (fixes Pinturillo/Gartic bug!) */
     getEffectiveMode() {
       if (this.gameId === "popurri") return this.state.subMode;
       if (this.gameId === "pinturillo" && this.state.variant === "gartic") return "gartic";
@@ -206,42 +230,49 @@
       return Math.max(4, Math.round(sec * this.speedFactor()));
     }
 
-    clearTimer() {
-      if (this.timer) {
-        clearInterval(this.timer);
-        this.timer = null;
-      }
+    clearTimers() {
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      if (this.transitionTimer) { clearTimeout(this.transitionTimer); this.transitionTimer = null; }
+      this.botTimers.forEach((id) => clearTimeout(id));
+      this.botTimers = [];
+    }
+
+    scheduleBot(ms, fn) {
+      const id = setTimeout(() => {
+        if (this.active) fn();
+      }, ms);
+      this.botTimers.push(id);
     }
 
     startTimer(seconds, onTick, onDone, quizMusic = false) {
-      this.clearTimer();
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
       this.timeLeft = seconds;
+      this.state.roundDurationSec = seconds;
       if (quizMusic && window.PartyAudio) window.PartyAudio.setMusicMode("quiz");
       if (onTick) onTick(this.timeLeft);
       this.timer = setInterval(() => {
         this.timeLeft--;
-        if (quizMusic && this.timeLeft === 5 && window.PartyAudio) {
-          window.PartyAudio.setMusicMode("quiz_fast");
-        }
-        if (this.timeLeft <= 4 && this.timeLeft > 0 && window.PartyAudio) {
-          window.PartyAudio.playTick(true);
-        }
+        if (quizMusic && this.timeLeft === 5 && window.PartyAudio) window.PartyAudio.setMusicMode("quiz_fast");
+        if (this.timeLeft <= 4 && this.timeLeft > 0 && window.PartyAudio) window.PartyAudio.playTick(true);
         if (onTick) onTick(this.timeLeft);
         if (this.timeLeft <= 0) {
-          this.clearTimer();
+          clearInterval(this.timer);
+          this.timer = null;
           if (window.PartyAudio && quizMusic) window.PartyAudio.playTimeUp();
           if (onDone) onDone();
         }
       }, 1000);
     }
 
-    start(gameId, configValue) {
+    start(gameId, configValue, lobbyOpts = {}) {
       this.stop(false);
       this.active = true;
       this.gameId = gameId;
       this.configValue = configValue;
+      this.lobbyOpts = lobbyOpts || {};
+      const diffs = lobbyOpts.difficulties || [1, 2, 3];
       this.round = 0;
-      this.state = {};
+      this.state = { diffs };
       this.stageEl = document.getElementById("game-stage");
 
       this.host.players.forEach((p) => {
@@ -255,9 +286,9 @@
 
       if (gameId === "buzz") {
         this.state.buzzMode = configValue || "mix";
-        this.state.deck = shuffle(window.PartyContent.getPool("buzz"));
+        this.state.deck = window.PartyContent.getPool("buzz", diffs);
+        this.state.lastBuzzKind = null;
         if (this.state.buzzMode === "mix") {
-          // 10 rounds rotating all 5 iconic Buzz! modes (2 questions per mode or 1 bomb round)
           this.state.schedule = ["fastest", "fastest", "classic", "classic", "steal", "steal", "bomb", "bet", "bet"];
           this.maxRounds = this.state.schedule.length;
         } else if (this.state.buzzMode === "bomb") {
@@ -269,19 +300,17 @@
         }
         this.nextBuzzRound();
       } else if (gameId === "impostor") {
-        this.maxRounds = Number(configValue) || 3;
-        this.state.deck = shuffle(window.PartyContent.getPool("impostor"));
-        this.nextImpostorRound();
+        this.state.deck = window.PartyContent.getPool("impostor", diffs);
+        this.startImpostorMatch(configValue);
       } else if (gameId === "most_likely") {
         this.maxRounds = Number(configValue) || 6;
-        this.state.deck = shuffle(window.PartyContent.getPool("most_likely"));
+        this.state.deck = window.PartyContent.getPool("most_likely", diffs);
         this.nextMostLikelyRound();
       } else if (gameId === "pueblo_duerme") {
-        this.state.debateSec = Number(configValue) || 75;
-        this.startPuebloDuerme();
+        this.startPuebloDuerme(Number(configValue) || 1, lobbyOpts.puebloRoles || { medico: true, vidente: true, cazador: false, cupido: false });
       } else if (gameId === "pinturillo") {
         this.state.variant = configValue || "pinturillo";
-        this.state.deck = shuffle(window.PartyContent.getPool("pinturillo"));
+        this.state.deck = window.PartyContent.getPool("pinturillo", diffs);
         if (this.state.variant === "gartic") {
           this.startGarticChain();
         } else {
@@ -290,30 +319,28 @@
         }
       } else if (gameId === "popurri") {
         this.maxRounds = Number(configValue) || 6;
-        this.state.buzzDeck = shuffle(window.PartyContent.getPool("buzz"));
-        this.state.mlDeck = shuffle(window.PartyContent.getPool("most_likely"));
-        this.state.drawDeck = shuffle(window.PartyContent.getPool("pinturillo"));
-        this.state.impDeck = shuffle(window.PartyContent.getPool("impostor"));
+        this.state.buzzDeck = window.PartyContent.getPool("buzz", diffs);
+        this.state.mlDeck = window.PartyContent.getPool("most_likely", diffs);
+        this.state.drawDeck = window.PartyContent.getPool("pinturillo", diffs);
+        this.state.impDeck = window.PartyContent.getPool("impostor", diffs);
         this.state.subMode = null;
         this.nextPopurriRound();
       } else if (gameId === "drink") {
         this.state.intensity = Number(configValue) || 2;
-        const pool = window.PartyContent.getPool("drink").filter((c) => (c.level || 1) <= this.state.intensity);
-        this.state.deck = shuffle(pool.length ? pool : window.PartyContent.getPool("drink"));
+        const pool = window.PartyContent.getPool("drink", [1, 2, 3]).filter((c) => (c.level || 1) <= this.state.intensity);
+        this.state.deck = shuffle(pool.length ? pool : window.PartyContent.getPool("drink", [1, 2, 3]));
         this.maxRounds = Math.min(12, this.state.deck.length);
         this.nextDrinkRound();
       }
     }
 
     stop(notifyMobiles = true) {
-      this.clearTimer();
+      this.clearTimers();
       this.active = false;
       this.phase = "IDLE";
       this.state = {};
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
-      if (notifyMobiles) {
-        this.host.broadcastMobileState({ view: "lobby" });
-      }
+      if (notifyMobiles) this.host.broadcastMobileState({ view: "lobby" });
     }
 
     setRoundBadge(text) {
@@ -332,23 +359,18 @@
     syncPlayer(player) {
       if (!this.active || !player || !player.clientId) return;
       const payload = this._buildMobilePayloadFor(player);
-      if (payload) {
-        this.host.sendToPlayer(player, { type: "game_state", score: player.score, ...payload });
-      }
+      if (payload) this.host.sendToPlayer(player, { type: "game_state", score: player.score, ...payload });
     }
 
     broadcastAllMobileStates() {
       for (const p of this.host.players) {
-        if (p.connected && p.clientId) {
-          this.syncPlayer(p);
-        }
+        if (p.connected && p.clientId) this.syncPlayer(p);
       }
     }
 
     handleAction(player, msg) {
       if (!this.active || !player) return;
       const effMode = this.getEffectiveMode();
-
       if (effMode === "buzz") this._onBuzzAction(player, msg);
       else if (effMode === "impostor") this._onImpostorAction(player, msg);
       else if (effMode === "most_likely") this._onMostLikelyAction(player, msg);
@@ -362,12 +384,7 @@
     _buildMobilePayloadFor(player) {
       const effMode = this.getEffectiveMode();
       const activePlayers = this.host.getActivePlayers().map((p) => ({
-        id: p.id,
-        name: p.name,
-        avatar: p.avatar,
-        color: p.color,
-        score: p.score,
-        alive: p.alive !== false,
+        id: p.id, name: p.name, avatar: p.avatar, color: p.color, score: p.score, alive: p.alive !== false,
       }));
 
       if (this.phase === "PODIUM") {
@@ -375,110 +392,71 @@
       }
 
       if (effMode === "buzz") {
-        // Dedo Más Veloz / Robapuntos / Apuesta Final -> PS2 4-color Buzz handset!
-        if (this.phase === "BUZZ_ALL_VOTE") {
-          const ans = this.state.answers && this.state.answers[player.id];
-          if (ans !== undefined) {
-            return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando al resto de concursantes..." };
-          }
-          return {
-            view: "buzz_handset",
-            handsetMode: "colors",
-            title: this.state.buzzRoundName || "⚡ Dedo Más Veloz",
-            subtitle: this.state.currentQ.q,
-            options: this.state.currentQ.options,
-          };
+        if (this.phase === "BUZZ_INTRO") {
+          const m = BUZZ_ROUND_META[this.state.buzzKind] || BUZZ_ROUND_META.fastest;
+          return { view: "waiting", title: `${m.icon} ${m.name}`, subtitle: "Atentos a la TV — ¡empieza la ronda!" };
         }
-        // Apuesta Final: Bet selector
+        if (this.phase === "BUZZ_ALL_VOTE") {
+          if (this.state.answers && this.state.answers[player.id] !== undefined) {
+            return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando al resto de jugadores..." };
+          }
+          return { view: "buzz_handset", handsetMode: "colors", title: this.state.buzzRoundName || "⚡ Dedo Más Veloz" };
+        }
         if (this.phase === "BUZZ_BET") {
           const bet = this.state.bets && this.state.bets[player.id];
-          if (bet !== undefined) {
-            return { view: "waiting", title: `🔥 Apuesta fijada: ${bet} pts`, subtitle: "Prepárate para la pregunta..." };
-          }
+          if (bet !== undefined) return { view: "waiting", title: `🔥 Apuesta fijada: ${bet} pts`, subtitle: "Prepárate para la pregunta..." };
           return {
             view: "options",
             title: `🔥 Apuesta Final · ${this.state.currentQ.cat}`,
-            subtitle: "¿Cuántos puntos te juegas en esta pregunta?",
-            options: ["💰 Apostar 100 pts (Seguro)", "🔥 Apostar 250 pts (Valiente)", "💀 Apostar 500 pts (Todo o nada)"],
+            subtitle: "¿Cuántos puntos te juegas?",
+            options: ["💰 100 pts (Seguro)", "🔥 250 pts (Valiente)", "💀 500 pts (Todo o nada)"],
           };
         }
-        // Robapuntos: Pick victim
         if (this.phase === "BUZZ_STEAL_PICK") {
           if (player.id === this.state.stealerId) {
             return {
               view: "vote_player",
               title: "🏴‍☠️ ¡ROBA 200 PUNTOS!",
-              subtitle: "Elige a qué rival quieres quitarle 200 puntos",
+              subtitle: "Elige a qué rival quitarle puntos",
               players: activePlayers.filter((p) => p.id !== player.id),
               votedId: null,
             };
           }
           const st = this.host.getPlayerById(this.state.stealerId);
-          return {
-            view: "waiting",
-            title: `🏴‍☠️ ${st ? st.name : "Alguien"} va a robar puntos`,
-            subtitle: "¡Reza para que no te elija a ti!",
-          };
+          return { view: "waiting", title: `🏴‍☠️ ${st ? st.name : "Alguien"} está robando puntos`, subtitle: "¡Cruza los dedos!" };
         }
-        // Pasa la Bomba!
         if (this.phase === "BUZZ_BOMB") {
           if (player.id === this.state.bombHolderId) {
-            return {
-              view: "buzz_handset",
-              handsetMode: "colors",
-              title: "💣 ¡TIENES LA BOMBA! PULSA EL COLOR",
-              subtitle: this.state.currentQ.q,
-              options: this.state.currentQ.options,
-              urgent: true,
-            };
+            return { view: "buzz_handset", handsetMode: "colors", title: "💣 ¡TIENES LA BOMBA!", urgent: true };
           }
           const holder = this.host.getPlayerById(this.state.bombHolderId);
-          return {
-            view: "waiting",
-            title: `💣 La bomba la tiene ${holder ? holder.name : "..."}`,
-            subtitle: "¡Prepárate por si te la pasa en cualquier segundo!",
-          };
+          return { view: "waiting", title: `💣 La bomba la tiene ${holder ? holder.name : "..."}`, subtitle: "¡Prepárate por si te la pasa!" };
         }
-        // Pulsador Clásico -> Authentic PS2 Buzz Handset (Red dome active -> then 4 colors active!)
         if (this.phase === "BUZZ_OPEN") {
           const locked = this.state.lockedOut && this.state.lockedOut.has(player.id);
-          return {
-            view: "buzz_handset",
-            handsetMode: "buzz",
-            title: this.state.currentQ.cat || "🔴 BUZZ!",
-            subtitle: locked ? "Ya fallaste esta ronda — espera a la siguiente" : "¡PULSA EL BOTÓN ROJO ANTES QUE NADIE!",
-            options: this.state.currentQ.options,
-            disabled: locked,
-          };
+          return { view: "buzz_handset", handsetMode: "buzz", title: "🔴 PULSADOR CLÁSICO", disabled: locked };
         }
         if (this.phase === "BUZZ_ANSWER") {
           if (this.state.buzzedPlayerId === player.id) {
-            return {
-              view: "buzz_handset",
-              handsetMode: "colors",
-              title: "🔴 ¡HAS PULSADO! ELIGE COLOR",
-              subtitle: this.state.currentQ.q,
-              options: this.state.currentQ.options,
-            };
+            return { view: "buzz_handset", handsetMode: "colors", title: "🔴 ¡HAS PULSADO! ELIGE COLOR" };
           }
           const winner = this.host.getPlayerById(this.state.buzzedPlayerId);
-          return {
-            view: "waiting",
-            title: `⚡ ${winner ? winner.name : "Alguien"} pulsó primero`,
-            subtitle: "Esperando su respuesta...",
-          };
+          return { view: "waiting", title: `⚡ ${winner ? winner.name : "Alguien"} pulsó primero`, subtitle: "Esperando su respuesta..." };
         }
-        return { view: "waiting", title: "Buzz!", subtitle: "Mira la TV para el resultado" };
+        return { view: "waiting", title: "Buzz! Concurso", subtitle: "Mira la TV para el resultado" };
       }
 
       if (effMode === "impostor") {
+        if (player.alive === false) {
+          return { view: "waiting", title: "👻 Has sido expulsado", subtitle: "Guarda silencio hasta el final de la partida" };
+        }
         const isImp = this.state.impostorIds && this.state.impostorIds.includes(player.id);
-        if (this.phase === "IMP_ROLES" || this.phase === "IMP_DISCUSS") {
+        if (this.phase === "IMP_ROLES") {
           return {
             view: "secret_card",
-            title: isImp ? "🕵️ ERES EL IMPOSTOR" : "🤫 PALABRA SECRETA",
+            title: isImp ? "🕵️ ERES IMPOSTOR" : "🤫 PALABRA SECRETA",
             secret: isImp ? `Pista: ${this.state.card.hint}` : this.state.card.word,
-            badge: isImp ? "Finge que conoces la palabra" : `Categoría: ${this.state.card.cat}`,
+            badge: isImp ? "Finge que sabes la palabra y sobrevive" : `Categoría: ${this.state.card.cat}`,
             danger: isImp,
           };
         }
@@ -486,25 +464,19 @@
           const voted = this.state.votes && this.state.votes[player.id];
           return {
             view: "vote_player",
-            title: "¿Quién es el Impostor?",
-            subtitle: voted ? "Voto enviado ✅ Esperando al resto..." : "Vota al jugador más sospechoso",
-            players: activePlayers.filter((p) => p.id !== player.id),
+            title: "🗳️ ¿A quién expulsáis?",
+            subtitle: voted ? "Voto enviado ✅ Esperando..." : "Vota al jugador más sospechoso",
+            players: activePlayers.filter((p) => p.alive && p.id !== player.id),
             votedId: voted || null,
           };
         }
-        return { view: "waiting", title: "El Impostor", subtitle: "Mira la TV para la revelación" };
+        return { view: "waiting", title: "El Impostor", subtitle: "Mira la TV para ver el resultado" };
       }
 
       if (effMode === "most_likely") {
         if (this.phase === "ML_VOTE") {
           const voted = this.state.votes && this.state.votes[player.id];
-          return {
-            view: "vote_player",
-            title: "¿Quién es más probable?",
-            subtitle: voted ? "Voto registrado ✅" : this.state.prompt.text,
-            players: activePlayers,
-            votedId: voted || null,
-          };
+          return { view: "vote_player", title: "¿Quién es más probable?", subtitle: voted ? "Voto enviado ✅" : this.state.prompt.text, players: activePlayers, votedId: voted || null };
         }
         return { view: "waiting", title: "Resultado en TV", subtitle: "¡Mira quién ha sido señalado!" };
       }
@@ -512,8 +484,23 @@
       if (effMode === "pueblo_duerme") {
         const role = this.state.roles && this.state.roles[player.id];
         const alive = player.alive !== false;
+
+        // Cazador dying revenge shot!
+        if (this.phase === "PD_HUNTER_SHOT") {
+          if (player.id === this.state.hunterShooterId) {
+            return {
+              view: "vote_player",
+              title: "🏹 ¡DISPARO FINAL DEL CAZADOR!",
+              subtitle: "Has caído, pero puedes llevarte a un jugador contigo",
+              players: activePlayers.filter((p) => p.alive && p.id !== player.id),
+              votedId: null,
+            };
+          }
+          return { view: "waiting", title: "🏹 El Cazador apunta...", subtitle: "¡Atentos a la TV!" };
+        }
+
         if (!alive) {
-          return { view: "waiting", title: "👻 Estás eliminado", subtitle: "Guarda silencio y mira cómo termina el pueblo" };
+          return { view: "waiting", title: "👻 Estás eliminado", subtitle: "Guarda silencio y observa al pueblo" };
         }
         if (this.phase === "PD_ROLES") {
           return {
@@ -524,45 +511,58 @@
             danger: role.team === "lobos",
           };
         }
-        if (this.phase === "PD_NIGHT") {
+        if (this.phase === "PD_NIGHT_CUPIDO") {
+          if (role.id === "cupido") {
+            const picked = this.state.lovers || [];
+            return {
+              view: "vote_player",
+              title: `💘 Cupido — Elige enamorado ${picked.length + 1}/2`,
+              subtitle: "Si uno muere, el otro también caerá de pena",
+              players: activePlayers.filter((p) => p.alive && !picked.includes(p.id)),
+              votedId: null,
+            };
+          }
+          return { view: "waiting", title: "🌙 Noche · Fase Cupido", subtitle: "Cierra los ojos mientras Cupido actúa..." };
+        }
+        if (this.phase === "PD_NIGHT_WOLVES") {
           if (role.id === "lobo") {
             const picked = this.state.nightKill[player.id];
             return {
               view: "vote_player",
-              title: "🐺 Noche — Elige víctima",
-              subtitle: picked ? "Víctima marcada ✅" : "¿A quién atacan los lobos esta noche?",
-              players: activePlayers.filter((p) => p.alive && p.id !== player.id),
+              title: "🐺 Fase Lobos — Elige víctima",
+              subtitle: picked ? "Víctima marcada ✅" : "¿A quién atacáis esta noche?",
+              players: activePlayers.filter((p) => p.alive && this.state.roles[p.id].id !== "lobo"),
               votedId: picked || null,
             };
           }
-          if (role.id === "medico") {
-            return {
-              view: "vote_player",
-              title: "🩺 Noche — Protege a alguien",
-              subtitle: this.state.nightSave ? "Protección lista ✅" : "Elige a quién salvar esta noche",
-              players: activePlayers.filter((p) => p.alive),
-              votedId: this.state.nightSave || null,
-            };
-          }
+          return { view: "waiting", title: "🌙 Noche · Fase de los Lobos", subtitle: "Cierra los ojos... los Lobos están eligiendo víctima" };
+        }
+        if (this.phase === "PD_NIGHT_SEER") {
           if (role.id === "vidente") {
             if (this.state.seerResult) {
-              return {
-                view: "secret_card",
-                title: "🔮 Visión nocturna",
-                secret: this.state.seerResult,
-                badge: "Solo tú puedes ver esto",
-                danger: false,
-              };
+              return { view: "secret_card", title: "🔮 Visión nocturna", secret: this.state.seerResult, badge: "Recuérdalo para el debate", danger: false };
             }
             return {
               view: "vote_player",
-              title: "🔮 Noche — Investiga a un jugador",
-              subtitle: "Descubre si es Lobo o del Pueblo",
+              title: "🔮 Fase Vidente — Investiga",
+              subtitle: "Descubre si un jugador es Lobo o del Pueblo",
               players: activePlayers.filter((p) => p.alive && p.id !== player.id),
               votedId: null,
             };
           }
-          return { view: "waiting", title: "🌙 El pueblo duerme...", subtitle: "Cierra los ojos o finge tocar la pantalla para despistar" };
+          return { view: "waiting", title: "🌙 Noche · Fase de la Vidente", subtitle: "Cierra los ojos... la Vidente está investigando" };
+        }
+        if (this.phase === "PD_NIGHT_DOCTOR") {
+          if (role.id === "medico") {
+            return {
+              view: "vote_player",
+              title: "🩺 Fase Médico — Protege",
+              subtitle: this.state.nightSave ? "Protección lista ✅" : "¿A quién salvas esta noche?",
+              players: activePlayers.filter((p) => p.alive),
+              votedId: this.state.nightSave || null,
+            };
+          }
+          return { view: "waiting", title: "🌙 Noche · Fase del Médico", subtitle: "Cierra los ojos... el Médico está protegiendo" };
         }
         if (this.phase === "PD_VOTE") {
           const voted = this.state.dayVotes && this.state.dayVotes[player.id];
@@ -580,21 +580,10 @@
       if (effMode === "pinturillo") {
         if (this.phase === "DRAW_ACTIVE") {
           if (player.id === this.state.drawerId) {
-            return {
-              view: "draw",
-              title: `🎨 Dibuja: ${this.state.word.word}`,
-              subtitle: "Dibuja con el dedo — sale en vivo en la TV",
-            };
+            return { view: "draw", title: `🎨 Dibuja: ${this.state.word.word}`, subtitle: "Dibuja con el dedo — sale en vivo en la TV" };
           }
           const guessed = this.state.guessedIds && this.state.guessedIds.includes(player.id);
-          return {
-            view: "guess_input",
-            title: guessed ? "✅ ¡ACERTASTE!" : "🎨 ¡Adivina el dibujo!",
-            subtitle: guessed
-              ? "Esperando al resto de jugadores..."
-              : `Pista: ${this.state.word.word.replace(/[^\s]/g, "_ ")}`,
-            disabled: guessed,
-          };
+          return { view: "guess_input", title: guessed ? "✅ ¡ACERTASTE!" : "🎨 ¡Adivina el dibujo!", subtitle: guessed ? "Esperando..." : `Pista: ${this.state.word.word.replace(/[^\s]/g, "_ ")}`, disabled: guessed };
         }
         return { view: "waiting", title: "Pinturillo", subtitle: "Mira la TV para el siguiente turno" };
       }
@@ -602,142 +591,116 @@
       if (effMode === "gartic") {
         if (this.phase === "GARTIC_PROMPT") {
           const done = Boolean(this.state.submissions && this.state.submissions[player.id]);
-          return {
-            view: "text_prompt",
-            title: "📝 Escribe una frase loca",
-            subtitle: done ? "¡Frase enviada! Esperando al resto..." : "Ej: 'Un gato cocinando paella en Marte'",
-            disabled: done,
-            placeholder: "Escribe tu frase...",
-          };
+          return { view: "text_prompt", title: "📝 Escribe una frase loca", subtitle: done ? "¡Frase enviada!" : "Ej: 'Un gato cocinando paella'", disabled: done, placeholder: "Escribe tu frase..." };
         }
         if (this.phase === "GARTIC_DRAW") {
           const done = Boolean(this.state.submissions && this.state.submissions[player.id]);
-          const assigned = (this.state.assignments && this.state.assignments[player.id]) || "Algo misterioso";
-          return {
-            view: "draw_submit",
-            title: `🎨 Dibuja: "${assigned}"`,
-            subtitle: done ? "Dibujo enviado ✅" : "Haz tu dibujo con el dedo y pulsa Enviar",
-            disabled: done,
-          };
+          return { view: "draw_submit", title: `🎨 Dibuja: "${(this.state.assignments && this.state.assignments[player.id]) || "..."}"`, subtitle: done ? "Dibujo enviado ✅" : "Haz tu dibujo y pulsa Enviar", disabled: done };
         }
         if (this.phase === "GARTIC_GUESS") {
           const done = Boolean(this.state.submissions && this.state.submissions[player.id]);
-          const img = (this.state.assignments && this.state.assignments[player.id]) || "";
-          return {
-            view: "guess_image",
-            title: "🤔 ¿Qué es este dibujo?",
-            subtitle: done ? "Respuesta enviada ✅" : "Describe lo que ves en la imagen",
-            image: img,
-            disabled: done,
-          };
+          return { view: "guess_image", title: "🤔 ¿Qué es este dibujo?", subtitle: done ? "Respuesta enviada ✅" : "Describe lo que ves", image: (this.state.assignments && this.state.assignments[player.id]) || "", disabled: done };
         }
         return { view: "waiting", title: "Gartic Phone", subtitle: "¡Mira el álbum en la TV!" };
       }
 
       if (effMode === "tap_frenzy") {
         if (this.phase === "TAP_ACTIVE") {
-          return {
-            view: "tap_frenzy",
-            title: "👆 ¡DEDOS DE RAYO!",
-            subtitle: "¡Toca el botón SIN PARAR durante 10 segundos!",
-            count: (this.state.taps && this.state.taps[player.id]) || 0,
-          };
+          return { view: "tap_frenzy", title: "👆 ¡DEDOS DE RAYO!", subtitle: "¡Toca el botón SIN PARAR!", count: (this.state.taps && this.state.taps[player.id]) || 0 };
         }
         return { view: "waiting", title: "Dedos de Rayo", subtitle: "Mira la TV para el ganador" };
       }
 
       if (effMode === "drink") {
         const card = this.state.card;
-        if (!card) return { view: "waiting", title: "Drink!", subtitle: "Preparando ronda..." };
+        if (!card) return { view: "waiting", title: "Drink!", subtitle: "Preparando..." };
         if (this.phase === "DRINK_SPEED") {
           const pressed = this.state.pressOrder && this.state.pressOrder.some((x) => x.id === player.id);
-          return {
-            view: "buzzer",
-            title: card.interactive === "speed_first" ? "⚡ ¡PULSA PRIMERO!" : "💣 ¡NO SEAS EL ÚLTIMO!",
-            subtitle: pressed ? "¡Pulsado! Esperando al resto..." : "¡Toca ya el botón!",
-            disabled: pressed,
-            accent: "#f97316",
-          };
+          return { view: "buzzer", title: card.interactive === "speed_first" ? "⚡ ¡PULSA PRIMERO!" : "💣 ¡NO SEAS EL ÚLTIMO!", subtitle: pressed ? "¡Pulsado!" : "¡Toca ya!", disabled: pressed };
         }
         if (this.phase === "DRINK_VOTE") {
           const voted = this.state.votes && this.state.votes[player.id];
-          return {
-            view: "vote_player",
-            title: "🍻 ¿Quién bebe?",
-            subtitle: voted ? "Voto enviado ✅" : card.text,
-            players: activePlayers,
-            votedId: voted || null,
-          };
+          return { view: "vote_player", title: "🍻 ¿Quién bebe?", subtitle: voted ? "Voto enviado ✅" : card.text, players: activePlayers, votedId: voted || null };
         }
         if (this.phase === "DRINK_CARD") {
           if (card.kind === "yo_nunca") {
             const drank = this.state.drankIds && this.state.drankIds.has(player.id);
-            return {
-              view: "drink_confirm",
-              title: "🍻 Yo Nunca...",
-              subtitle: card.text,
-              buttonLabel: drank ? "¡Trago contado! 🍺" : `¡Yo sí! Bebo ${card.sips} trago(s)`,
-              disabled: drank,
-            };
+            return { view: "drink_confirm", title: "🍻 Yo Nunca...", subtitle: card.text, buttonLabel: drank ? "¡Trago contado! 🍺" : `¡Yo sí! Bebo ${card.sips} trago(s)`, disabled: drank };
           }
           if (card.kind === "verdad_o_trago" && this.state.targetId === player.id) {
-            return {
-              view: "options",
-              title: "🔥 ¡Te toca, Verdad o Trago!",
-              subtitle: card.text,
-              options: ["✅ Confieso la verdad", `🍻 Prefiero beber ${card.sips} tragos`],
-            };
+            return { view: "options", title: "🔥 ¡Verdad o Trago!", subtitle: card.text, options: ["✅ Confieso la verdad", `🍻 Bebo ${card.sips} tragos`] };
           }
-          return {
-            view: "drink_confirm",
-            title: "🍻 Drink! Previas",
-            subtitle: card.text,
-            buttonLabel: "🍺 Sumar 1 trago a mi contador",
-            disabled: false,
-          };
+          return { view: "drink_confirm", title: "🍻 Drink! Previas", subtitle: card.text, buttonLabel: "🍺 Sumar 1 trago", disabled: false };
         }
       }
 
-      return { view: "waiting", title: "Partydea", subtitle: "Mira la pantalla de la TV" };
+      return { view: "waiting", title: "¡PARTYDEA!", subtitle: "Mira la pantalla de la TV" };
     }
 
-    // ==================== 1. BUZZ! EL CONCURSO (5 MODOS CLÁSICOS) ====================
+    // ==================== 1. BUZZ! CONCURSO PS2 (TRANSICIONES + SPEED SCORING + BOTS) ====================
     _pullBuzzQuestion() {
       if (!this.state.deck || this.state.deck.length === 0) {
-        this.state.deck = shuffle(window.PartyContent.getPool("buzz"));
+        this.state.deck = window.PartyContent.getPool("buzz", this.state.diffs);
       }
-      return this.state.deck.shift();
+      const q = this.state.deck.shift();
+      window.PartyContent.markSeen("buzz", q);
+      return q;
     }
 
     nextBuzzRound() {
-      this.clearTimer();
+      this.clearTimers();
       this.round++;
       if (this.round > this.maxRounds) return this.showPodium();
 
       const kind =
         this.gameId === "popurri"
-          ? this.round % 2 === 0
-            ? "fastest"
-            : "classic"
+          ? this.round % 2 === 0 ? "fastest" : "classic"
           : (this.state.schedule && this.state.schedule[this.round - 1]) || "fastest";
 
+      const isModeChange = kind !== this.state.lastBuzzKind;
       this.state.buzzKind = kind;
-      this.state.buzzRoundName = BUZZ_ROUND_META[kind]?.name || "⚡ Buzz!";
+      this.state.lastBuzzKind = kind;
+      const meta = BUZZ_ROUND_META[kind] || BUZZ_ROUND_META.fastest;
+      this.state.buzzRoundName = `${meta.icon} ${meta.name}`;
       this.setRoundBadge(`${this.round}/${this.maxRounds} · ${this.state.buzzRoundName}`);
-      if (window.PartyAudio) window.PartyAudio.playRoundIntro();
 
-      if (kind === "bomb") {
-        this.startBuzzBombRound();
-      } else if (kind === "bet") {
-        this.startBuzzBetRound();
-      } else if (kind === "fastest" || kind === "steal") {
-        this.startBuzzAllVoteRound(kind);
+      const launchNow = () => {
+        this.clearTimers();
+        if (kind === "bomb") this.startBuzzBombRound();
+        else if (kind === "bet") this.startBuzzBetRound();
+        else if (kind === "fastest" || kind === "steal") this.startBuzzAllVoteRound(kind);
+        else this.startBuzzClassicRound();
+      };
+
+      // Animated TV-show splash transition whenever Buzz! enters a new mode!
+      if (isModeChange) {
+        this.phase = "BUZZ_INTRO";
+        this.setTimerBadge(null);
+        if (window.PartyAudio) {
+          window.PartyAudio.setMusicMode("lobby");
+          window.PartyAudio.playModeTransition();
+        }
+        this.stageEl.innerHTML = `
+          <div class="game-card center-stage mode-transition-card">
+            <div class="pill-badge">🎬 CAMBIO DE MODO · BUZZ!</div>
+            <div class="transition-emoji">${meta.icon}</div>
+            <h2 class="transition-title">${escapeHtml(meta.name)}</h2>
+            <p class="stage-sub" style="max-width:40rem; margin:0 auto 1rem;">${escapeHtml(meta.desc)}</p>
+            <div class="transition-bar"><div class="transition-bar-fill"></div></div>
+            <div class="stage-actions">
+              <button class="tv-btn primary sm focusable" id="btn-trans-go" data-autofocus="true">¡Empezar ya! ▶</button>
+            </div>
+          </div>
+        `;
+        this.broadcastAllMobileStates();
+        document.getElementById("btn-trans-go").onclick = launchNow;
+        window.PartyDPad.setScope("#screen-game", true);
+        this.transitionTimer = setTimeout(launchNow, 3600);
       } else {
-        this.startBuzzClassicRound();
+        launchNow();
       }
     }
 
-    // --- Buzz Mode A & C: Dedo Más Veloz + Robapuntos (Everyone votes on colored Buzz buttons!) ---
     startBuzzAllVoteRound(kind) {
       this.state.currentQ = this._pullBuzzQuestion();
       this.state.answers = {};
@@ -745,30 +708,41 @@
       this.phase = "BUZZ_ALL_VOTE";
 
       const q = this.state.currentQ;
-      const humans = this.getHumanPlayers();
+      const allPlayers = this.host.getActivePlayers();
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
 
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage">
           <div class="buzz-top-pills">
             <span class="pill-badge">${escapeHtml(this.state.buzzRoundName)}</span>
             <span class="pill-badge alt">${escapeHtml(q.cat || "Cultura General")}</span>
+            <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
           </div>
           <h2 class="game-question">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
             ${q.options
-              .map(
-                (opt, idx) =>
-                  `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`
-              )
+              .map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`)
               .join("")}
           </div>
           <div class="buzz-banner" id="buzz-vote-progress">
-            ${kind === "steal" ? "🏴‍☠️ El más rápido en acertar ROBA 200 pts · " : "⚡ ¡Responde rápido en tu móvil! · "}0 / ${humans.length} respuestas
+            ${kind === "steal" ? "🏴‍☠️ El más rápido en acertar ROBA 200 pts · " : "⚡ ¡Todos responden a la vez! Más rápido = más puntos · "}0 / ${allPlayers.length} respuestas
           </div>
         </div>
       `;
       this.broadcastAllMobileStates();
+
+      // Simulate Demo Bot answers with staggered delays so solo testing feels like a real multi-player race!
+      allPlayers.filter((p) => p.bot).forEach((bot) => {
+        const delay = 2200 + Math.floor(Math.random() * 5200);
+        this.scheduleBot(delay, () => {
+          if (this.phase === "BUZZ_ALL_VOTE") {
+            const pick = Math.random() < 0.65 ? q.answer : Math.floor(Math.random() * 4);
+            this._onBuzzAction(bot, { action: "option", index: pick });
+          }
+        });
+      });
+
       this.startTimer(
         this.scaledSec(16),
         (t) => this.setTimerBadge(t),
@@ -777,25 +751,31 @@
       );
     }
 
-    // --- Buzz Mode E: Apuesta Final (Bet before seeing the question!) ---
     startBuzzBetRound() {
       this.state.currentQ = this._pullBuzzQuestion();
       this.state.bets = {};
       this.state.answers = {};
       this.phase = "BUZZ_BET";
 
-      const humans = this.getHumanPlayers();
+      const allPlayers = this.host.getActivePlayers();
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="pill-badge">🔥 APUESTA FINAL (TODO O NADA)</div>
           <div class="big-emoji">💰</div>
-          <h2 class="stage-title">Categoría: ${escapeHtml(this.state.currentQ.cat || "Cultura General")}</h2>
+          <h2 class="stage-title">Categoría: ${escapeHtml(this.state.currentQ.cat || "Cultura General")} (${window.PartyContent.getDiffLabel(this.state.currentQ.diff || 2)})</h2>
           <p class="stage-sub">Elige en tu móvil cuántos puntos apuestas ANTES de ver la pregunta.</p>
-          <div class="vote-progress-pill" id="buzz-bet-progress">0 / ${humans.length} apuestas</div>
+          <div class="vote-progress-pill" id="buzz-bet-progress">0 / ${allPlayers.length} apuestas</div>
         </div>
       `;
       this.broadcastAllMobileStates();
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+
+      allPlayers.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1500 + Math.random() * 2500, () => {
+          if (this.phase === "BUZZ_BET") this._onBuzzAction(bot, { action: "option", index: Math.floor(Math.random() * 3) });
+        });
+      });
+
       this.startTimer(
         this.scaledSec(12),
         (t) => this.setTimerBadge(t),
@@ -805,15 +785,16 @@
     }
 
     _launchBuzzBetQuestion() {
-      this.clearTimer();
+      this.clearTimers();
       this.host.getActivePlayers().forEach((p) => {
         if (this.state.bets[p.id] === undefined) this.state.bets[p.id] = 100;
       });
       this.state.openedAt = performance.now();
       this.phase = "BUZZ_ALL_VOTE";
       const q = this.state.currentQ;
-      const humans = this.getHumanPlayers();
+      const allPlayers = this.host.getActivePlayers();
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
 
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage">
@@ -823,17 +804,22 @@
           </div>
           <h2 class="game-question">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
-            ${q.options
-              .map(
-                (opt, idx) =>
-                  `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`
-              )
-              .join("")}
+            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
-          <div class="buzz-banner" id="buzz-vote-progress">🔥 Si aciertas ganas tu apuesta, si fallas la pierdes · 0 / ${humans.length}</div>
+          <div class="buzz-banner" id="buzz-vote-progress">🔥 Acierta = ganas tu apuesta · Falla = la pierdes · 0 / ${allPlayers.length}</div>
         </div>
       `;
       this.broadcastAllMobileStates();
+
+      allPlayers.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(2200 + Math.random() * 5000, () => {
+          if (this.phase === "BUZZ_ALL_VOTE") {
+            const pick = Math.random() < 0.6 ? q.answer : Math.floor(Math.random() * 4);
+            this._onBuzzAction(bot, { action: "option", index: pick });
+          }
+        });
+      });
+
       this.startTimer(
         this.scaledSec(16),
         (t) => this.setTimerBadge(t),
@@ -843,29 +829,32 @@
     }
 
     revealBuzzAllVote() {
-      this.clearTimer();
+      this.clearTimers();
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
 
       const q = this.state.currentQ;
       const kind = this.state.buzzKind;
+      const maxMs = (this.state.roundDurationSec || 16) * 1000;
       const entries = Object.entries(this.state.answers)
         .map(([pid, data]) => ({ player: this.host.getPlayerById(pid), ...data }))
         .filter((e) => e.player)
         .sort((a, b) => a.ms - b.ms);
 
       const correctEntries = entries.filter((e) => e.index === q.answer);
-      const speedAwards = [300, 220, 160, 120];
 
       if (kind === "bet") {
         entries.forEach((e) => {
           const bet = this.state.bets[e.player.id] || 100;
-          if (e.index === q.answer) e.player.score += bet;
-          else e.player.score = Math.max(0, e.player.score - bet);
+          if (e.index === q.answer) { e.player.score += bet; e.awarded = bet; }
+          else { e.player.score = Math.max(0, e.player.score - bet); e.awarded = -bet; }
         });
       } else {
+        // Smooth continuous speed bonus: fastest earns up to +350 pts, slower earns proportionally less down to +120 pts!
         correctEntries.forEach((e, rank) => {
-          const pts = speedAwards[Math.min(rank, speedAwards.length - 1)];
+          const speedRatio = Math.max(0, Math.min(1, 1 - e.ms / maxMs));
+          const rankBonus = rank === 0 ? 40 : rank === 1 ? 15 : 0;
+          const pts = Math.round(120 + speedRatio * 190 + rankBonus);
           e.player.score += pts;
           e.awarded = pts;
         });
@@ -874,22 +863,25 @@
       if (correctEntries.length > 0 && window.PartyAudio) window.PartyAudio.playCorrect();
       else if (window.PartyAudio) window.PartyAudio.playWrong();
 
-      // If Robapuntos and there's a fastest correct winner + at least 1 other player -> pick victim!
       if (kind === "steal" && correctEntries.length > 0 && this.host.getActivePlayers().length >= 2) {
         const stealer = correctEntries[0].player;
         this.state.stealerId = stealer.id;
         this.phase = "BUZZ_STEAL_PICK";
         this.stageEl.innerHTML = `
           <div class="game-card center-stage">
-            <div class="result-headline ok">🏴‍☠️ ¡${escapeHtml(stealer.name)} acertó más rápido (${(correctEntries[0].ms / 1000).toFixed(2)}s)!</div>
-            <h2 class="stage-title">${stealer.avatar} ${escapeHtml(stealer.name)} está eligiendo a quién ROBAR 200 pts...</h2>
-            <p class="stage-sub">Respuesta correcta: <strong>${escapeHtml(q.options[q.answer])}</strong></p>
+            <div class="result-headline ok">🏴‍☠️ ¡${escapeHtml(stealer.name)} fue el más rápido (${(correctEntries[0].ms / 1000).toFixed(2)}s)!</div>
+            <h2 class="stage-title">${stealer.avatar} ${escapeHtml(stealer.name)} elige a quién ROBAR 200 pts...</h2>
+            <p class="stage-sub">Correcta: <strong>${escapeHtml(q.options[q.answer])}</strong></p>
             <div class="stage-actions">
               <button class="tv-btn secondary focusable" id="btn-steal-skip" data-autofocus="true">Saltar robo ▶</button>
             </div>
           </div>
         `;
         this.broadcastAllMobileStates();
+        if (stealer.bot) {
+          const victims = this.host.getActivePlayers().filter((p) => p.id !== stealer.id).sort((a, b) => b.score - a.score);
+          if (victims[0]) this.scheduleBot(2200, () => this._onBuzzAction(stealer, { action: "vote", targetId: victims[0].id }));
+        }
         document.getElementById("btn-steal-skip").onclick = () => this._advanceAfterBuzz();
         window.PartyDPad.setScope("#screen-game", true);
         return;
@@ -897,15 +889,14 @@
 
       this.phase = "BUZZ_REVEAL";
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
       const summary =
         correctEntries.length > 0
           ? correctEntries
-              .slice(0, 4)
+              .slice(0, 5)
               .map(
-                (e) =>
-                  `<span class="turn-chip" style="--pcol:${e.player.color}">${e.player.avatar} ${escapeHtml(e.player.name)} · ${(e.ms / 1000).toFixed(2)}s ${
-                    kind === "bet" ? `(+${this.state.bets[e.player.id] || 100})` : `(+${e.awarded})`
-                  }</span>`
+                (e, i) =>
+                  `<span class="turn-chip" style="--pcol:${e.player.color}">${i === 0 ? "🥇 " : ""}${e.player.avatar} ${escapeHtml(e.player.name)} · ${(e.ms / 1000).toFixed(2)}s (+${e.awarded})</span>`
               )
               .join("")
           : `<span class="small-muted">Nadie acertó esta pregunta 😅</span>`;
@@ -913,14 +904,11 @@
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage">
           <div class="result-headline ${correctEntries.length ? "ok" : "bad"}">
-            ${correctEntries.length ? `🎉 ${correctEntries.length} acierto(s)!` : "❌ ¡Nadie acertó!"}
+            ${correctEntries.length ? `🎉 ${correctEntries.length} acierto(s) — Más rápido = más puntos` : "❌ ¡Nadie acertó!"}
           </div>
           <div class="buzz-options-grid">
             ${q.options
-              .map(
-                (opt, idx) =>
-                  `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`
-              )
+              .map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`)
               .join("")}
           </div>
           <div class="turn-chips">${summary}</div>
@@ -934,7 +922,6 @@
       window.PartyDPad.setScope("#screen-game", true);
     }
 
-    // --- Buzz Mode B: Pulsador Clásico (Giant Buzzer + Steal Rebound) ---
     startBuzzClassicRound() {
       this.state.currentQ = this._pullBuzzQuestion();
       this.state.lockedOut = new Set();
@@ -943,6 +930,16 @@
       this.phase = "BUZZ_OPEN";
       this.renderBuzzClassicOpen();
       this.broadcastAllMobileStates();
+
+      // Bots try buzzing after 3.5–8s if human hasn't buzzed yet
+      this.host.getActivePlayers().filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(3500 + Math.random() * 5000, () => {
+          if (this.phase === "BUZZ_OPEN" && !this.state.lockedOut.has(bot.id)) {
+            this._onBuzzAction(bot, { action: "buzz" });
+          }
+        });
+      });
+
       this.startTimer(
         this.scaledSec(16),
         (t) => this.setTimerBadge(t),
@@ -954,35 +951,37 @@
     renderBuzzClassicOpen() {
       const q = this.state.currentQ;
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage">
           <div class="buzz-top-pills">
             <span class="pill-badge">🔴 PULSADOR CLÁSICO</span>
             <span class="pill-badge alt">${escapeHtml(q.cat || "Cultura General")}</span>
+            <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
           </div>
           <h2 class="game-question">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
-            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
-          <div class="buzz-banner pulse-glow">🔴 ¡PULSA EL BUZZER EN TU MÓVIL ANTES QUE NADIE!</div>
+          <div class="buzz-banner pulse-glow">🔴 ¡PULSA EL BOTÓN ROJO EN TU MÓVIL ANTES QUE NADIE!</div>
         </div>
       `;
     }
 
-    // --- Buzz Mode D: Pasa la Bomba! (Hot-Potato Bomb) ---
     startBuzzBombRound() {
-      const humans = this.getHumanPlayers();
-      this.state.bombOrder = shuffle(humans);
+      const players = this.host.getActivePlayers();
+      this.state.bombOrder = shuffle(players);
       this.state.bombIdx = 0;
       this.state.bombHolderId = this.state.bombOrder[0].id;
       this.state.bombPasses = 0;
       this.state.currentQ = this._pullBuzzQuestion();
       this.phase = "BUZZ_BOMB";
 
-      const fuseSec = this.scaledSec(20 + Math.floor(Math.random() * 11));
+      const fuseSec = this.scaledSec(20 + Math.floor(Math.random() * 10));
       if (window.PartyAudio) window.PartyAudio.setMusicMode("bomb");
       this._renderBuzzBomb();
       this.broadcastAllMobileStates();
+      this._maybeBotBombAnswer();
 
       this.startTimer(
         fuseSec,
@@ -995,46 +994,54 @@
       );
     }
 
+    _maybeBotBombAnswer() {
+      const holder = this.host.getPlayerById(this.state.bombHolderId);
+      if (holder && holder.bot && this.phase === "BUZZ_BOMB") {
+        this.scheduleBot(2400 + Math.random() * 2000, () => {
+          if (this.phase === "BUZZ_BOMB" && this.state.bombHolderId === holder.id) {
+            const pick = Math.random() < 0.72 ? this.state.currentQ.answer : Math.floor(Math.random() * 4);
+            this._onBuzzAction(holder, { action: "option", index: pick });
+          }
+        });
+      }
+    }
+
     _renderBuzzBomb() {
       const holder = this.host.getPlayerById(this.state.bombHolderId);
       const q = this.state.currentQ;
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage bomb-card">
           <div class="buzz-winner-strip" style="--pcol:#ef4444">
             <span class="avatar-lg">💣</span>
             <div>
               <div class="buzz-who">¡LA BOMBA LA TIENE ${holder ? holder.avatar + " " + escapeHtml(holder.name) : "..."}!</div>
-              <div class="buzz-ms">Pases seguidos: ${this.state.bombPasses} · Acierta para pasarla</div>
+              <div class="buzz-ms">Pases seguidos: ${this.state.bombPasses} · Pulsa el color correcto para pasarla</div>
             </div>
           </div>
           <h2 class="game-question">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
-            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
         </div>
       `;
     }
 
     _explodeBuzzBomb() {
-      this.clearTimer();
+      this.clearTimers();
       this.setTimerBadge(null);
       this.phase = "BUZZ_REVEAL";
-      if (window.PartyAudio) {
-        window.PartyAudio.setMusicMode("lobby");
-        window.PartyAudio.playBombExplode();
-      }
+      if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playBombExplode(); }
       const loser = this.host.getPlayerById(this.state.bombHolderId);
       if (loser) loser.score = Math.max(0, loser.score - 200);
-      this.host.getActivePlayers().forEach((p) => {
-        if (!loser || p.id !== loser.id) p.score += 100;
-      });
+      this.host.getActivePlayers().forEach((p) => { if (!loser || p.id !== loser.id) p.score += 100; });
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage bomb-card">
           <div class="big-emoji">💥💣</div>
           <div class="result-headline bad">¡BOOOOM! Le explotó a ${loser ? loser.avatar + " " + escapeHtml(loser.name) : "..."} (-200 pts)</div>
-          <p class="stage-sub">El resto de jugadores sobreviven y ganan +100 pts (tras ${this.state.bombPasses} pases).</p>
+          <p class="stage-sub">El resto sobreviven y ganan +100 pts (tras ${this.state.bombPasses} pases).</p>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
           </div>
@@ -1046,36 +1053,33 @@
     }
 
     _onBuzzAction(player, msg) {
-      // Bet selection
       if (this.phase === "BUZZ_BET" && msg.action === "option") {
         const amounts = [100, 250, 500];
         this.state.bets[player.id] = amounts[Number(msg.index)] || 100;
         if (window.PartyAudio) window.PartyAudio.playVote();
         this.syncPlayer(player);
-        const humans = this.getHumanPlayers();
+        const total = this.host.getActivePlayers().length;
         const done = Object.keys(this.state.bets).length;
         const el = document.getElementById("buzz-bet-progress");
-        if (el) el.textContent = `${done} / ${humans.length} apuestas`;
-        if (done >= humans.length) this._launchBuzzBetQuestion();
+        if (el) el.textContent = `${done} / ${total} apuestas`;
+        if (done >= total) this._launchBuzzBetQuestion();
         return;
       }
 
-      // Simultaneous 4-button answer (Dedo Más Veloz / Robapuntos / Apuesta)
       if (this.phase === "BUZZ_ALL_VOTE" && msg.action === "option") {
         if (this.state.answers[player.id] !== undefined) return;
         const ms = Math.max(15, Math.round(performance.now() - this.state.openedAt));
         this.state.answers[player.id] = { index: Number(msg.index), ms };
         if (window.PartyAudio) window.PartyAudio.playVote();
         this.syncPlayer(player);
-        const humans = this.getHumanPlayers();
+        const total = this.host.getActivePlayers().length;
         const done = Object.keys(this.state.answers).length;
         const el = document.getElementById("buzz-vote-progress");
-        if (el) el.textContent = `⚡ ${done} / ${humans.length} respuestas recibidas`;
-        if (done >= humans.length) this.revealBuzzAllVote();
+        if (el) el.textContent = `⚡ ${done} / ${total} respuestas recibidas`;
+        if (done >= total) this.revealBuzzAllVote();
         return;
       }
 
-      // Robapuntos victim pick
       if (this.phase === "BUZZ_STEAL_PICK" && msg.action === "vote" && player.id === this.state.stealerId) {
         const victim = this.host.getPlayerById(msg.targetId);
         if (!victim) return;
@@ -1099,7 +1103,6 @@
         return;
       }
 
-      // Pasa la Bomba answer
       if (this.phase === "BUZZ_BOMB" && msg.action === "option" && player.id === this.state.bombHolderId) {
         const chosen = Number(msg.index);
         if (chosen === this.state.currentQ.answer) {
@@ -1110,16 +1113,17 @@
           if (window.PartyAudio) window.PartyAudio.playBombPass();
           this._renderBuzzBomb();
           this.broadcastAllMobileStates();
+          this._maybeBotBombAnswer();
         } else {
           if (window.PartyAudio) window.PartyAudio.playWrong();
           this.state.currentQ = this._pullBuzzQuestion();
           this._renderBuzzBomb();
           this.broadcastAllMobileStates();
+          this._maybeBotBombAnswer();
         }
         return;
       }
 
-      // Pulsador Clásico
       if (this.phase === "BUZZ_OPEN" && msg.action === "buzz") {
         if (this.state.lockedOut.has(player.id)) return;
         this.state.buzzedPlayerId = player.id;
@@ -1129,6 +1133,7 @@
 
         const q = this.state.currentQ;
         const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+        const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
         this.stageEl.innerHTML = `
           <div class="game-card buzz-stage">
             <div class="buzz-winner-strip" style="--pcol:${player.color}">
@@ -1140,21 +1145,23 @@
             </div>
             <h2 class="game-question">${escapeHtml(q.q)}</h2>
             <div class="buzz-options-grid">
-              ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+              ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
             </div>
           </div>
         `;
         this.broadcastAllMobileStates();
-        this.startTimer(
-          this.scaledSec(10),
-          (t) => this.setTimerBadge(t),
-          () => this._handleBuzzWrong(player),
-          true
-        );
+        if (player.bot) {
+          this.scheduleBot(1800, () => {
+            if (this.phase === "BUZZ_ANSWER" && this.state.buzzedPlayerId === player.id) {
+              const pick = Math.random() < 0.65 ? q.answer : Math.floor(Math.random() * 4);
+              this._onBuzzAction(player, { action: "option", index: pick });
+            }
+          });
+        }
+        this.startTimer(this.scaledSec(10), (t) => this.setTimerBadge(t), () => this._handleBuzzWrong(player), true);
       } else if (this.phase === "BUZZ_ANSWER" && msg.action === "option" && player.id === this.state.buzzedPlayerId) {
-        const chosen = Number(msg.index);
-        if (chosen === this.state.currentQ.answer) {
-          this.clearTimer();
+        if (Number(msg.index) === this.state.currentQ.answer) {
+          this.clearTimers();
           player.score += 250;
           if (window.PartyAudio) window.PartyAudio.playCorrect();
           this.revealBuzzClassic(player, true);
@@ -1165,38 +1172,39 @@
     }
 
     _handleBuzzWrong(player) {
-      this.clearTimer();
+      this.clearTimers();
       player.score = Math.max(0, player.score - 75);
       this.state.lockedOut.add(player.id);
       if (window.PartyAudio) window.PartyAudio.playWrong();
 
-      const remaining = this.getHumanPlayers().filter((p) => !this.state.lockedOut.has(p.id));
+      const remaining = this.host.getActivePlayers().filter((p) => !this.state.lockedOut.has(p.id));
       if (remaining.length > 0) {
         this.state.buzzedPlayerId = null;
         this.state.openedAt = performance.now();
         this.phase = "BUZZ_OPEN";
         this.renderBuzzClassicOpen();
         const banner = this.stageEl.querySelector(".buzz-banner");
-        if (banner) banner.textContent = `❌ ${player.name} falló (-75 pts) — ¡REBOTA! Pulsa para robar`;
+        if (banner) banner.textContent = `❌ ${player.name} falló (-75 pts) — ¡REBOTA! Pulsa el botón rojo`;
         this.broadcastAllMobileStates();
-        this.startTimer(
-          this.scaledSec(10),
-          (t) => this.setTimerBadge(t),
-          () => this.revealBuzzClassic(null, false),
-          true
-        );
+        remaining.filter((p) => p.bot).forEach((bot) => {
+          this.scheduleBot(2800 + Math.random() * 3500, () => {
+            if (this.phase === "BUZZ_OPEN" && !this.state.lockedOut.has(bot.id)) this._onBuzzAction(bot, { action: "buzz" });
+          });
+        });
+        this.startTimer(this.scaledSec(10), (t) => this.setTimerBadge(t), () => this.revealBuzzClassic(null, false), true);
       } else {
         this.revealBuzzClassic(player, false);
       }
     }
 
     revealBuzzClassic(player, correct) {
-      this.clearTimer();
+      this.clearTimers();
       this.phase = "BUZZ_REVEAL";
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
       const q = this.state.currentQ;
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage">
           <div class="result-headline ${correct ? "ok" : "bad"}">
@@ -1204,12 +1212,7 @@
           </div>
           <h2 class="game-question">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
-            ${q.options
-              .map(
-                (opt, idx) =>
-                  `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`
-              )
-              .join("")}
+            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
@@ -1226,25 +1229,39 @@
       else this.nextBuzzRound();
     }
 
-    // ==================== 2. EL IMPOSTOR ====================
-    nextImpostorRound() {
-      this.round++;
-      if (this.round > this.maxRounds || this.state.deck.length === 0) return this.showPodium();
+    // ==================== 2. EL IMPOSTOR (MULTI-RONDA SUPERVIVENCIA + Nº IMPOSTORES CONFIGURABLE) ====================
+    startImpostorMatch(impConfig) {
       const players = this.host.getActivePlayers();
+      players.forEach((p) => (p.alive = true));
+      const maxAllowedImp = Math.max(1, Math.floor((players.length - 1) / 2));
+      let impCount = impConfig === "auto" ? (players.length >= 7 ? 2 : 1) : Number(impConfig) || 1;
+      impCount = Math.max(1, Math.min(impCount, maxAllowedImp));
+
       const shuffled = shuffle(players);
-      const impCount = players.length >= 6 ? 2 : 1;
       this.state.impostorIds = shuffled.slice(0, impCount).map((p) => p.id);
       this.state.card = this.state.deck.shift();
+      window.PartyContent.markSeen("impostor", this.state.card);
+      this.round = 0;
+      this.nextImpostorSurvivalRound();
+    }
+
+    nextImpostorSurvivalRound() {
+      this.clearTimers();
+      this.round++;
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+      const aliveImp = alive.filter((p) => this.state.impostorIds.includes(p.id)).length;
+      const aliveInn = alive.length - aliveImp;
+
       this.state.votes = {};
-      this.state.turnOrder = shuffle(players);
+      this.state.turnOrder = shuffle(alive);
       this.phase = "IMP_ROLES";
-      this.setRoundBadge(`Ronda ${this.round} / ${this.maxRounds}`);
+      this.setRoundBadge(`Ronda ${this.round} · 😇 ${aliveInn} vs 🕵️ ${aliveImp}`);
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
-          <div class="big-emoji">🕵️</div>
-          <h2 class="stage-title">¡Mirad vuestros móviles en secreto!</h2>
-          <p class="stage-sub">Categoría: <strong>${escapeHtml(this.state.card.cat)}</strong> · Hay ${impCount} Impostor${impCount > 1 ? "es" : ""}.</p>
+          <div class="pill-badge">🕵️ RONDA ${this.round} · ${aliveInn} Inocentes vivos vs ${aliveImp} Impostor${aliveImp > 1 ? "es" : ""}</div>
+          <h2 class="stage-title">${this.round === 1 ? "¡Mirad vuestros móviles y dad una pista!" : "¡Nueva ronda de pistas entre supervivientes!"}</h2>
+          <p class="stage-sub">Categoría: <strong>${escapeHtml(this.state.card.cat)}</strong> · Los Impostores ganan si igualan a los inocentes.</p>
           <div class="turn-chips">
             ${this.state.turnOrder.map((p, i) => `<div class="turn-chip" style="--pcol:${p.color}"><span>${i + 1}.</span> ${p.avatar} ${escapeHtml(p.name)}</div>`).join("")}
           </div>
@@ -1256,126 +1273,170 @@
       this.broadcastAllMobileStates();
       document.getElementById("btn-imp-vote").onclick = () => this.startImpostorVote();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(
-        this.scaledSec(65),
-        (t) => this.setTimerBadge(t),
-        () => this.startImpostorVote()
-      );
+      this.startTimer(this.scaledSec(65), (t) => this.setTimerBadge(t), () => this.startImpostorVote());
     }
 
     startImpostorVote() {
-      this.clearTimer();
+      this.clearTimers();
       this.phase = "IMP_VOTE";
       this.state.votes = {};
-      const humans = this.getHumanPlayers();
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">🗳️</div>
-          <h2 class="stage-title">¡HORA DE VOTAR AL IMPOSTOR!</h2>
-          <p class="stage-sub">Elegid desde el móvil quién creéis que está mintiendo.</p>
-          <div id="vote-progress" class="vote-progress-pill">0 / ${humans.length} votos</div>
+          <h2 class="stage-title">¡HORA DE EXPULSAR A UN SOSPECHOSO!</h2>
+          <p class="stage-sub">Votad desde el móvil quién creéis que es un Impostor.</p>
+          <div id="vote-progress" class="vote-progress-pill">0 / ${alive.length} votos</div>
           <div class="stage-actions">
-            <button class="tv-btn secondary focusable" id="btn-imp-reveal" data-autofocus="true">Revelar ahora</button>
+            <button class="tv-btn secondary focusable" id="btn-imp-reveal" data-autofocus="true">Cerrar votación ahora</button>
           </div>
         </div>
       `;
       this.broadcastAllMobileStates();
-      document.getElementById("btn-imp-reveal").onclick = () => this.revealImpostor();
+
+      alive.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1800 + Math.random() * 3500, () => {
+          if (this.phase === "IMP_VOTE") {
+            const targets = alive.filter((p) => p.id !== bot.id);
+            const pick = targets[Math.floor(Math.random() * targets.length)];
+            if (pick) this._onImpostorAction(bot, { action: "vote", targetId: pick.id });
+          }
+        });
+      });
+
+      document.getElementById("btn-imp-reveal").onclick = () => this.revealImpostorEjection();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(
-        this.scaledSec(30),
-        (t) => this.setTimerBadge(t),
-        () => this.revealImpostor(),
-        true
-      );
+      this.startTimer(this.scaledSec(30), (t) => this.setTimerBadge(t), () => this.revealImpostorEjection(), true);
     }
 
     _onImpostorAction(player, msg) {
-      if (this.phase === "IMP_VOTE" && msg.action === "vote") {
+      if (this.phase === "IMP_VOTE" && msg.action === "vote" && player.alive !== false) {
         this.state.votes[player.id] = msg.targetId;
         this.syncPlayer(player);
+        const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
         const total = Object.keys(this.state.votes).length;
-        const needed = this.getHumanPlayers().length;
         const el = document.getElementById("vote-progress");
-        if (el) el.textContent = `${total} / ${needed} votos`;
+        if (el) el.textContent = `${total} / ${alive.length} votos`;
         if (window.PartyAudio) window.PartyAudio.playVote();
-        if (total >= needed) this.revealImpostor();
+        if (total >= alive.length) this.revealImpostorEjection();
       }
     }
 
-    revealImpostor() {
-      this.clearTimer();
+    revealImpostorEjection() {
+      this.clearTimers();
       this.phase = "IMP_RESULT";
       this.setTimerBadge(null);
-      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playEject(); }
 
       const counts = {};
       Object.values(this.state.votes).forEach((tid) => (counts[tid] = (counts[tid] || 0) + 1));
-      let topId = null, topVotes = -1;
+      let topId = null, topVotes = 0;
       for (const [tid, c] of Object.entries(counts)) {
         if (c > topVotes) { topVotes = c; topId = tid; }
       }
 
-      const caught = topId && this.state.impostorIds.includes(topId);
-      const impostors = this.state.impostorIds.map((id) => this.host.getPlayerById(id)).filter(Boolean);
-
-      if (caught) {
-        if (window.PartyAudio) window.PartyAudio.playCorrect();
-        this.host.getActivePlayers().forEach((p) => {
-          if (!this.state.impostorIds.includes(p.id)) p.score += 150;
-        });
-      } else {
-        if (window.PartyAudio) window.PartyAudio.playWrong();
-        impostors.forEach((p) => (p.score += 250));
+      let ejectText = "Empate o sin votos — nadie fue expulsado esta ronda.";
+      let wasImp = false;
+      if (topId) {
+        const ejected = this.host.getPlayerById(topId);
+        if (ejected) {
+          ejected.alive = false;
+          wasImp = this.state.impostorIds.includes(ejected.id);
+          ejectText = `${ejected.avatar} ${ejected.name} ha sido expulsado... ¡Y ERA ${wasImp ? "🕵️ IMPOSTOR!" : "😇 INOCENTE!"}`;
+        }
       }
 
+      // Check exact survival win conditions!
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+      const aliveImp = alive.filter((p) => this.state.impostorIds.includes(p.id)).length;
+      const aliveInn = alive.length - aliveImp;
+
+      const impostorsWin = aliveImp >= aliveInn && aliveImp > 0;
+      const innocentsWin = aliveImp === 0;
+
+      if (this.gameId === "popurri" || impostorsWin || innocentsWin) {
+        const impostors = this.state.impostorIds.map((id) => this.host.getPlayerById(id)).filter(Boolean);
+        if (innocentsWin) {
+          if (window.PartyAudio) window.PartyAudio.playWin();
+          this.host.getActivePlayers().forEach((p) => { if (!this.state.impostorIds.includes(p.id)) p.score += 200; });
+        } else {
+          if (window.PartyAudio) window.PartyAudio.playWrong();
+          impostors.forEach((p) => (p.score += 300));
+        }
+
+        this.stageEl.innerHTML = `
+          <div class="game-card center-stage">
+            <div class="stage-sub">${escapeHtml(ejectText)}</div>
+            <div class="result-headline ${innocentsWin ? "ok" : "bad"}">
+              ${innocentsWin ? "🎉 ¡VICTORIA DE LOS INOCENTES! (+200 pts)" : "😈 ¡VICTORIA DE LOS IMPOSTORES! (Igualaron a los supervivientes · +300 pts)"}
+            </div>
+            <h2 class="stage-title">Impostores: ${impostors.map((p) => `${p.avatar} ${escapeHtml(p.name)}`).join(", ")}</h2>
+            <div class="secret-reveal-box">Palabra secreta: <strong>${escapeHtml(this.state.card.word)}</strong></div>
+            <div class="stage-actions">
+              <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">${this.gameId === "popurri" ? "Siguiente ronda ▶" : "Ver Podio 🏆"}</button>
+            </div>
+          </div>
+        `;
+        this.broadcastAllMobileStates();
+        document.getElementById("btn-game-next").onclick = () =>
+          this.gameId === "popurri" ? this.nextPopurriRound() : this.showPodium();
+        window.PartyDPad.setScope("#screen-game", true);
+        return;
+      }
+
+      // Game continues!
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
-          <div class="result-headline ${caught ? "ok" : "bad"}">
-            ${caught ? "🎉 ¡IMPOSTOR CAZADO! (+150 pts)" : "😈 ¡EL IMPOSTOR ESCAPÓ! (+250 pts)"}
-          </div>
-          <h2 class="stage-title">Era: ${impostors.map((p) => `${p.avatar} ${escapeHtml(p.name)}`).join(", ")}</h2>
-          <div class="secret-reveal-box">Palabra secreta: <strong>${escapeHtml(this.state.card.word)}</strong></div>
+          <div class="result-headline ${wasImp ? "ok" : "bad"}">${escapeHtml(ejectText)}</div>
+          <h2 class="stage-title">¡La partida continúa!</h2>
+          <p class="stage-sub">Quedan <strong>${aliveInn} Inocente(s)</strong> y <strong>${aliveImp} Impostor(es)</strong> en juego.</p>
           <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
+            <button class="tv-btn primary focusable" id="btn-imp-continue" data-autofocus="true">Siguiente ronda de pistas ▶</button>
           </div>
         </div>
       `;
       this.broadcastAllMobileStates();
-      document.getElementById("btn-game-next").onclick = () =>
-        this.gameId === "popurri" ? this.nextPopurriRound() : this.nextImpostorRound();
+      document.getElementById("btn-imp-continue").onclick = () => this.nextImpostorSurvivalRound();
       window.PartyDPad.setScope("#screen-game", true);
     }
 
     // ==================== 3. ¿QUIÉN ES MÁS PROBABLE? ====================
     nextMostLikelyRound() {
+      this.clearTimers();
       this.round++;
-      if (this.round > this.maxRounds || this.state.deck.length === 0) return this.showPodium();
+      if (this.round > this.maxRounds || !this.state.deck || this.state.deck.length === 0) return this.showPodium();
       this.state.prompt = this.state.deck.shift();
+      window.PartyContent.markSeen("most_likely", this.state.prompt);
       this.state.votes = {};
       this.phase = "ML_VOTE";
       this.setRoundBadge(`Ronda ${this.round} / ${this.maxRounds}`);
-      const humans = this.getHumanPlayers();
+      const allPlayers = this.host.getActivePlayers();
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="pill-badge">${this.state.prompt.spicy ? "🌶️ Picante" : window.PartyContent.getGenBadge(this.state.prompt.gen)}</div>
           <h2 class="game-question">${escapeHtml(this.state.prompt.text)}</h2>
-          <div id="vote-progress" class="vote-progress-pill">0 / ${humans.length} votos</div>
+          <div id="vote-progress" class="vote-progress-pill">0 / ${allPlayers.length} votos</div>
           <div class="stage-actions">
             <button class="tv-btn secondary focusable" id="btn-ml-reveal" data-autofocus="true">Mostrar resultados</button>
           </div>
         </div>
       `;
       this.broadcastAllMobileStates();
+
+      allPlayers.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1500 + Math.random() * 3500, () => {
+          if (this.phase === "ML_VOTE") {
+            const pick = allPlayers[Math.floor(Math.random() * allPlayers.length)];
+            this._onMostLikelyAction(bot, { action: "vote", targetId: pick.id });
+          }
+        });
+      });
+
       document.getElementById("btn-ml-reveal").onclick = () => this.revealMostLikely();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(
-        this.scaledSec(22),
-        (t) => this.setTimerBadge(t),
-        () => this.revealMostLikely(),
-        true
-      );
+      this.startTimer(this.scaledSec(22), (t) => this.setTimerBadge(t), () => this.revealMostLikely(), true);
     }
 
     _onMostLikelyAction(player, msg) {
@@ -1383,7 +1444,7 @@
         this.state.votes[player.id] = msg.targetId;
         this.syncPlayer(player);
         const total = Object.keys(this.state.votes).length;
-        const needed = this.getHumanPlayers().length;
+        const needed = this.host.getActivePlayers().length;
         const el = document.getElementById("vote-progress");
         if (el) el.textContent = `${total} / ${needed} votos`;
         if (window.PartyAudio) window.PartyAudio.playVote();
@@ -1392,20 +1453,14 @@
     }
 
     revealMostLikely() {
-      this.clearTimer();
+      this.clearTimers();
       this.phase = "ML_REVEAL";
       this.setTimerBadge(null);
-      if (window.PartyAudio) {
-        window.PartyAudio.setMusicMode("lobby");
-        window.PartyAudio.playCorrect();
-      }
+      if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playCorrect(); }
 
       const counts = {};
       Object.values(this.state.votes).forEach((tid) => (counts[tid] = (counts[tid] || 0) + 1));
-      const ranked = this.host
-        .getActivePlayers()
-        .map((p) => ({ player: p, votes: counts[p.id] || 0 }))
-        .sort((a, b) => b.votes - a.votes);
+      const ranked = this.host.getActivePlayers().map((p) => ({ player: p, votes: counts[p.id] || 0 })).sort((a, b) => b.votes - a.votes);
       const maxV = ranked[0] ? ranked[0].votes : 0;
       const topIds = ranked.filter((r) => r.votes === maxV && maxV > 0).map((r) => r.player.id);
 
@@ -1415,7 +1470,6 @@
           if (vp) vp.score += 100;
         }
       }
-
       const winner = ranked[0] && ranked[0].votes > 0 ? ranked[0].player : null;
       const totalVotes = Math.max(1, Object.keys(this.state.votes).length);
 
@@ -1424,18 +1478,13 @@
           <div class="stage-sub">${escapeHtml(this.state.prompt.text)}</div>
           <h2 class="stage-title">${winner ? `👑 ${winner.avatar} ${escapeHtml(winner.name)} se lleva la corona!` : "Sin votos esta ronda"}</h2>
           <div class="bars-list">
-            ${ranked
-              .slice(0, 5)
-              .map(
-                (r) => `
+            ${ranked.slice(0, 5).map((r) => `
               <div class="bar-row">
                 <div class="bar-name">${r.player.avatar} ${escapeHtml(r.player.name)}</div>
                 <div class="bar-track"><div class="bar-fill" style="width:${Math.round((r.votes / totalVotes) * 100)}%; background:${r.player.color}"></div></div>
                 <div class="bar-val">${r.votes}</div>
               </div>
-            `
-              )
-              .join("")}
+            `).join("")}
           </div>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
@@ -1448,122 +1497,270 @@
       window.PartyDPad.setScope("#screen-game", true);
     }
 
-    // ==================== 4. PUEBLO DUERME ====================
-    startPuebloDuerme() {
+    // ==================== 4. PUEBLO DUERME (ROLES CONFIGURABLES + FASES NOCTURNAS SECUENCIALES) ====================
+    startPuebloDuerme(requestedWolves, roleToggles) {
       const players = shuffle(this.host.getActivePlayers());
       players.forEach((p) => (p.alive = true));
+      const maxWolves = Math.max(1, Math.floor((players.length - 1) / 2));
+      const wolfCount = Math.max(1, Math.min(requestedWolves || 1, maxWolves));
+
       const roles = {};
-      const wolfCount = players.length >= 6 ? 2 : 1;
+      const specialQueue = [];
+      if (roleToggles.vidente) specialQueue.push({ id: "vidente", name: "Vidente", icon: "🔮", team: "pueblo", desc: "Cada noche investiga a un jugador para ver si es Lobo o del Pueblo." });
+      if (roleToggles.medico) specialQueue.push({ id: "medico", name: "Médico", icon: "🩺", team: "pueblo", desc: "Cada noche protege a un jugador del ataque de los lobos." });
+      if (roleToggles.cazador) specialQueue.push({ id: "cazador", name: "Cazador", icon: "🏹", team: "pueblo", desc: "Si muere, dispara inmediatamente a otro jugador antes de irse." });
+      if (roleToggles.cupido) specialQueue.push({ id: "cupido", name: "Cupido", icon: "💘", team: "pueblo", desc: "La primera noche enamora a 2 jugadores: si uno muere, el otro también." });
 
       players.forEach((p, idx) => {
         if (idx < wolfCount) {
-          roles[p.id] = { id: "lobo", name: "Lobo", icon: "🐺", team: "lobos", desc: "Por la noche eliges a quién devorar. De día disimula." };
-        } else if (idx === wolfCount && players.length >= 4) {
-          roles[p.id] = { id: "medico", name: "Médico", icon: "🩺", team: "pueblo", desc: "Cada noche proteges a una persona del ataque de los lobos." };
-        } else if (idx === wolfCount + 1 && players.length >= 4) {
-          roles[p.id] = { id: "vidente", name: "Vidente", icon: "🔮", team: "pueblo", desc: "Cada noche investigas a un jugador para ver si es Lobo." };
+          roles[p.id] = { id: "lobo", name: "Lobo", icon: "🐺", team: "lobos", desc: "Por la noche eliges a quién devorar. De día disimula y sobrevive." };
+        } else if (specialQueue.length > 0) {
+          roles[p.id] = specialQueue.shift();
         } else {
-          roles[p.id] = { id: "aldeano", name: "Aldeano", icon: "🏡", team: "pueblo", desc: "Observa, debate y vota para expulsar a los lobos." };
+          roles[p.id] = { id: "aldeano", name: "Aldeano", icon: "🏡", team: "pueblo", desc: "Observa, debate y vota cada día para expulsar a los lobos." };
         }
       });
 
       this.state.roles = roles;
+      this.state.lovers = [];
       this.state.nightNum = 0;
       this.phase = "PD_ROLES";
       this.setRoundBadge("Reparto de Roles");
       this.setTimerBadge(null);
 
+      const activeRoleNames = [...new Set(Object.values(roles).map((r) => `${r.icon} ${r.name}`))];
       this.stageEl.innerHTML = `
         <div class="game-card center-stage night-card">
           <div class="big-emoji">🌙</div>
-          <h2 class="stage-title">Pueblo Duerme — Mirad vuestros roles</h2>
-          <p class="stage-sub">Cada jugador tiene su identidad secreta en su móvil. ¡Que nadie mire tu pantalla!</p>
+          <h2 class="stage-title">Pueblo Duerme — Mirad vuestros roles en secreto</h2>
+          <p class="stage-sub">Roles en esta partida: <strong>${activeRoleNames.join(" · ")}</strong></p>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-pd-night" data-autofocus="true">🌙 Comenzar la Noche 1</button>
           </div>
         </div>
       `;
       this.broadcastAllMobileStates();
-      document.getElementById("btn-pd-night").onclick = () => this.startPuebloNight();
+      document.getElementById("btn-pd-night").onclick = () => this.startPuebloNightSequence();
       window.PartyDPad.setScope("#screen-game", true);
     }
 
-    startPuebloNight() {
-      this.clearTimer();
+    _renderNightStepper(activeStep) {
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+      const steps = [];
+      if (this.state.nightNum === 1 && alive.some((p) => this.state.roles[p.id].id === "cupido")) {
+        steps.push({ id: "cupido", label: "💘 Cupido" });
+      }
+      steps.push({ id: "wolves", label: "🐺 Lobos" });
+      if (alive.some((p) => this.state.roles[p.id].id === "vidente")) steps.push({ id: "seer", label: "🔮 Vidente" });
+      if (alive.some((p) => this.state.roles[p.id].id === "medico")) steps.push({ id: "doctor", label: "🩺 Médico" });
+      steps.push({ id: "dawn", label: "☀️ Amanecer" });
+      return `<div class="night-stepper">${steps.map((s) => `<span class="ns-step ${s.id === activeStep ? "active" : ""}">${s.label}</span>`).join(" → ")}</div>`;
+    }
+
+    startPuebloNightSequence() {
+      this.clearTimers();
       this.state.nightNum++;
       this.state.nightKill = {};
       this.state.nightSave = null;
       this.state.seerResult = null;
-      this.phase = "PD_NIGHT";
-      this.setRoundBadge(`Noche ${this.state.nightNum}`);
-      if (window.PartyAudio) {
-        window.PartyAudio.setMusicMode("night");
-        window.PartyAudio.playNight();
-      }
+      if (window.PartyAudio) { window.PartyAudio.setMusicMode("night"); window.PartyAudio.playNight(); }
 
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+      const cupido = this.state.nightNum === 1 ? alive.find((p) => this.state.roles[p.id].id === "cupido") : null;
+      if (cupido) this.runNightPhaseCupido(cupido);
+      else this.runNightPhaseWolves();
+    }
+
+    runNightPhaseCupido(cupido) {
+      this.clearTimers();
+      this.phase = "PD_NIGHT_CUPIDO";
+      this.state.lovers = [];
+      this.setRoundBadge(`Noche 1 · Fase Cupido`);
       this.stageEl.innerHTML = `
         <div class="game-card center-stage night-card">
-          <div class="big-emoji">🐺🌙</div>
-          <h2 class="stage-title">El pueblo cierra los ojos...</h2>
-          <p class="stage-sub">Lobos, Médico y Vidente: realizad vuestra acción en secreto desde el móvil.</p>
-          <div id="pd-night-status" class="vote-progress-pill">Esperando acciones nocturnas...</div>
-          <div class="stage-actions">
-            <button class="tv-btn secondary focusable" id="btn-pd-dawn" data-autofocus="true">☀️ Amanecer ahora</button>
-          </div>
+          ${this._renderNightStepper("cupido")}
+          <div class="big-emoji">💘</div>
+          <h2 class="stage-title">Fase: Cupido despierta</h2>
+          <p class="stage-sub">El pueblo duerme. Cupido elige en su móvil a 2 jugadores enamorados.</p>
+          <div class="stage-actions"><button class="tv-btn secondary sm focusable" id="btn-pd-skip" data-autofocus="true">Saltar fase ▶</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
-      document.getElementById("btn-pd-dawn").onclick = () => this.resolvePuebloDawn();
+      document.getElementById("btn-pd-skip").onclick = () => this.runNightPhaseWolves();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(
-        this.scaledSec(28),
-        (t) => this.setTimerBadge(t),
-        () => this.resolvePuebloDawn()
-      );
+      if (cupido.bot) {
+        const pair = shuffle(this.host.getActivePlayers().filter((p) => p.alive !== false)).slice(0, 2);
+        this.scheduleBot(2200, () => { this.state.lovers = pair.map((p) => p.id); this.runNightPhaseWolves(); });
+      }
+      this.startTimer(20, (t) => this.setTimerBadge(t), () => this.runNightPhaseWolves());
+    }
+
+    runNightPhaseWolves() {
+      this.clearTimers();
+      this.phase = "PD_NIGHT_WOLVES";
+      this.setRoundBadge(`Noche ${this.state.nightNum} · 🐺 Fase Lobos`);
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+      const wolves = alive.filter((p) => this.state.roles[p.id].id === "lobo");
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage night-card">
+          ${this._renderNightStepper("wolves")}
+          <div class="big-emoji">🐺🌙</div>
+          <h2 class="stage-title">Fase 1: Los Lobos despiertan</h2>
+          <p class="stage-sub">Todo el pueblo mantiene los ojos cerrados. Solo los Lobos eligen víctima en su móvil.</p>
+          <div class="vote-progress-pill" id="pd-phase-progress">0 / ${wolves.length} lobos han elegido</div>
+          <div class="stage-actions"><button class="tv-btn secondary sm focusable" id="btn-pd-skip" data-autofocus="true">Siguiente fase ▶</button></div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-pd-skip").onclick = () => this.advanceAfterWolves();
+      window.PartyDPad.setScope("#screen-game", true);
+
+      wolves.filter((w) => w.bot).forEach((botWolf) => {
+        this.scheduleBot(2200 + Math.random() * 1500, () => {
+          if (this.phase === "PD_NIGHT_WOLVES") {
+            const victims = alive.filter((p) => this.state.roles[p.id].id !== "lobo");
+            const pick = victims[Math.floor(Math.random() * victims.length)];
+            if (pick) this._onPuebloAction(botWolf, { action: "vote", targetId: pick.id });
+          }
+        });
+      });
+
+      this.startTimer(22, (t) => this.setTimerBadge(t), () => this.advanceAfterWolves());
+    }
+
+    advanceAfterWolves() {
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+      const seer = alive.find((p) => this.state.roles[p.id].id === "vidente");
+      if (seer) this.runNightPhaseSeer(seer);
+      else this.advanceAfterSeer();
+    }
+
+    runNightPhaseSeer(seer) {
+      this.clearTimers();
+      this.phase = "PD_NIGHT_SEER";
+      this.setRoundBadge(`Noche ${this.state.nightNum} · 🔮 Fase Vidente`);
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage night-card">
+          ${this._renderNightStepper("seer")}
+          <div class="big-emoji">🔮</div>
+          <h2 class="stage-title">Fase 2: La Vidente despierta</h2>
+          <p class="stage-sub">Los Lobos duermen. La Vidente investiga en secreto a un jugador desde su móvil.</p>
+          <div class="stage-actions"><button class="tv-btn secondary sm focusable" id="btn-pd-skip" data-autofocus="true">Siguiente fase ▶</button></div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-pd-skip").onclick = () => this.advanceAfterSeer();
+      window.PartyDPad.setScope("#screen-game", true);
+      if (seer.bot) {
+        this.scheduleBot(2200, () => { if (this.phase === "PD_NIGHT_SEER") this.advanceAfterSeer(); });
+      }
+      this.startTimer(18, (t) => this.setTimerBadge(t), () => this.advanceAfterSeer());
+    }
+
+    advanceAfterSeer() {
+      const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+      const doc = alive.find((p) => this.state.roles[p.id].id === "medico");
+      if (doc) this.runNightPhaseDoctor(doc);
+      else this.resolvePuebloDawn();
+    }
+
+    runNightPhaseDoctor(doc) {
+      this.clearTimers();
+      this.phase = "PD_NIGHT_DOCTOR";
+      this.setRoundBadge(`Noche ${this.state.nightNum} · 🩺 Fase Médico`);
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage night-card">
+          ${this._renderNightStepper("doctor")}
+          <div class="big-emoji">🩺</div>
+          <h2 class="stage-title">Fase 3: El Médico despierta</h2>
+          <p class="stage-sub">El Médico elige en su móvil a quién proteger del ataque de esta noche.</p>
+          <div class="stage-actions"><button class="tv-btn secondary sm focusable" id="btn-pd-skip" data-autofocus="true">Amanecer ▶</button></div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-pd-skip").onclick = () => this.resolvePuebloDawn();
+      window.PartyDPad.setScope("#screen-game", true);
+      if (doc.bot) {
+        const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+        const pick = alive[Math.floor(Math.random() * alive.length)];
+        this.scheduleBot(2200, () => { if (this.phase === "PD_NIGHT_DOCTOR" && pick) this._onPuebloAction(doc, { action: "vote", targetId: pick.id }); });
+      }
+      this.startTimer(18, (t) => this.setTimerBadge(t), () => this.resolvePuebloDawn());
     }
 
     _onPuebloAction(player, msg) {
+      if (this.phase === "PD_HUNTER_SHOT" && msg.action === "vote" && player.id === this.state.hunterShooterId) {
+        const target = this.host.getPlayerById(msg.targetId);
+        if (target) {
+          target.alive = false;
+          if (window.PartyAudio) window.PartyAudio.playEject();
+          const msgTxt = `🏹 ¡El Cazador disparó antes de caer y se llevó a ${target.avatar} ${target.name}!`;
+          if (this.checkPuebloWin(msgTxt)) return;
+          this.startPuebloDayDebate(msgTxt);
+        }
+        return;
+      }
+
       if (player.alive === false) return;
       const role = this.state.roles[player.id];
-      if (this.phase === "PD_NIGHT" && msg.action === "vote") {
-        if (role.id === "lobo") {
-          this.state.nightKill[player.id] = msg.targetId;
-          this.syncPlayer(player);
-        } else if (role.id === "medico") {
-          this.state.nightSave = msg.targetId;
-          this.syncPlayer(player);
-        } else if (role.id === "vidente" && !this.state.seerResult) {
-          const t = this.host.getPlayerById(msg.targetId);
-          const tr = this.state.roles[msg.targetId];
-          this.state.seerResult = t && tr ? `${t.name} es ${tr.id === "lobo" ? "🐺 ¡LOBO!" : "🏡 del Pueblo"}` : "Sin visión";
-          this.syncPlayer(player);
-        }
-        const alive = this.getHumanPlayers().filter((p) => p.alive !== false);
-        const wolvesDone = alive.filter((p) => this.state.roles[p.id].id === "lobo").every((p) => this.state.nightKill[p.id]);
-        const medAlive = alive.some((p) => this.state.roles[p.id].id === "medico");
-        const seerAlive = alive.some((p) => this.state.roles[p.id].id === "vidente");
-        if (wolvesDone && (!medAlive || this.state.nightSave) && (!seerAlive || this.state.seerResult)) {
-          setTimeout(() => this.phase === "PD_NIGHT" && this.resolvePuebloDawn(), 1200);
-        }
-      } else if (this.phase === "PD_VOTE" && msg.action === "vote") {
+
+      if (this.phase === "PD_NIGHT_CUPIDO" && role.id === "cupido" && msg.action === "vote") {
+        if (!this.state.lovers.includes(msg.targetId)) this.state.lovers.push(msg.targetId);
+        this.syncPlayer(player);
+        if (this.state.lovers.length >= 2) this.runNightPhaseWolves();
+        return;
+      }
+
+      if (this.phase === "PD_NIGHT_WOLVES" && role.id === "lobo" && msg.action === "vote") {
+        this.state.nightKill[player.id] = msg.targetId;
+        this.syncPlayer(player);
+        const wolves = this.host.getActivePlayers().filter((p) => p.alive !== false && this.state.roles[p.id].id === "lobo");
+        const done = Object.keys(this.state.nightKill).length;
+        const el = document.getElementById("pd-phase-progress");
+        if (el) el.textContent = `${done} / ${wolves.length} lobos han elegido`;
+        if (done >= wolves.length) setTimeout(() => this.phase === "PD_NIGHT_WOLVES" && this.advanceAfterWolves(), 900);
+        return;
+      }
+
+      if (this.phase === "PD_NIGHT_SEER" && role.id === "vidente" && msg.action === "vote" && !this.state.seerResult) {
+        const t = this.host.getPlayerById(msg.targetId);
+        const tr = this.state.roles[msg.targetId];
+        this.state.seerResult = t && tr ? `${t.name} es ${tr.id === "lobo" ? "🐺 ¡LOBO!" : "🏡 del Pueblo"}` : "Sin visión";
+        this.syncPlayer(player);
+        setTimeout(() => this.phase === "PD_NIGHT_SEER" && this.advanceAfterSeer(), 4000);
+        return;
+      }
+
+      if (this.phase === "PD_NIGHT_DOCTOR" && role.id === "medico" && msg.action === "vote") {
+        this.state.nightSave = msg.targetId;
+        this.syncPlayer(player);
+        setTimeout(() => this.phase === "PD_NIGHT_DOCTOR" && this.resolvePuebloDawn(), 900);
+        return;
+      }
+
+      if (this.phase === "PD_VOTE" && msg.action === "vote") {
         this.state.dayVotes[player.id] = msg.targetId;
         this.syncPlayer(player);
-        const aliveCount = this.getHumanPlayers().filter((p) => p.alive !== false).length;
+        const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
         const done = Object.keys(this.state.dayVotes).length;
         const el = document.getElementById("vote-progress");
-        if (el) el.textContent = `${done} / ${aliveCount} votos`;
+        if (el) el.textContent = `${done} / ${alive.length} votos`;
         if (window.PartyAudio) window.PartyAudio.playVote();
-        if (done >= aliveCount) this.resolvePuebloDayVote();
+        if (done >= alive.length) this.resolvePuebloDayVote();
       }
     }
 
     resolvePuebloDawn() {
-      this.clearTimer();
+      this.clearTimers();
       this.setTimerBadge(null);
-      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playDawn(); }
+
       const killTargets = Object.values(this.state.nightKill);
       const victimId = killTargets[0] || null;
       let headline = "☀️ ¡Amanece tranquilo! Nadie murió esta noche.";
+      let deadHunter = null;
+
       if (victimId && victimId === this.state.nightSave) {
         headline = "🩺 ¡El Médico salvó a la víctima justo a tiempo! Nadie murió.";
       } else if (victimId) {
@@ -1571,56 +1768,87 @@
         if (vp) {
           vp.alive = false;
           headline = `💀 ¡Tragedia! ${vp.avatar} ${vp.name} ha sido devorado esta noche.`;
+          if (this.state.roles[vp.id].id === "cazador") deadHunter = vp;
+          // Check Cupido lover heartbreak
+          if (this.state.lovers && this.state.lovers.includes(vp.id)) {
+            const otherId = this.state.lovers.find((id) => id !== vp.id);
+            const other = this.host.getPlayerById(otherId);
+            if (other && other.alive !== false) {
+              other.alive = false;
+              headline += ` 💔 ${other.avatar} ${other.name} muere de amor por su pareja.`;
+            }
+          }
         }
       }
 
-      if (this.checkPuebloWin(headline)) return;
+      if (deadHunter) {
+        this.phase = "PD_HUNTER_SHOT";
+        this.state.hunterShooterId = deadHunter.id;
+        this.stageEl.innerHTML = `
+          <div class="game-card center-stage">
+            <div class="result-headline bad">${escapeHtml(headline)}</div>
+            <div class="big-emoji">🏹</div>
+            <h2 class="stage-title">¡${escapeHtml(deadHunter.name)} era el Cazador! Elige a quién disparar</h2>
+          </div>
+        `;
+        this.broadcastAllMobileStates();
+        if (deadHunter.bot) {
+          const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
+          if (alive[0]) this.scheduleBot(2200, () => this._onPuebloAction(deadHunter, { action: "vote", targetId: alive[0].id }));
+        }
+        return;
+      }
 
+      if (this.checkPuebloWin(headline)) return;
+      this.startPuebloDayDebate(headline);
+    }
+
+    startPuebloDayDebate(headline) {
+      this.clearTimers();
       this.phase = "PD_VOTE";
       this.state.dayVotes = {};
       const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
-      const aliveHumans = this.getHumanPlayers().filter((p) => p.alive !== false);
-      this.setRoundBadge(`Día ${this.state.nightNum} · Debate`);
+      this.setRoundBadge(`☀️ Día ${this.state.nightNum} · Debate y Voto`);
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="result-headline">${escapeHtml(headline)}</div>
           <h2 class="stage-title">Debatid y votad desde el móvil</h2>
-          <div class="turn-chips">
-            ${alive.map((p) => `<div class="turn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</div>`).join("")}
-          </div>
-          <div id="vote-progress" class="vote-progress-pill">0 / ${aliveHumans.length} votos</div>
-          <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-pd-resolve" data-autofocus="true">Cerrar votación</button>
-          </div>
+          <div class="turn-chips">${alive.map((p) => `<div class="turn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</div>`).join("")}</div>
+          <div id="vote-progress" class="vote-progress-pill">0 / ${alive.length} votos</div>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-pd-resolve" data-autofocus="true">Cerrar votación</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
+      alive.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(2500 + Math.random() * 4000, () => {
+          if (this.phase === "PD_VOTE") {
+            const targets = alive.filter((p) => p.id !== bot.id);
+            const pick = targets[Math.floor(Math.random() * targets.length)];
+            if (pick) this._onPuebloAction(bot, { action: "vote", targetId: pick.id });
+          }
+        });
+      });
       document.getElementById("btn-pd-resolve").onclick = () => this.resolvePuebloDayVote();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(
-        this.state.debateSec || 75,
-        (t) => this.setTimerBadge(t),
-        () => this.resolvePuebloDayVote()
-      );
+      this.startTimer(75, (t) => this.setTimerBadge(t), () => this.resolvePuebloDayVote());
     }
 
     resolvePuebloDayVote() {
-      this.clearTimer();
+      this.clearTimers();
       this.setTimerBadge(null);
       const counts = {};
       Object.values(this.state.dayVotes).forEach((tid) => (counts[tid] = (counts[tid] || 0) + 1));
       let topId = null, topV = 0;
-      for (const [tid, c] of Object.entries(counts)) {
-        if (c > topV) { topV = c; topId = tid; }
-      }
+      for (const [tid, c] of Object.entries(counts)) { if (c > topV) { topV = c; topId = tid; } }
       let msg = "No hubo mayoría. Nadie fue expulsado hoy.";
       if (topId) {
         const exp = this.host.getPlayerById(topId);
         const r = this.state.roles[topId];
         if (exp) {
           exp.alive = false;
-          msg = `⚖️ El pueblo expulsó a ${exp.avatar} ${exp.name} — Era ${r.icon} ${r.name}!`;
+          if (window.PartyAudio) window.PartyAudio.playEject();
+          msg = `⚖️ El pueblo expulsó a ${exp.avatar} ${exp.name} — ¡Era ${r.icon} ${r.name}!`;
         }
       }
       if (this.checkPuebloWin(msg)) return;
@@ -1629,14 +1857,12 @@
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <h2 class="stage-title">${escapeHtml(msg)}</h2>
-          <p class="stage-sub">La partida continúa... llega la noche.</p>
-          <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-pd-next-night" data-autofocus="true">🌙 Siguiente Noche</button>
-          </div>
+          <p class="stage-sub">Cae la oscuridad de nuevo sobre el pueblo...</p>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-pd-next-night" data-autofocus="true">🌙 Siguiente Noche</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
-      document.getElementById("btn-pd-next-night").onclick = () => this.startPuebloNight();
+      document.getElementById("btn-pd-next-night").onclick = () => this.startPuebloNightSequence();
       window.PartyDPad.setScope("#screen-game", true);
     }
 
@@ -1650,9 +1876,7 @@
         if (window.PartyAudio) window.PartyAudio.playWin();
         this.host.getActivePlayers().forEach((p) => {
           const team = this.state.roles[p.id].team;
-          if ((villageWon && team === "pueblo") || (!villageWon && team === "lobos")) {
-            p.score += 300;
-          }
+          if ((villageWon && team === "pueblo") || (!villageWon && team === "lobos")) p.score += 300;
         });
         this.stageEl.innerHTML = `
           <div class="game-card center-stage">
@@ -1660,17 +1884,12 @@
             <div class="big-emoji">${villageWon ? "🏡🎉" : "🐺🔥"}</div>
             <h2 class="stage-title">${villageWon ? "¡VICTORIA DEL PUEBLO! (+300 pts)" : "¡VICTORIA DE LOS LOBOS! (+300 pts)"}</h2>
             <div class="turn-chips">
-              ${this.host
-                .getActivePlayers()
-                .map((p) => {
-                  const r = this.state.roles[p.id];
-                  return `<div class="turn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}: ${r.icon} ${r.name}</div>`;
-                })
-                .join("")}
+              ${this.host.getActivePlayers().map((p) => {
+                const r = this.state.roles[p.id];
+                return `<div class="turn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}: ${r.icon} ${r.name}</div>`;
+              }).join("")}
             </div>
-            <div class="stage-actions">
-              <button class="tv-btn primary focusable" id="btn-pd-podium" data-autofocus="true">Ver Podio 🏆</button>
-            </div>
+            <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-pd-podium" data-autofocus="true">Ver Podio 🏆</button></div>
           </div>
         `;
         this.broadcastAllMobileStates();
@@ -1681,16 +1900,16 @@
       return false;
     }
 
-    // ==================== 5A. PINTURILLO EN VIVO (FIXED!) ====================
+    // ==================== 5. PINTURILLO & GARTIC ====================
     nextPinturilloRound() {
-      this.clearTimer();
+      this.clearTimers();
       this.round++;
       const humans = this.getHumanPlayers();
       if (this.round > this.maxRounds || !this.state.deck || this.state.deck.length === 0) return this.showPodium();
-
       const drawer = humans[(this.round - 1) % humans.length];
       this.state.drawerId = drawer.id;
       this.state.word = this.state.deck.shift();
+      window.PartyContent.markSeen("pinturillo", this.state.word);
       this.state.guessedIds = [];
       this.phase = "DRAW_ACTIVE";
       this.setRoundBadge(`Turno ${this.round} / ${this.maxRounds}`);
@@ -1702,10 +1921,8 @@
             <div class="word-mask" id="draw-mask">${this.state.word.word.replace(/[^\s]/g, "_ ")}</div>
             <button class="tv-btn secondary sm focusable" id="btn-draw-skip" data-autofocus="true">Revelar ▶</button>
           </div>
-          <div class="tv-canvas-wrap">
-            <canvas id="tv-draw-canvas" width="960" height="540"></canvas>
-          </div>
-          <div class="draw-count" id="draw-guess-log">¡Dibuja en tu móvil! Los demás adivinan escribiendo desde el suyo.</div>
+          <div class="tv-canvas-wrap"><canvas id="tv-draw-canvas" width="960" height="540"></canvas></div>
+          <div class="draw-count" id="draw-guess-log">¡Dibuja en tu móvil! Los demás adivinan desde el suyo.</div>
         </div>
       `;
       const canvas = document.getElementById("tv-draw-canvas");
@@ -1717,39 +1934,22 @@
 
       document.getElementById("btn-draw-skip").onclick = () => this.endPinturilloRound();
       window.PartyDPad.setScope("#screen-game", true);
-
       this.broadcastAllMobileStates();
-      this.startTimer(
-        this.scaledSec(this.gameId === "popurri" ? 40 : 65),
-        (t) => this.setTimerBadge(t),
-        () => this.endPinturilloRound(),
-        true
-      );
+      this.startTimer(this.scaledSec(this.gameId === "popurri" ? 40 : 65), (t) => this.setTimerBadge(t), () => this.endPinturilloRound(), true);
     }
 
     _onPinturilloAction(player, msg) {
       if (this.phase !== "DRAW_ACTIVE") return;
       if (player.id === this.state.drawerId && msg.action === "draw_stroke" && this.state.drawCtx) {
-        const ctx = this.state.drawCtx;
-        const w = this.state.drawCanvas.width;
-        const h = this.state.drawCanvas.height;
-        if (msg.clear) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, w, h);
-          return;
-        }
+        const ctx = this.state.drawCtx, w = this.state.drawCanvas.width, h = this.state.drawCanvas.height;
+        if (msg.clear) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); return; }
         ctx.strokeStyle = msg.color || "#111827";
         ctx.lineWidth = (msg.size || 6) * 1.4;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(msg.x1 * w, msg.y1 * h);
-        ctx.lineTo(msg.x2 * w, msg.y2 * h);
-        ctx.stroke();
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(msg.x1 * w, msg.y1 * h); ctx.lineTo(msg.x2 * w, msg.y2 * h); ctx.stroke();
       } else if (player.id !== this.state.drawerId && msg.action === "guess") {
         if (this.state.guessedIds.includes(player.id)) return;
-        const attempt = normalizeText(msg.text);
-        const target = normalizeText(this.state.word.word);
+        const attempt = normalizeText(msg.text), target = normalizeText(this.state.word.word);
         const logEl = document.getElementById("draw-guess-log");
         if (attempt && (attempt === target || (target.length > 4 && attempt.includes(target)))) {
           this.state.guessedIds.push(player.id);
@@ -1760,11 +1960,8 @@
           if (window.PartyAudio) window.PartyAudio.playCorrect();
           if (logEl) logEl.textContent = `✅ ¡${player.name} acertó! (+${bonus} pts)`;
           this.syncPlayer(player);
-
           const nonDrawers = this.getHumanPlayers().filter((p) => p.id !== this.state.drawerId);
-          if (nonDrawers.length > 0 && this.state.guessedIds.length >= nonDrawers.length) {
-            this.endPinturilloRound();
-          }
+          if (nonDrawers.length > 0 && this.state.guessedIds.length >= nonDrawers.length) this.endPinturilloRound();
         } else if (logEl) {
           logEl.textContent = `💬 ${player.name}: "${msg.text}"`;
         }
@@ -1772,7 +1969,7 @@
     }
 
     endPinturilloRound() {
-      this.clearTimer();
+      this.clearTimers();
       this.phase = "DRAW_REVEAL";
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
@@ -1788,7 +1985,6 @@
       this.broadcastAllMobileStates();
     }
 
-    // ==================== 5B. GARTIC PHONE (TELÉFONO ROTO — FIXED!) ====================
     startGarticChain() {
       const players = this.getHumanPlayers();
       this.state.variant = "gartic";
@@ -1796,104 +1992,70 @@
       this.state.submissions = {};
       this.phase = "GARTIC_PROMPT";
       this.setRoundBadge("Gartic · Paso 1/3: Frase");
-
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">📝📞</div>
           <h2 class="stage-title">Teléfono Roto — Escribe una frase loca</h2>
           <p class="stage-sub">Escribe algo divertido en tu móvil para que otro jugador intente dibujarlo.</p>
           <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} enviados</div>
-          <div class="stage-actions">
-            <button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Pasar al dibujo ▶</button>
-          </div>
+          <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Pasar al dibujo ▶</button></div>
         </div>
       `;
       document.getElementById("btn-gartic-skip").onclick = () => this.advanceGarticToDraw();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(
-        this.scaledSec(35),
-        (t) => this.setTimerBadge(t),
-        () => this.advanceGarticToDraw(),
-        true
-      );
+      this.startTimer(this.scaledSec(35), (t) => this.setTimerBadge(t), () => this.advanceGarticToDraw(), true);
     }
 
     advanceGarticToDraw() {
-      this.clearTimer();
+      this.clearTimers();
       const players = this.getHumanPlayers();
-      this.state.chains.forEach((ch) => {
-        const text = this.state.submissions[ch.ownerId] || "Un perro haciendo paella";
-        ch.steps.push({ type: "text", author: ch.ownerName, value: text });
-      });
+      this.state.chains.forEach((ch) => ch.steps.push({ type: "text", author: ch.ownerName, value: this.state.submissions[ch.ownerId] || "Un perro haciendo paella" }));
       this.state.submissions = {};
       this.state.assignments = {};
-      players.forEach((p, idx) => {
-        const fromChain = this.state.chains[(idx + 1) % players.length];
-        this.state.assignments[p.id] = fromChain.steps[0].value;
-      });
+      players.forEach((p, idx) => { this.state.assignments[p.id] = this.state.chains[(idx + 1) % players.length].steps[0].value; });
       this.phase = "GARTIC_DRAW";
       this.setRoundBadge("Gartic · Paso 2/3: Dibujo");
-
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">🎨</div>
           <h2 class="stage-title">¡A dibujar la frase que te ha tocado!</h2>
           <p class="stage-sub">Mira tu móvil, dibuja con el dedo y pulsa Enviar dibujo.</p>
           <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} dibujos</div>
-          <div class="stage-actions">
-            <button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Pasar a adivinar ▶</button>
-          </div>
+          <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Pasar a adivinar ▶</button></div>
         </div>
       `;
       document.getElementById("btn-gartic-skip").onclick = () => this.advanceGarticToGuess();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(
-        this.scaledSec(55),
-        (t) => this.setTimerBadge(t),
-        () => this.advanceGarticToGuess(),
-        true
-      );
+      this.startTimer(this.scaledSec(55), (t) => this.setTimerBadge(t), () => this.advanceGarticToGuess(), true);
     }
 
     advanceGarticToGuess() {
-      this.clearTimer();
+      this.clearTimers();
       const players = this.getHumanPlayers();
-      players.forEach((p, idx) => {
-        const chain = this.state.chains[(idx + 1) % players.length];
-        chain.steps.push({ type: "image", author: p.name, value: this.state.submissions[p.id] || "" });
-      });
+      players.forEach((p, idx) => this.state.chains[(idx + 1) % players.length].steps.push({ type: "image", author: p.name, value: this.state.submissions[p.id] || "" }));
       this.state.submissions = {};
       this.state.assignments = {};
       players.forEach((p, idx) => {
-        const chain = this.state.chains[(idx + 2) % players.length];
-        const lastImg = chain.steps[chain.steps.length - 1];
-        this.state.assignments[p.id] = lastImg ? lastImg.value : "";
+        const ch = this.state.chains[(idx + 2) % players.length];
+        this.state.assignments[p.id] = ch.steps[ch.steps.length - 1]?.value || "";
       });
       this.phase = "GARTIC_GUESS";
       this.setRoundBadge("Gartic · Paso 3/3: Adivina");
-
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">🤔</div>
           <h2 class="stage-title">¿Qué acaba de dibujar tu amigo?</h2>
           <p class="stage-sub">Mira el dibujo en tu móvil y escribe qué crees que es.</p>
           <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} respuestas</div>
-          <div class="stage-actions">
-            <button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Ver álbum ▶</button>
-          </div>
+          <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Ver álbum ▶</button></div>
         </div>
       `;
       document.getElementById("btn-gartic-skip").onclick = () => this.showGarticGallery(0);
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(
-        this.scaledSec(35),
-        (t) => this.setTimerBadge(t),
-        () => this.showGarticGallery(0),
-        true
-      );
+      this.startTimer(this.scaledSec(35), (t) => this.setTimerBadge(t), () => this.showGarticGallery(0), true);
     }
 
     _onGarticAction(player, msg) {
@@ -1914,39 +2076,32 @@
     }
 
     showGarticGallery(index) {
-      this.clearTimer();
+      this.clearTimers();
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
       const players = this.getHumanPlayers();
       if (index === 0) {
         players.forEach((p, idx) => {
-          const chain = this.state.chains[(idx + 2) % players.length];
-          chain.steps.push({ type: "text", author: p.name, value: this.state.submissions[p.id] || "???" });
+          this.state.chains[(idx + 2) % players.length].steps.push({ type: "text", author: p.name, value: this.state.submissions[p.id] || "???" });
           p.score += 150;
         });
       }
       if (index >= this.state.chains.length) return this.showPodium();
-
       this.phase = "GARTIC_GALLERY";
       this.setRoundBadge(`Álbum ${index + 1} / ${this.state.chains.length}`);
       const chain = this.state.chains[index];
       if (window.PartyAudio) window.PartyAudio.playCorrect();
-
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <h2 class="stage-title">📖 Historia de ${escapeHtml(chain.ownerName)}</h2>
           <div class="gartic-strip">
-            ${chain.steps
-              .map((st) =>
-                st.type === "image"
-                  ? `<div class="gartic-step"><div class="g-author">🎨 ${escapeHtml(st.author)}</div>${st.value ? `<img src="${st.value}" class="gartic-img"/>` : `<div class="g-empty">Sin dibujo</div>`}</div>`
-                  : `<div class="gartic-step"><div class="g-author">💬 ${escapeHtml(st.author)}</div><div class="g-text">"${escapeHtml(st.value)}"</div></div>`
-              )
-              .join("")}
+            ${chain.steps.map((st) =>
+              st.type === "image"
+                ? `<div class="gartic-step"><div class="g-author">🎨 ${escapeHtml(st.author)}</div>${st.value ? `<img src="${st.value}" class="gartic-img"/>` : `<div class="g-empty">Sin dibujo</div>`}</div>`
+                : `<div class="gartic-step"><div class="g-author">💬 ${escapeHtml(st.author)}</div><div class="g-text">"${escapeHtml(st.value)}"</div></div>`
+            ).join("")}
           </div>
-          <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-gartic-next" data-autofocus="true">${index + 1 < this.state.chains.length ? "Siguiente historia ▶" : "Ver Podio 🏆"}</button>
-          </div>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-gartic-next" data-autofocus="true">${index + 1 < this.state.chains.length ? "Siguiente historia ▶" : "Ver Podio 🏆"}</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -1956,28 +2111,15 @@
 
     // ==================== 6. POPURRÍ ====================
     nextPopurriRound() {
-      this.clearTimer();
+      this.clearTimers();
       if (this.round >= this.maxRounds) return this.showPodium();
       const modes = ["buzz", "most_likely", "tap_frenzy", "pinturillo"];
-      if (this.host.getActivePlayers().length >= 3) modes.push("impostor");
       const pick = modes[this.round % modes.length];
       this.state.subMode = pick;
-
-      if (pick === "buzz") {
-        this.state.deck = this.state.buzzDeck;
-        this.nextBuzzRound();
-      } else if (pick === "most_likely") {
-        this.state.deck = this.state.mlDeck;
-        this.nextMostLikelyRound();
-      } else if (pick === "pinturillo") {
-        this.state.deck = this.state.drawDeck;
-        this.nextPinturilloRound();
-      } else if (pick === "impostor") {
-        this.state.deck = this.state.impDeck;
-        this.nextImpostorRound();
-      } else if (pick === "tap_frenzy") {
-        this.startTapFrenzyRound();
-      }
+      if (pick === "buzz") { this.state.deck = this.state.buzzDeck; this.nextBuzzRound(); }
+      else if (pick === "most_likely") { this.state.deck = this.state.mlDeck; this.nextMostLikelyRound(); }
+      else if (pick === "pinturillo") { this.state.deck = this.state.drawDeck; this.nextPinturilloRound(); }
+      else if (pick === "tap_frenzy") { this.startTapFrenzyRound(); }
     }
 
     startTapFrenzyRound() {
@@ -1988,65 +2130,45 @@
       this.setRoundBadge(`Popurrí ${this.round}/${this.maxRounds} · ⚡ Rayo`);
 
       const renderBars = () => {
-        const list = this.host
-          .getActivePlayers()
-          .map((p) => ({ p, c: this.state.taps[p.id] || 0 }))
-          .sort((a, b) => b.c - a.c);
+        const list = this.host.getActivePlayers().map((p) => ({ p, c: this.state.taps[p.id] || 0 })).sort((a, b) => b.c - a.c);
         const maxC = Math.max(15, list[0] ? list[0].c : 15);
         this.stageEl.innerHTML = `
           <div class="game-card center-stage">
             <div class="pill-badge">👆 MINIJUEGO DE VELOCIDAD</div>
             <h2 class="stage-title">¡DEDOS DE RAYO! Pulsa sin parar en tu móvil</h2>
             <div class="bars-list">
-              ${list
-                .slice(0, 5)
-                .map(
-                  (r) => `
+              ${list.slice(0, 5).map((r) => `
                 <div class="bar-row">
                   <div class="bar-name">${r.p.avatar} ${escapeHtml(r.p.name)}</div>
                   <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.round((r.c / maxC) * 100))}%; background:${r.p.color}"></div></div>
                   <div class="bar-val">${r.c}</div>
                 </div>
-              `
-                )
-                .join("")}
+              `).join("")}
             </div>
           </div>
         `;
       };
-
       this._renderTapBars = renderBars;
       renderBars();
       this.broadcastAllMobileStates();
-      this.startTimer(
-        10,
-        (t) => this.setTimerBadge(t),
-        () => {
-          this.phase = "TAP_RESULT";
-          this.setTimerBadge(null);
-          if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
-          const list = this.host
-            .getActivePlayers()
-            .map((p) => ({ p, c: this.state.taps[p.id] || 0 }))
-            .sort((a, b) => b.c - a.c);
-          if (list[0] && list[0].c > 0) {
-            list[0].p.score += 200;
-            if (window.PartyAudio) window.PartyAudio.playCorrect();
-          }
-          renderBars();
-          const card = this.stageEl.querySelector(".game-card");
-          if (card) {
-            const act = document.createElement("div");
-            act.className = "stage-actions";
-            act.innerHTML = `<button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>`;
-            card.appendChild(act);
-            document.getElementById("btn-game-next").onclick = () => this.nextPopurriRound();
-            window.PartyDPad.setScope("#screen-game", true);
-          }
-          this.broadcastAllMobileStates();
-        },
-        true
-      );
+      this.startTimer(10, (t) => this.setTimerBadge(t), () => {
+        this.phase = "TAP_RESULT";
+        this.setTimerBadge(null);
+        if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+        const list = this.host.getActivePlayers().map((p) => ({ p, c: this.state.taps[p.id] || 0 })).sort((a, b) => b.c - a.c);
+        if (list[0] && list[0].c > 0) { list[0].p.score += 200; if (window.PartyAudio) window.PartyAudio.playCorrect(); }
+        renderBars();
+        const card = this.stageEl.querySelector(".game-card");
+        if (card) {
+          const act = document.createElement("div");
+          act.className = "stage-actions";
+          act.innerHTML = `<button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>`;
+          card.appendChild(act);
+          document.getElementById("btn-game-next").onclick = () => this.nextPopurriRound();
+          window.PartyDPad.setScope("#screen-game", true);
+        }
+        this.broadcastAllMobileStates();
+      }, true);
     }
 
     _onTapFrenzyAction(player, msg) {
@@ -2058,16 +2180,15 @@
 
     // ==================== 7. DRINK! PREVIAS ====================
     nextDrinkRound() {
-      this.clearTimer();
+      this.clearTimers();
       this.round++;
-      if (this.round > this.maxRounds || this.state.deck.length === 0) return this.showPodium(true);
+      if (this.round > this.maxRounds || !this.state.deck || this.state.deck.length === 0) return this.showPodium(true);
       const card = this.state.deck.shift();
       this.state.card = card;
       this.state.drankIds = new Set();
       this.state.votes = {};
       this.state.pressOrder = [];
       const players = this.host.getActivePlayers();
-      const humans = this.getHumanPlayers();
       const target = players[Math.floor(Math.random() * players.length)];
       this.state.targetId = target ? target.id : null;
       this.setRoundBadge(`Drink · Carta ${this.round} / ${this.maxRounds}`);
@@ -2079,16 +2200,11 @@
           <div class="game-card center-stage drink-card">
             <div class="pill-badge">⚡ REFLEJOS DE PREVIA</div>
             <h2 class="game-question">${escapeHtml(card.text)}</h2>
-            <div id="drink-speed-log" class="vote-progress-pill">0 / ${humans.length} han pulsado</div>
+            <div id="drink-speed-log" class="vote-progress-pill">0 / ${players.length} han pulsado</div>
           </div>
         `;
         this.broadcastAllMobileStates();
-        this.startTimer(
-          12,
-          (t) => this.setTimerBadge(t),
-          () => this.resolveDrinkSpeed(),
-          true
-        );
+        this.startTimer(12, (t) => this.setTimerBadge(t), () => this.resolveDrinkSpeed(), true);
         return;
       }
 
@@ -2098,39 +2214,26 @@
           <div class="game-card center-stage drink-card">
             <div class="pill-badge">🍻 ¿QUIÉN BEBE?</div>
             <h2 class="game-question">${escapeHtml(card.text)}</h2>
-            <div id="vote-progress" class="vote-progress-pill">0 / ${humans.length} votos</div>
-            <div class="stage-actions">
-              <button class="tv-btn secondary focusable" id="btn-drink-res" data-autofocus="true">Ver quién bebe</button>
-            </div>
+            <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} votos</div>
+            <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-drink-res" data-autofocus="true">Ver quién bebe</button></div>
           </div>
         `;
         this.broadcastAllMobileStates();
         document.getElementById("btn-drink-res").onclick = () => this.resolveDrinkVote();
         window.PartyDPad.setScope("#screen-game", true);
-        this.startTimer(
-          this.scaledSec(20),
-          (t) => this.setTimerBadge(t),
-          () => this.resolveDrinkVote(),
-          true
-        );
+        this.startTimer(this.scaledSec(20), (t) => this.setTimerBadge(t), () => this.resolveDrinkVote(), true);
         return;
       }
 
       this.phase = "DRINK_CARD";
       this.setTimerBadge(null);
-      const kindLabels = {
-        yo_nunca: "🙋 YO NUNCA...",
-        verdad_o_trago: `🔥 VERDAD O TRAGO · ${target ? target.avatar + " " + target.name : ""}`,
-        reto: "👑 REGLA / RETO",
-      };
+      const kindLabels = { yo_nunca: "🙋 YO NUNCA...", verdad_o_trago: `🔥 VERDAD O TRAGO · ${target ? target.avatar + " " + target.name : ""}`, reto: "👑 REGLA / RETO" };
       this.stageEl.innerHTML = `
         <div class="game-card center-stage drink-card">
           <div class="pill-badge">${escapeHtml(kindLabels[card.kind] || "🍻 PREVIA")}</div>
           <h2 class="game-question">${escapeHtml(card.text)}</h2>
           <div id="drink-log" class="vote-progress-pill">🍺 Tragos en esta carta: ${card.sips || 1}</div>
-          <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta 🍻</button>
-          </div>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta 🍻</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -2168,19 +2271,14 @@
         if (log) log.textContent = `🍺 ${player.avatar} ${player.name} suma ${sips} trago(s)! (Total: ${player.sips})`;
       } else if (this.phase === "DRINK_CARD" && msg.action === "option" && player.id === this.state.targetId) {
         const log = document.getElementById("drink-log");
-        if (Number(msg.index) === 0) {
-          player.score += 120;
-          if (log) log.textContent = `✅ ¡${player.name} ha confesado! (+120 pts)`;
-        } else {
-          player.sips = (player.sips || 0) + (card.sips || 2);
-          if (log) log.textContent = `🍻 ¡${player.name} elige beber ${card.sips || 2} tragos!`;
-        }
+        if (Number(msg.index) === 0) { player.score += 120; if (log) log.textContent = `✅ ¡${player.name} ha confesado! (+120 pts)`; }
+        else { player.sips = (player.sips || 0) + (card.sips || 2); if (log) log.textContent = `🍻 ¡${player.name} bebe ${card.sips || 2} tragos!`; }
         if (window.PartyAudio) window.PartyAudio.playDrink();
       }
     }
 
     resolveDrinkSpeed() {
-      this.clearTimer();
+      this.clearTimers();
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
       this.phase = "DRINK_REVEAL";
@@ -2190,26 +2288,17 @@
       let msg = "";
       if (card.interactive === "speed_first") {
         const first = this.state.pressOrder[0];
-        if (first) {
-          const fp = this.host.getPlayerById(first.id);
-          if (fp) fp.score += 150;
-          msg = `⚡ ¡${first.avatar} ${first.name} fue el más rápido y reparte ${card.sips} tragos!`;
-        } else msg = "Nadie pulsó a tiempo — ¡todos beben 1 trago!";
+        if (first) { const fp = this.host.getPlayerById(first.id); if (fp) fp.score += 150; msg = `⚡ ¡${first.avatar} ${first.name} fue el más rápido y reparte ${card.sips} tragos!`; }
+        else msg = "Nadie pulsó a tiempo — ¡todos beben 1 trago!";
       } else {
         const loser = missing[0] || this.state.pressOrder[this.state.pressOrder.length - 1];
-        if (loser) {
-          const lp = this.host.getPlayerById(loser.id);
-          if (lp) lp.sips = (lp.sips || 0) + (card.sips || 2);
-          msg = `💣 ¡${loser.avatar} ${loser.name} fue el más lento! Bebe ${card.sips || 2} tragos 🍻`;
-        }
+        if (loser) { const lp = this.host.getPlayerById(loser.id); if (lp) lp.sips = (lp.sips || 0) + (card.sips || 2); msg = `💣 ¡${loser.avatar} ${loser.name} fue el más lento! Bebe ${card.sips || 2} tragos 🍻`; }
       }
       this.stageEl.innerHTML = `
         <div class="game-card center-stage drink-card">
           <div class="big-emoji">🍻</div>
           <h2 class="stage-title">${escapeHtml(msg)}</h2>
-          <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta ▶</button>
-          </div>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta ▶</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -2218,27 +2307,20 @@
     }
 
     resolveDrinkVote() {
-      this.clearTimer();
+      this.clearTimers();
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
       this.phase = "DRINK_REVEAL";
       const counts = {};
       Object.values(this.state.votes).forEach((tid) => (counts[tid] = (counts[tid] || 0) + 1));
-      const ranked = this.host
-        .getActivePlayers()
-        .map((p) => ({ p, v: counts[p.id] || 0 }))
-        .sort((a, b) => b.v - a.v);
+      const ranked = this.host.getActivePlayers().map((p) => ({ p, v: counts[p.id] || 0 })).sort((a, b) => b.v - a.v);
       const top = ranked[0];
-      if (top && top.v > 0) {
-        top.p.sips = (top.p.sips || 0) + (this.state.card.sips || 2);
-      }
+      if (top && top.v > 0) top.p.sips = (top.p.sips || 0) + (this.state.card.sips || 2);
       this.stageEl.innerHTML = `
         <div class="game-card center-stage drink-card">
           <div class="big-emoji">🍺</div>
-          <h2 class="stage-title">${top && top.v > 0 ? `${top.p.avatar} ${escapeHtml(top.p.name)} gana la votación (${top.v} votos) — ¡A beber ${this.state.card.sips || 2} tragos!` : "Sin votos esta ronda"}</h2>
-          <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta ▶</button>
-          </div>
+          <h2 class="stage-title">${top && top.v > 0 ? `${top.p.avatar} ${escapeHtml(top.p.name)} gana (${top.v} votos) — ¡Bebe ${this.state.card.sips || 2} tragos!` : "Sin votos esta ronda"}</h2>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta ▶</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -2248,37 +2330,25 @@
 
     // ==================== PODIUM ====================
     showPodium(isDrink = false) {
-      this.clearTimer();
+      this.clearTimers();
       this.phase = "PODIUM";
       this.setTimerBadge(null);
       this.setRoundBadge("Resultados Finales");
-      if (window.PartyAudio) {
-        window.PartyAudio.setMusicMode("lobby");
-        window.PartyAudio.playWin();
-      }
-
-      const sorted = this.host.players
-        .slice()
-        .sort((a, b) => (isDrink ? (b.sips || 0) - (a.sips || 0) : b.score - a.score));
-
+      if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playWin(); }
+      const sorted = this.host.players.slice().sort((a, b) => (isDrink ? (b.sips || 0) - (a.sips || 0) : b.score - a.score));
       this.stageEl.innerHTML = `
         <div class="game-card center-stage podium-stage">
           <div class="big-emoji">🏆</div>
           <h2 class="stage-title">${isDrink ? "¡FIN DE LA PREVIA!" : "¡PODIO FINAL!"}</h2>
           <div class="podium-list">
-            ${sorted
-              .slice(0, 6)
-              .map(
-                (p, i) => `
+            ${sorted.slice(0, 6).map((p, i) => `
               <div class="podium-row ${i === 0 ? "gold" : ""}">
                 <div class="podium-rank">#${i + 1}</div>
                 <div class="podium-avatar">${p.avatar}</div>
                 <div class="podium-name">${escapeHtml(p.name)}</div>
                 <div class="podium-score">${isDrink ? `🍺 ${p.sips || 0} tragos · ${p.score} pts` : `${p.score} pts`}</div>
               </div>
-            `
-              )
-              .join("")}
+            `).join("")}
           </div>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-podium-again" data-autofocus="true">🔄 Jugar otra vez</button>
@@ -2287,7 +2357,7 @@
         </div>
       `;
       this.broadcastAllMobileStates();
-      document.getElementById("btn-podium-again").onclick = () => this.start(this.gameId, this.configValue);
+      document.getElementById("btn-podium-again").onclick = () => this.start(this.gameId, this.configValue, this.lobbyOpts);
       document.getElementById("btn-podium-games").onclick = () => this.host.exitGameToModes();
       window.PartyDPad.setScope("#screen-game", true);
     }
