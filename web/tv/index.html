@@ -250,14 +250,14 @@
           <textarea id="sug-text" rows="2" class="tv-input focusable" placeholder="Escribe tu pregunta, palabra o idea..."></textarea>
         </div>
         <div class="form-actions">
-          <button class="tv-btn primary sm focusable" id="btn-sug-send">📨 Enviar sugerencia</button>
+          <button class="tv-btn primary sm focusable" id="btn-sug-send">📨 Enviar a Discord</button>
           <span id="sug-status" class="status-msg"></span>
         </div>
-        <div id="sug-github-qr-wrap" class="sug-qr-box hidden">
-          <canvas id="sug-qr-canvas"></canvas>
+        <div class="sug-qr-box">
+          <canvas id="sug-discord-qr"></canvas>
           <div>
-            <strong>🐙 Subir a GitHub Issues</strong>
-            <p class="small-muted">Escanea para publicarla en <code>salbidea/Partydea</code>.</p>
+            <strong>💬 Comunidad ¡PARTYDEA! en Discord</strong>
+            <p class="small-muted">Escanea el QR con el móvil para unirte al servidor oficial.</p>
           </div>
         </div>
       </div>
@@ -361,29 +361,29 @@
       </div>
     </div>
 
-    <!-- Tab 3: GitHub OTA Updates & Discord Webhook (Single vertical column, 100% D-Pad accessible!) -->
+    <!-- Tab 3: Updates & Discord Community QR (Clean buttons only, no editable URLs!) -->
     <div id="spane-updates" class="settings-single-panel panel hidden">
       <div class="settings-1col">
         <div id="update-box" class="update-box">
-          <div id="update-status">Versión instalada: <strong>v1.2.0</strong> · Repo: <strong>salbidea/Partydea</strong></div>
-          <div id="update-notes" class="small-muted">Pulsa "Buscar actualizaciones" para comprobar si hay una APK más reciente en GitHub.</div>
+          <div id="update-status">Versión instalada: <strong>v1.2.0</strong></div>
+          <div id="update-notes" class="small-muted">Pulsa "Buscar actualizaciones" para comprobar si hay una nueva versión disponible.</div>
           <div class="update-progress hidden" id="update-progress"><div class="update-progress-fill" id="update-progress-fill"></div></div>
           <div class="form-actions">
-            <button class="tv-btn primary sm focusable" id="btn-check-update">🔄 Buscar actualizaciones</button>
-            <button class="tv-btn primary sm hidden focusable" id="btn-install-update">⬇️ Descargar e Instalar APK</button>
+            <button class="tv-btn primary focusable" id="btn-check-update">🔄 Buscar actualizaciones</button>
+            <button class="tv-btn primary hidden focusable" id="btn-install-update">⬇️ Descargar e Instalar APK</button>
           </div>
         </div>
 
-        <div class="form-row" style="margin-top:0.55rem;">
-          <label>Repositorio GitHub (usuario/repo)</label>
-          <input type="text" id="set-github-repo" class="tv-input focusable" placeholder="salbidea/Partydea" />
+        <div class="form-actions" style="margin-top:0.85rem; justify-content:center;">
+          <button class="tv-btn secondary focusable" id="btn-toggle-discord-qr">💬 Mostrar QR del Discord oficial</button>
         </div>
-        <div class="form-row">
-          <label>Webhook de Discord para Sugerencias (opcional)</label>
-          <input type="text" id="set-webhook" class="tv-input focusable" placeholder="https://discord.com/api/webhooks/..." />
-        </div>
-        <div class="form-actions">
-          <button class="tv-btn secondary sm focusable" id="btn-save-repo">💾 Guardar enlaces</button>
+
+        <div id="discord-qr-panel" class="sug-qr-box hidden" style="justify-content:center; margin-top:0.75rem;">
+          <canvas id="settings-discord-qr"></canvas>
+          <div>
+            <strong>🎉 ¡Únete al Discord de ¡PARTYDEA!!</strong>
+            <p class="small-muted">Escanea el QR para ver anuncios, reportar fallos y proponer ideas.</p>
+          </div>
         </div>
       </div>
     </div>

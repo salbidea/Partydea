@@ -489,6 +489,7 @@ class PartyHTTPWSServer:
                     "version": cfg.get("version", "1.0.0"),
                     "versionCode": cfg.get("versionCode", 1),
                     "githubRepo": cfg.get("githubRepo", "salbidea/Partydea"),
+                    "discordInvite": cfg.get("discordInvite", "https://discord.gg/A4yjngb2B"),
                     "suggestionsWebhook": cfg.get("suggestionsWebhook", ""),
                     "lanIp": lan_ip,
                     "port": self.port,

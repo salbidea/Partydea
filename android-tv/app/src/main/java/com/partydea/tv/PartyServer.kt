@@ -168,6 +168,7 @@ class PartyServer(
                     put("version", appVersion)
                     put("versionCode", appVersionCode)
                     put("githubRepo", cfg.optString("githubRepo", "salbidea/Partydea"))
+                    put("discordInvite", cfg.optString("discordInvite", "https://discord.gg/A4yjngb2B"))
                     put("suggestionsWebhook", cfg.optString("suggestionsWebhook", ""))
                     put("lanIp", lanIp)
                     put("port", port)

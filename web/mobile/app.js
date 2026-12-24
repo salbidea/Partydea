@@ -211,13 +211,11 @@
     }
     if (msg.type === "suggest_ack") {
       $("msug-msg").textContent = msg.sentRemote
-        ? "✅ ¡Sugerencia enviada y guardada!"
-        : "✅ ¡Guardada en la TV! También puedes abrirla en GitHub:";
+        ? "✅ ¡Enviado al Discord de ¡PARTYDEA!!"
+        : "✅ ¡Sugerencia guardada en la TV!";
       $("msug-text").value = "";
-      if (msg.githubIssueUrl) {
-        const a = $("btn-msug-gh");
-        a.href = msg.githubIssueUrl;
-        a.classList.remove("hidden");
+      if (msg.discordInvite) {
+        $("btn-msug-gh").href = msg.discordInvite;
       }
     }
   }

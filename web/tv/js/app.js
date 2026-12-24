@@ -276,13 +276,12 @@
           author: msg.author,
           text: msg.text,
         }).then((res) => {
-          const ghUrl = window.PartyContent.buildGithubIssueUrl(msg.game, msg.text, msg.author);
           this.wsSend({
             type: "suggest_ack",
             toClientId: msg.clientId,
             ok: res.ok,
-            sentRemote: res.entry && res.entry.sentRemote,
-            githubIssueUrl: ghUrl,
+            sentRemote: Boolean(res.entry && res.entry.sentRemote),
+            discordInvite: window.PartyContent.discordInvite,
           });
         });
       }
@@ -378,7 +377,11 @@
         window.PartyAudio.setMusicMode("lobby");
       }
       if (screenName === "lobby") this.renderLobby();
-      else if (screenName === "editor") { this.renderEditorFields(); this.renderEditorLists(); }
+      else if (screenName === "editor") {
+        this.renderEditorFields();
+        this.renderEditorLists();
+        window.PartyQR.renderToCanvas(document.getElementById("sug-discord-qr"), window.PartyContent.discordInvite, { size: 120 });
+      }
       else if (screenName === "settings") this.renderSettingsUI();
       else if (screenName === "help") this.renderHelpStep();
 
@@ -677,9 +680,6 @@
       setPill("val-gen-millennial", s.genMillennial !== false);
       setPill("val-gen-z", s.genZ !== false);
       setPill("val-gen-alfa", s.genAlfa === true);
-
-      document.getElementById("set-github-repo").value = s.githubRepo || "";
-      document.getElementById("set-webhook").value = s.suggestionsWebhook || "";
     }
 
     switchSettingsTab(tab) {
@@ -700,18 +700,13 @@
     }
 
     async checkGithubUpdates() {
-      const repo = (window.PartyContent.settings.githubRepo || "").trim();
+      const repo = (window.PartyContent.githubRepo || "salbidea/Partydea").trim();
       const st = document.getElementById("update-status");
       const notes = document.getElementById("update-notes");
       const installBtn = document.getElementById("btn-install-update");
       installBtn.classList.add("hidden");
 
-      if (!repo) {
-        st.innerHTML = `⚠️ Configura primero tu repositorio de GitHub (ej: <code>salbidea/Partydea</code>).`;
-        return;
-      }
-
-      st.textContent = `🔍 Comprobando última versión en github.com/${repo}...`;
+      st.textContent = "🔍 Comprobando si hay una nueva versión disponible...";
       notes.textContent = "";
 
       try {
@@ -864,11 +859,7 @@
         const res = await window.PartyContent.addSuggestion({ game, author, text });
         if (res.ok) {
           document.getElementById("sug-text").value = "";
-          st.textContent = res.entry.sentRemote ? "✅ ¡Enviado a Webhook!" : "✅ ¡Guardado! Escanea el QR para GitHub.";
-          const ghUrl = window.PartyContent.buildGithubIssueUrl(game, text, author);
-          const wrap = document.getElementById("sug-github-qr-wrap");
-          wrap.classList.remove("hidden");
-          window.PartyQR.renderToCanvas(document.getElementById("sug-qr-canvas"), ghUrl, { size: 120 });
+          st.textContent = res.entry.sentRemote ? "✅ ¡Enviado a Discord (#sugerencias-contenido)!" : "✅ ¡Guardado en la Bandeja local!";
         }
       };
 
@@ -938,14 +929,18 @@
       bindBool("set-gen-z", "genZ", true);
       bindBool("set-gen-alfa", "genAlfa", false);
 
-      document.getElementById("btn-save-repo").onclick = async () => {
-        window.PartyContent.settings.githubRepo = document.getElementById("set-github-repo").value.trim();
-        window.PartyContent.settings.suggestionsWebhook = document.getElementById("set-webhook").value.trim();
-        await window.PartyContent.persist();
-        document.getElementById("update-status").textContent = "✅ Enlaces guardados.";
-      };
       document.getElementById("btn-check-update").onclick = () => this.checkGithubUpdates();
       document.getElementById("btn-install-update").onclick = () => this.installLatestUpdate();
+      document.getElementById("btn-toggle-discord-qr").onclick = () => {
+        const panel = document.getElementById("discord-qr-panel");
+        const btn = document.getElementById("btn-toggle-discord-qr");
+        const opening = panel.classList.contains("hidden");
+        panel.classList.toggle("hidden", !opening);
+        btn.textContent = opening ? "🙈 Ocultar QR del Discord" : "💬 Mostrar QR del Discord oficial";
+        if (opening) {
+          window.PartyQR.renderToCanvas(document.getElementById("settings-discord-qr"), window.PartyContent.discordInvite, { size: 150 });
+        }
+      };
 
       document.getElementById("btn-modal-close").onclick = () => this.toggleSessionModal(false);
       document.getElementById("global-hud-pill").onclick = () => {

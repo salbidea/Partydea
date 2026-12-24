@@ -236,6 +236,10 @@
         githubRepo: "salbidea/Partydea",
         suggestionsWebhook: "",
       };
+      // Fixed non-editable app endpoints (webhook injected securely at APK build time)
+      this.githubRepo = "salbidea/Partydea";
+      this.discordInvite = "https://discord.gg/A4yjngb2B";
+      this.suggestionsWebhook = "";
       this.onChange = null;
     }
 
@@ -253,12 +257,9 @@
         }
       } catch (_) {}
 
-      if (serverConfig.githubRepo && (!this.settings.githubRepo || this.settings.githubRepo === "TU_USUARIO/Partydea")) {
-        this.settings.githubRepo = serverConfig.githubRepo;
-      }
-      if (serverConfig.suggestionsWebhook && !this.settings.suggestionsWebhook) {
-        this.settings.suggestionsWebhook = serverConfig.suggestionsWebhook;
-      }
+      if (serverConfig.githubRepo) this.githubRepo = serverConfig.githubRepo;
+      if (serverConfig.suggestionsWebhook) this.suggestionsWebhook = serverConfig.suggestionsWebhook;
+      if (serverConfig.discordInvite) this.discordInvite = serverConfig.discordInvite;
       this._notify();
     }
 
@@ -364,15 +365,21 @@
       };
       if (!entry.text) return { ok: false, error: "Vacío" };
 
-      const webhook = (this.settings.suggestionsWebhook || "").trim();
+      // Deliver directly to the configured Partydea Discord #sugerencias-contenido webhook
+      const webhook = (this.suggestionsWebhook || "").trim();
       if (webhook) {
         try {
-          const isDiscord = webhook.includes("discord.com/api/webhooks");
-          const body = isDiscord
-            ? {
-                content: `🎉 **Nueva sugerencia para Partydea**\n**Juego:** ${entry.game}\n**Autor:** ${entry.author}\n**Contenido:** ${entry.text}`,
-              }
-            : entry;
+          const body = {
+            username: "Partydea TV",
+            embeds: [
+              {
+                title: `💡 Nueva sugerencia — ${entry.game}`,
+                description: entry.text,
+                color: 16503359,
+                footer: { text: `Enviado por ${entry.author} · ${entry.createdAt}` },
+              },
+            ],
+          };
           const resp = await fetch(webhook, {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -389,7 +396,7 @@
     }
 
     buildGithubIssueUrl(game, text, author) {
-      const repo = (this.settings.githubRepo || "salbidea/Partydea").trim();
+      const repo = (this.githubRepo || "salbidea/Partydea").trim();
       const title = encodeURIComponent(`[Sugerencia ${game}] ${(text || "").slice(0, 60)}`);
       const body = encodeURIComponent(
         `### Sugerencia de contenido para Partydea\n- **Juego:** ${game}\n- **Enviado por:** ${author || "Jugador"}\n- **Propuesta:**\n\n${text || ""}\n`
