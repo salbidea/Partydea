@@ -36,6 +36,8 @@ jobs:
           echo "code=${CODE}" >> $GITHUB_OUTPUT
 
       - name: Bundle web/ into Android TV assets and stamp repo/version
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           mkdir -p android-tv/app/src/main/assets/web
           cp -r web/* android-tv/app/src/main/assets/web/
@@ -48,6 +50,9 @@ jobs:
           cfg["versionCode"] = int("${{ steps.ver.outputs.code }}")
           if cfg.get("githubRepo") in ("", "TU_USUARIO/Partydea"):
               cfg["githubRepo"] = "${{ github.repository }}"
+          wh = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          if wh:
+              cfg["suggestionsWebhook"] = wh
           with open(p, "w", encoding="utf-8") as f:
               json.dump(cfg, f, ensure_ascii=False, indent=2)
           PY

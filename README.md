@@ -3,6 +3,8 @@
 App de juegos sociales para **Android TV / Google TV / Fire TV** donde la TV muestra la partida y los jugadores conectan sus móviles en segundos escaneando un código **QR** (sin instalar nada en el móvil y con latencia ultrabaja por Wi-Fi local).
 
 > **📺 Instalación directa en Smart TV / Fire TV (app Downloader):** escribe el código **`2164577`** (`https://aftv.news/2164577`). Descarga siempre la última versión automáticamente.
+>
+> **💬 Comunidad oficial de Discord:** https://discord.gg/A4yjngb2B
 
 ---
 
