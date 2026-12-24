@@ -92,7 +92,7 @@ jobs:
             ## 🎉 Partydea Smart TV ${{ steps.ver.outputs.tag }}
 
             ### 📺 Instalación rápida en Smart TV / Fire TV con Downloader
-            Copia la URL del archivo **`Partydea-latest.apk`** (o `Partydea-v${{ steps.ver.outputs.version }}.apk`) y acórtala en **AFTVnews Downloader** (`go.aftvnews.com`) para obtener tu código corto de 6–7 dígitos.
+            Introduce el código **`2164577`** en la app **Downloader** (`https://aftv.news/2164577`) para descargar siempre la última versión (`Partydea-latest.apk`).
 
             ### 🔄 Actualizaciones futuras
             Una vez instalada, puedes actualizar directamente desde **Ajustes → Buscar actualizaciones** dentro de la propia app en tu Smart TV.

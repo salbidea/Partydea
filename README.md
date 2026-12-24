@@ -2,6 +2,8 @@
 
 App de juegos sociales para **Android TV / Google TV / Fire TV** donde la TV muestra la partida y los jugadores conectan sus móviles en segundos escaneando un código **QR** (sin instalar nada en el móvil y con latencia ultrabaja por Wi-Fi local).
 
+> **📺 Instalación directa en Smart TV / Fire TV (app Downloader):** escribe el código **`2164577`** (`https://aftv.news/2164577`). Descarga siempre la última versión automáticamente.
+
 ---
 
 ## ✨ Características principales
@@ -54,7 +56,7 @@ python server.py
    - Opción A (etiqueta): `git tag v1.0.0` y `git push origin v1.0.0`
    - Opción B (manual): En tu repo ve a **Actions → Build & Release Partydea Android TV APK → Run workflow**.
 3. En 2–3 minutos aparecerá tu **GitHub Release** con el archivo **`Partydea-latest.apk`**.
-4. Copia el enlace directo de `Partydea-latest.apk` (ej. `https://github.com/salbidea/Partydea/releases/latest/download/Partydea-latest.apk`) y pégalo en **AFTVnews URL Shortener** (`https://go.aftvnews.com`) para obtener tu **código corto de 6–7 dígitos** e instalarlo con la app **Downloader** en tu Smart TV / Fire TV.
+4. En la app **Downloader** de tu Smart TV / Fire TV, introduce el código corto **`2164577`** (`https://aftv.news/2164577`), que apunta de forma permanente a `https://github.com/salbidea/Partydea/releases/latest/download/Partydea-latest.apk`.
 5. Para futuras versiones: solo haz push de un nuevo tag (ej. `v1.1.0`) y en tu TV entra en **Ajustes → Buscar actualizaciones → Descargar e Instalar APK**.
 
 ---
