@@ -72,8 +72,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "1.1.0",
-        versionCode: 2,
+        version: "1.2.0",
+        versionCode: 3,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -662,9 +662,9 @@
       document.getElementById("val-music").textContent = s.musicEnabled ? `${s.musicVol}%` : "OFF";
 
       const speedMap = { fast: "Rápido", normal: "Normal", relaxed: "Relajado" };
-      const themeMap = { neon: "Neón Fiesta", retro: "Noche Retro", sunset: "Atardecer Pop" };
+      const themeMap = { neon: "Plató Partydea", retro: "Noche Retro", sunset: "Atardecer Pop" };
       document.getElementById("val-speed").textContent = speedMap[s.roundSpeed] || "Normal";
-      document.getElementById("val-theme").textContent = themeMap[s.theme] || "Neón Fiesta";
+      document.getElementById("val-theme").textContent = themeMap[s.theme] || "Plató Partydea";
       document.getElementById("val-spicy").textContent = s.spicyFilter ? "Activado" : "Desactivado";
 
       const setPill = (id, on) => {
@@ -687,7 +687,9 @@
       const tabs = { audio: "stab-audio", gens: "stab-gens", updates: "stab-updates" };
       Object.entries(panes).forEach(([k, id]) => {
         document.getElementById(id).classList.toggle("hidden", k !== tab);
-        document.getElementById(tabs[k]).className = `tv-btn ${k === tab ? "primary" : "secondary"} sm focusable`;
+        const btn = document.getElementById(tabs[k]);
+        btn.classList.toggle("primary", k === tab);
+        btn.classList.toggle("secondary", k !== tab);
       });
     }
 
@@ -719,7 +721,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "1.1.0").replace(/^v/i, "");
+        const localVer = String(this.info.version || "1.2.0").replace(/^v/i, "");
         const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
 
         this.latestRelease = {
@@ -813,19 +815,20 @@
         this.runner.start(g.id, opt.value);
       };
 
-      // Editor tabs
-      document.getElementById("tab-editor-add").onclick = () => {
-        document.getElementById("editor-pane-add").classList.remove("hidden");
-        document.getElementById("editor-pane-suggest").classList.add("hidden");
-        document.getElementById("tab-editor-add").className = "tv-btn primary sm focusable";
-        document.getElementById("tab-editor-suggest").className = "tv-btn secondary sm focusable";
+      // Editor tabs (preserve .focused class!)
+      const switchEditorTab = (which) => {
+        const isAdd = which === "add";
+        document.getElementById("editor-pane-add").classList.toggle("hidden", !isAdd);
+        document.getElementById("editor-pane-suggest").classList.toggle("hidden", isAdd);
+        document.getElementById("tab-editor-add").classList.toggle("primary", isAdd);
+        document.getElementById("tab-editor-add").classList.toggle("secondary", !isAdd);
+        document.getElementById("tab-editor-suggest").classList.toggle("primary", !isAdd);
+        document.getElementById("tab-editor-suggest").classList.toggle("secondary", isAdd);
       };
-      document.getElementById("tab-editor-suggest").onclick = () => {
-        document.getElementById("editor-pane-add").classList.add("hidden");
-        document.getElementById("editor-pane-suggest").classList.remove("hidden");
-        document.getElementById("tab-editor-add").className = "tv-btn secondary sm focusable";
-        document.getElementById("tab-editor-suggest").className = "tv-btn primary sm focusable";
-      };
+      document.getElementById("tab-editor-add").onclick = () => switchEditorTab("add");
+      document.getElementById("tab-editor-add").addEventListener("tvfocus", () => switchEditorTab("add"));
+      document.getElementById("tab-editor-suggest").onclick = () => switchEditorTab("suggest");
+      document.getElementById("tab-editor-suggest").addEventListener("tvfocus", () => switchEditorTab("suggest"));
       document.getElementById("ed-game-select").onchange = () => this.renderEditorFields();
 
       document.getElementById("btn-ed-save").onclick = async () => {
@@ -878,10 +881,15 @@
         else this.goTo("main");
       };
 
-      // Settings tabs
-      document.getElementById("stab-audio").onclick = () => this.switchSettingsTab("audio");
-      document.getElementById("stab-gens").onclick = () => this.switchSettingsTab("gens");
-      document.getElementById("stab-updates").onclick = () => this.switchSettingsTab("updates");
+      // Settings tabs: auto-switch on BOTH D-Pad focus AND click so you reach every tab effortlessly!
+      const bindSettingsTab = (id, key) => {
+        const el = document.getElementById(id);
+        el.onclick = () => this.switchSettingsTab(key);
+        el.addEventListener("tvfocus", () => this.switchSettingsTab(key));
+      };
+      bindSettingsTab("stab-audio", "audio");
+      bindSettingsTab("stab-gens", "gens");
+      bindSettingsTab("stab-updates", "updates");
 
       const stepVol = (key, delta) => {
         const s = window.PartyContent.settings;

@@ -3,38 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Partydea — Smart TV Party</title>
+  <title>¡PARTYDEA! — Smart TV Party</title>
   <link rel="stylesheet" href="/tv/styles.css" />
 </head>
 <body data-theme="neon">
-  <!-- Ambient Background Layers -->
+  <!-- Game-Show Stage Spotlights & Ambient Background -->
   <div class="bg-canvas" aria-hidden="true">
+    <div class="spotlight spot-left"></div>
+    <div class="spotlight spot-right"></div>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
     <div class="bg-grid"></div>
   </div>
 
-  <!-- 0. INTRO SPLASH ANIMATION -->
+  <!-- 0. INTRO SPLASH ANIMATION WITH OFFICIAL WIDE LOGO -->
   <section id="screen-intro" class="screen active">
     <div class="intro-stage">
       <div class="intro-burst"></div>
-      <div class="intro-logo-badge">🎉</div>
-      <h1 class="intro-title">PARTY<span>DEA</span></h1>
-      <p class="intro-sub">TU SALÓN · TUS MÓVILES · LA FIESTA</p>
+      <img src="/tv/assets/logo-wide.jpg" alt="¡PARTYDEA! ¡Que empiece la fiesta!" class="intro-logo-img" />
       <div class="intro-bar"><div class="intro-bar-fill"></div></div>
     </div>
   </section>
 
-  <!-- 1. MAIN MENU (Left 4 Buttons + Right Artwork/Logo — Safe-area centered) -->
+  <!-- 1. MAIN MENU (Left 4 Buttons + Right Official Logo Marquee) -->
   <section id="screen-main" class="screen">
     <div class="main-layout">
       <aside class="main-left">
         <div class="brand-lockup">
-          <div class="brand-icon">🎉</div>
+          <img src="/tv/assets/logo-square.jpg" alt="Partydea" class="brand-logo-sq" />
           <div>
-            <div class="brand-name">PARTY<span>DEA</span></div>
-            <div class="brand-ver" id="main-version">Smart TV Party · v1.1.0</div>
+            <div class="brand-name">¡PARTY<span>DEA!</span></div>
+            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v1.2.0</div>
           </div>
         </div>
 
@@ -43,7 +42,7 @@
             <span class="menu-ico">🎮</span>
             <span class="menu-text">
               <strong>Jugar</strong>
-              <small>7 modos fiesta · Buzz · Popurrí · Drink</small>
+              <small>7 modos · Buzz PS2 · Popurrí · Drink</small>
             </span>
             <span class="menu-arrow">›</span>
           </button>
@@ -82,46 +81,17 @@
         </div>
       </aside>
 
-      <!-- Right Visual Hero Showcase -->
+      <!-- Right Visual Official Logo Showcase -->
       <main class="main-right">
         <div class="hero-card" id="hero-showcase">
-          <div class="hero-artwork">
-            <svg viewBox="0 0 420 260" class="hero-svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#ff3d71" />
-                  <stop offset="50%" stop-color="#8b5cf6" />
-                  <stop offset="100%" stop-color="#06b6d4" />
-                </linearGradient>
-                <linearGradient id="g2" x1="0" y1="1" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#f59e0b" />
-                  <stop offset="100%" stop-color="#ec4899" />
-                </linearGradient>
-              </defs>
-              <circle cx="210" cy="130" r="102" fill="url(#g1)" opacity="0.18" />
-              <circle cx="210" cy="130" r="76" fill="url(#g2)" opacity="0.14" />
-              <rect x="96" y="34" width="228" height="142" rx="18" fill="#13172b" stroke="url(#g1)" stroke-width="5" />
-              <rect x="112" y="50" width="196" height="110" rx="10" fill="#1b2140" />
-              <rect x="180" y="182" width="60" height="9" rx="4" fill="#8b5cf6" />
-              <rect x="150" y="195" width="120" height="7" rx="4" fill="#334155" />
-              <text x="210" y="122" text-anchor="middle" font-size="54" id="hero-svg-emoji">🎉</text>
-              <g class="float-phone-1">
-                <rect x="34" y="100" width="44" height="76" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="3" />
-                <circle cx="56" cy="138" r="13" fill="#ff3d71" />
-              </g>
-              <g class="float-phone-2">
-                <rect x="342" y="72" width="44" height="76" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="3" />
-                <circle cx="364" cy="110" r="13" fill="#10b981" />
-              </g>
-              <circle cx="72" cy="54" r="5" fill="#f59e0b" />
-              <circle cx="355" cy="190" r="7" fill="#ec4899" />
-              <circle cx="322" cy="34" r="5" fill="#06b6d4" />
-            </svg>
+          <div class="hero-logo-frame">
+            <img src="/tv/assets/logo-wide.jpg" alt="¡PARTYDEA!" class="hero-logo-img" />
+            <span class="hero-badge-float" id="hero-svg-emoji">🎉</span>
           </div>
           <div class="hero-caption">
-            <span class="hero-pill" id="hero-pill">✨ MODO FIESTA LISTO</span>
-            <h2 id="hero-title">Convierte tu TV en el centro de la fiesta</h2>
-            <p id="hero-desc">Escanea el QR con el móvil sin instalar nada y juega al instante en red local.</p>
+            <span class="hero-pill" id="hero-pill">✨ ¡QUE EMPIECE LA FIESTA!</span>
+            <h2 id="hero-title">Convierte tu TV en un plató de concurso</h2>
+            <p id="hero-desc">Escanea el QR desde el móvil sin instalar nada y juega con mando Buzz! de 4 colores en tiempo real.</p>
           </div>
           <div class="hero-live-strip">
             <div class="live-dot"></div>
@@ -138,7 +108,7 @@
       <button class="tv-btn ghost focusable" id="btn-modes-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>🎮 Elige un Modo de Juego</h2>
-        <p class="muted">Clásicos de fiesta + 2 modos EXTRA (Popurrí y Drink!)</p>
+        <p class="muted">Clásicos de concurso + 2 modos EXTRA (Popurrí y Drink!)</p>
       </div>
       <div class="header-players-pill" id="modes-players-pill">👥 0 conectados</div>
     </header>
@@ -205,7 +175,7 @@
     <div id="game-stage" class="game-stage"></div>
   </section>
 
-  <!-- 5. CONTENT EDITOR (Añadir contenido + Sugerir contenido) -->
+  <!-- 5. CONTENT EDITOR -->
   <section id="screen-editor" class="screen">
     <header class="sub-header">
       <button class="tv-btn ghost focusable" id="btn-editor-back">← Menú</button>
@@ -299,12 +269,12 @@
     </div>
   </section>
 
-  <!-- 6. HELP WIZARD (Paso a paso centrado) -->
+  <!-- 6. HELP WIZARD -->
   <section id="screen-help" class="screen">
     <header class="sub-header">
       <button class="tv-btn ghost focusable" id="btn-help-back">← Menú</button>
       <div class="sub-title-wrap">
-        <h2>❓ Cómo jugar a Partydea</h2>
+        <h2>❓ Cómo jugar a ¡PARTYDEA!</h2>
         <p class="muted">Guía rápida paso a paso</p>
       </div>
       <div class="help-step-pill" id="help-step-pill">Paso 1 de 5</div>
@@ -323,13 +293,13 @@
     </div>
   </section>
 
-  <!-- 7. SETTINGS (3 Clean Tabs: Audio/Estilo | Generaciones | Actualizaciones GitHub) -->
+  <!-- 7. SETTINGS — Single-Column Per Tab so D-Pad Left/Right NEVER blocks accessing any tab! -->
   <section id="screen-settings" class="screen">
     <header class="sub-header">
       <button class="tv-btn ghost focusable" id="btn-settings-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>⚙️ Ajustes</h2>
-        <p class="muted" id="settings-ver-pill">Partydea v1.1.0</p>
+        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v1.2.0 · Muévete con ◀ ▶ por las pestañas</p>
       </div>
       <div class="editor-tabs">
         <button class="tv-btn primary sm focusable" id="stab-audio" data-autofocus="true">🔊 Audio y Estilo</button>
@@ -338,91 +308,82 @@
       </div>
     </header>
 
-    <!-- Settings Tab 1: Audio & Gameplay -->
+    <!-- Tab 1: Audio & Style (Single vertical column -> Up/Down navigates, Left/Right adjusts) -->
     <div id="spane-audio" class="settings-single-panel panel">
-      <div class="settings-2col">
-        <div>
-          <div class="setting-row focusable" id="set-master" data-steppable="true" tabindex="0">
-            <div><strong>Volumen general</strong><small>Usa ◀ ▶ para ajustar</small></div>
-            <div class="slider-view"><div class="slider-bar"><div id="bar-master" class="slider-fill"></div></div><span id="val-master">80%</span></div>
-          </div>
-          <div class="setting-row focusable" id="set-sfx" data-steppable="true" tabindex="0">
-            <div><strong>Efectos y Pulsador Buzz</strong><small>Sonidos de menú, bocina y rondas</small></div>
-            <div class="slider-view"><div class="slider-bar"><div id="bar-sfx" class="slider-fill"></div></div><span id="val-sfx">85%</span></div>
-          </div>
-          <div class="setting-row focusable" id="set-music" data-steppable="true" tabindex="0">
-            <div><strong>Música de fondo (estilo Kahoot)</strong><small>OK para activar/silenciar · ◀ ▶ volumen</small></div>
-            <div class="slider-view"><div class="slider-bar"><div id="bar-music" class="slider-fill"></div></div><span id="val-music">40%</span></div>
-          </div>
+      <div class="settings-1col">
+        <div class="setting-row focusable" id="set-master" data-steppable="true" tabindex="0">
+          <div><strong>🔊 Volumen general</strong><small>Usa ◀ ▶ para subir o bajar</small></div>
+          <div class="slider-view"><div class="slider-bar"><div id="bar-master" class="slider-fill"></div></div><span id="val-master">80%</span></div>
         </div>
-        <div>
-          <div class="setting-row focusable" id="set-speed" data-steppable="true" tabindex="0">
-            <div><strong>Duración de rondas</strong><small>Rápido · Normal · Relajado</small></div>
-            <span class="pill-val" id="val-speed">Normal</span>
-          </div>
-          <div class="setting-row focusable" id="set-theme" data-steppable="true" tabindex="0">
-            <div><strong>Tema visual</strong><small>Neón Fiesta · Noche Retro · Atardecer</small></div>
-            <span class="pill-val" id="val-theme">Neón Fiesta</span>
-          </div>
-          <div class="setting-row focusable" id="set-spicy" data-steppable="true" tabindex="0">
-            <div><strong>Modo Familiar (Ocultar +18)</strong><small>Filtra frases picantes</small></div>
-            <span class="pill-val" id="val-spicy">Desactivado</span>
-          </div>
+        <div class="setting-row focusable" id="set-sfx" data-steppable="true" tabindex="0">
+          <div><strong>🔔 Efectos y Pulsador Buzz</strong><small>Sonidos de menú, bocina y rondas</small></div>
+          <div class="slider-view"><div class="slider-bar"><div id="bar-sfx" class="slider-fill"></div></div><span id="val-sfx">85%</span></div>
+        </div>
+        <div class="setting-row focusable" id="set-music" data-steppable="true" tabindex="0">
+          <div><strong>🎵 Música de fondo (estilo Kahoot)</strong><small>OK silenciar/activar · ◀ ▶ volumen</small></div>
+          <div class="slider-view"><div class="slider-bar"><div id="bar-music" class="slider-fill"></div></div><span id="val-music">40%</span></div>
+        </div>
+        <div class="setting-row focusable" id="set-speed" data-steppable="true" tabindex="0">
+          <div><strong>⏱️ Duración de rondas</strong><small>Rápido · Normal · Relajado</small></div>
+          <span class="pill-val" id="val-speed">Normal</span>
+        </div>
+        <div class="setting-row focusable" id="set-theme" data-steppable="true" tabindex="0">
+          <div><strong>🎨 Tema visual</strong><small>Plató Partydea · Noche Retro · Atardecer</small></div>
+          <span class="pill-val" id="val-theme">Plató Partydea</span>
+        </div>
+        <div class="setting-row focusable" id="set-spicy" data-steppable="true" tabindex="0">
+          <div><strong>👨‍👩‍👧 Modo Familiar (Ocultar +18)</strong><small>Filtra preguntas picantes</small></div>
+          <span class="pill-val" id="val-spicy">Desactivado</span>
         </div>
       </div>
     </div>
 
-    <!-- Settings Tab 2: Generational Question Packs -->
+    <!-- Tab 2: Generational Packs (Single vertical column) -->
     <div id="spane-gens" class="settings-single-panel panel hidden">
-      <p class="small-muted" style="margin:0 0 0.8rem;">Activa o desactiva preguntas y palabras de cada generación (cultura general española siempre incluida). Pulsa <strong>OK</strong> o <strong>◀ ▶</strong> para cambiar:</p>
-      <div class="settings-2col">
-        <div>
-          <div class="setting-row focusable" id="set-gen-boomer" data-steppable="true" tabindex="0">
-            <div><strong>📺 Generación Boomer / X (60s–80s)</strong><small>Un, dos, tres · Verano Azul · Pesetas · Seat 600 · expresiones</small></div>
-            <span class="pill-val" id="val-gen-boomer">Activado</span>
-          </div>
-          <div class="setting-row focusable" id="set-gen-millennial" data-steppable="true" tabindex="0">
-            <div><strong>💿 Generación Millennial (90s–2000s)</strong><small>Tuenti · MSN · Grand Prix · ANHQV · OT1 · Tamagotchi</small></div>
-            <span class="pill-val" id="val-gen-millennial">Activado</span>
-          </div>
+      <div class="settings-1col">
+        <p class="small-muted" style="margin:0 0 0.5rem;">Pulsa <strong>OK</strong> o <strong>◀ ▶</strong> para activar/desactivar preguntas de cada generación (Cultura Española siempre activa):</p>
+        <div class="setting-row focusable" id="set-gen-boomer" data-steppable="true" tabindex="0">
+          <div><strong>📺 Generación Boomer / X (60s–80s)</strong><small>Un, dos, tres · Verano Azul · Pesetas · Seat 600 · expresiones</small></div>
+          <span class="pill-val" id="val-gen-boomer">✅ Activado</span>
         </div>
-        <div>
-          <div class="setting-row focusable" id="set-gen-z" data-steppable="true" tabindex="0">
-            <div><strong>📱 Generación Z (2010s–hoy)</strong><small>Ibai · Kings League · Bizum · Rosalía · memes y jerga</small></div>
-            <span class="pill-val" id="val-gen-z">Activado</span>
-          </div>
-          <div class="setting-row focusable" id="set-gen-alfa" data-steppable="true" tabindex="0">
-            <div><strong>🎮 Generación Alfa (Peques / Gamers)</strong><small>Minecraft · Roblox · Brawl Stars · MrBeast · Rizz</small></div>
-            <span class="pill-val" id="val-gen-alfa">Desactivado</span>
-          </div>
+        <div class="setting-row focusable" id="set-gen-millennial" data-steppable="true" tabindex="0">
+          <div><strong>💿 Generación Millennial (90s–2000s)</strong><small>Tuenti · MSN · Grand Prix · ANHQV · OT1 · Tamagotchi</small></div>
+          <span class="pill-val" id="val-gen-millennial">✅ Activado</span>
+        </div>
+        <div class="setting-row focusable" id="set-gen-z" data-steppable="true" tabindex="0">
+          <div><strong>📱 Generación Z (2010s–hoy)</strong><small>Ibai · Kings League · Bizum · Rosalía · memes y jerga</small></div>
+          <span class="pill-val" id="val-gen-z">✅ Activado</span>
+        </div>
+        <div class="setting-row focusable" id="set-gen-alfa" data-steppable="true" tabindex="0">
+          <div><strong>🎮 Generación Alfa (Peques / Gamers)</strong><small>Minecraft · Roblox · Brawl Stars · MrBeast · Rizz</small></div>
+          <span class="pill-val" id="val-gen-alfa">⭕ Desactivado</span>
         </div>
       </div>
     </div>
 
-    <!-- Settings Tab 3: GitHub OTA Updates & Suggestions Webhook -->
+    <!-- Tab 3: GitHub OTA Updates & Discord Webhook (Single vertical column, 100% D-Pad accessible!) -->
     <div id="spane-updates" class="settings-single-panel panel hidden">
-      <div class="settings-2col">
-        <div>
-          <div class="form-row">
-            <label>Repositorio GitHub (usuario/repo)</label>
-            <input type="text" id="set-github-repo" class="tv-input focusable" placeholder="salbidea/Partydea" />
-          </div>
-          <div class="form-row">
-            <label>Webhook de Sugerencias (Discord / Formspree — opcional)</label>
-            <input type="text" id="set-webhook" class="tv-input focusable" placeholder="https://discord.com/api/webhooks/..." />
-          </div>
+      <div class="settings-1col">
+        <div id="update-box" class="update-box">
+          <div id="update-status">Versión instalada: <strong>v1.2.0</strong> · Repo: <strong>salbidea/Partydea</strong></div>
+          <div id="update-notes" class="small-muted">Pulsa "Buscar actualizaciones" para comprobar si hay una APK más reciente en GitHub.</div>
+          <div class="update-progress hidden" id="update-progress"><div class="update-progress-fill" id="update-progress-fill"></div></div>
           <div class="form-actions">
-            <button class="tv-btn secondary sm focusable" id="btn-save-repo">💾 Guardar</button>
             <button class="tv-btn primary sm focusable" id="btn-check-update">🔄 Buscar actualizaciones</button>
-          </div>
-        </div>
-        <div>
-          <div id="update-box" class="update-box" style="margin-top:0;">
-            <div id="update-status">Versión instalada: <strong>v1.1.0</strong>. Pulsa "Buscar actualizaciones" para comprobar GitHub Releases.</div>
-            <div id="update-notes" class="small-muted"></div>
-            <div class="update-progress hidden" id="update-progress"><div class="update-progress-fill" id="update-progress-fill"></div></div>
             <button class="tv-btn primary sm hidden focusable" id="btn-install-update">⬇️ Descargar e Instalar APK</button>
           </div>
+        </div>
+
+        <div class="form-row" style="margin-top:0.55rem;">
+          <label>Repositorio GitHub (usuario/repo)</label>
+          <input type="text" id="set-github-repo" class="tv-input focusable" placeholder="salbidea/Partydea" />
+        </div>
+        <div class="form-row">
+          <label>Webhook de Discord para Sugerencias (opcional)</label>
+          <input type="text" id="set-webhook" class="tv-input focusable" placeholder="https://discord.com/api/webhooks/..." />
+        </div>
+        <div class="form-actions">
+          <button class="tv-btn secondary sm focusable" id="btn-save-repo">💾 Guardar enlaces</button>
         </div>
       </div>
     </div>
@@ -445,7 +406,7 @@
     <div class="hold-label">QR</div>
   </div>
 
-  <!-- GLOBAL SESSION & RECONNECT OVERLAY MODAL (Hold OK > 2s anywhere!) -->
+  <!-- GLOBAL SESSION & RECONNECT OVERLAY MODAL -->
   <div id="modal-session" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <header class="modal-head">

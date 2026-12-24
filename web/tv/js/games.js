@@ -375,14 +375,15 @@
       }
 
       if (effMode === "buzz") {
-        // Dedo Más Veloz / Robapuntos / Apuesta Final -> Simultaneous 4 Buzz colored buttons!
+        // Dedo Más Veloz / Robapuntos / Apuesta Final -> PS2 4-color Buzz handset!
         if (this.phase === "BUZZ_ALL_VOTE") {
           const ans = this.state.answers && this.state.answers[player.id];
           if (ans !== undefined) {
             return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando al resto de concursantes..." };
           }
           return {
-            view: "buzz_options",
+            view: "buzz_handset",
+            handsetMode: "colors",
             title: this.state.buzzRoundName || "⚡ Dedo Más Veloz",
             subtitle: this.state.currentQ.q,
             options: this.state.currentQ.options,
@@ -423,8 +424,9 @@
         if (this.phase === "BUZZ_BOMB") {
           if (player.id === this.state.bombHolderId) {
             return {
-              view: "buzz_options",
-              title: "💣 ¡TIENES LA BOMBA! ACIERTA YA",
+              view: "buzz_handset",
+              handsetMode: "colors",
+              title: "💣 ¡TIENES LA BOMBA! PULSA EL COLOR",
               subtitle: this.state.currentQ.q,
               options: this.state.currentQ.options,
               urgent: true,
@@ -437,22 +439,24 @@
             subtitle: "¡Prepárate por si te la pasa en cualquier segundo!",
           };
         }
-        // Pulsador Clásico
+        // Pulsador Clásico -> Authentic PS2 Buzz Handset (Red dome active -> then 4 colors active!)
         if (this.phase === "BUZZ_OPEN") {
           const locked = this.state.lockedOut && this.state.lockedOut.has(player.id);
           return {
-            view: "buzzer",
-            title: this.state.currentQ.cat || "BUZZ!",
-            subtitle: locked ? "Ya fallaste esta ronda — espera a la siguiente" : "¡PULSA LO MÁS RÁPIDO QUE PUEDAS!",
+            view: "buzz_handset",
+            handsetMode: "buzz",
+            title: this.state.currentQ.cat || "🔴 BUZZ!",
+            subtitle: locked ? "Ya fallaste esta ronda — espera a la siguiente" : "¡PULSA EL BOTÓN ROJO ANTES QUE NADIE!",
+            options: this.state.currentQ.options,
             disabled: locked,
-            accent: "#ff3d71",
           };
         }
         if (this.phase === "BUZZ_ANSWER") {
           if (this.state.buzzedPlayerId === player.id) {
             return {
-              view: "buzz_options",
-              title: "🔴 ¡HAS PULSADO PRIMERO!",
+              view: "buzz_handset",
+              handsetMode: "colors",
+              title: "🔴 ¡HAS PULSADO! ELIGE COLOR",
               subtitle: this.state.currentQ.q,
               options: this.state.currentQ.options,
             };

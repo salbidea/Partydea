@@ -284,6 +284,69 @@
       return;
     }
 
+    if (view === "buzz_handset") {
+      const mode = st.handsetMode || "colors"; // 'buzz' or 'colors'
+      const opts = st.options || ["Azul", "Naranja", "Verde", "Amarillo"];
+      const colorNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
+      const redEnabled = mode === "buzz" && !st.disabled;
+      const colorsEnabled = mode === "colors" && !st.disabled;
+
+      stage.innerHTML = `
+        <div class="ps2-buzz-shell ${st.urgent ? "urgent-bomb" : ""}">
+          <div class="ps2-buzz-head">
+            <h3>${esc(st.title || "BUZZ!")}</h3>
+            <p>${esc(st.subtitle || "")}</p>
+          </div>
+          <button id="btn-ps2-red" class="ps2-red-dome ${redEnabled ? "pulse-ready" : ""}" ${redEnabled ? "" : "disabled"}>
+            BUZZ!
+          </button>
+          <div class="ps2-color-stack">
+            ${opts
+              .slice(0, 4)
+              .map(
+                (o, i) => `
+              <button class="ps2-color-btn ps2-c${i}" data-idx="${i}" ${colorsEnabled ? "" : "disabled"}>
+                <span class="ps2-c-badge">${colorNames[i]}</span>
+                <span>${esc(o)}</span>
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      if (redEnabled) {
+        const redBtn = $("btn-ps2-red");
+        let fired = false;
+        redBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (fired) return;
+          fired = true;
+          redBtn.disabled = true;
+          playMobileSound("buzz");
+          vibrate(65);
+          sendAction("buzz");
+        }, { passive: false });
+      }
+
+      if (colorsEnabled) {
+        let locked = false;
+        stage.querySelectorAll(".ps2-color-btn").forEach((b) => {
+          b.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (locked) return;
+            locked = true;
+            playMobileSound("tap");
+            vibrate(45);
+            sendAction("option", { index: Number(b.dataset.idx) });
+            stage.querySelectorAll(".ps2-color-btn").forEach((x) => (x.disabled = true));
+          }, { passive: false });
+        });
+      }
+      return;
+    }
+
     if (view === "buzzer") {
       stage.innerHTML = `
         <div class="card buzzer-wrap">
