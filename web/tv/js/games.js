@@ -410,10 +410,170 @@
 
     setTimerBadge(sec) {
       const el = document.getElementById("game-top-timer");
+      const stage = this.stageEl || document.getElementById("game-stage");
+      const isUrgent = typeof sec === "number" && sec <= 5 && sec > 0;
       if (el) {
         el.textContent = sec !== null && sec !== undefined ? `⏱ ${sec}s` : "";
-        el.classList.toggle("urgent", typeof sec === "number" && sec <= 5 && sec > 0);
+        el.classList.toggle("urgent", isUrgent);
+        el.classList.remove("tick-pop");
+        if (isUrgent) {
+          void el.offsetWidth;
+          el.classList.add("tick-pop");
+        }
       }
+      if (stage) {
+        stage.classList.toggle("stage-urgent-5s", isUrgent);
+      }
+    }
+
+    // ==================== PART 2 STAGE ANIMATION HELPERS ====================
+    _snapshotScores() {
+      const map = {};
+      this.host.getActivePlayers().forEach((p) => {
+        map[p.id] = p.score || 0;
+      });
+      this.state.prevScores = map;
+      return map;
+    }
+
+    _renderLiveDeskDock(statusMap = {}) {
+      const players = this.host.getActivePlayers();
+      if (!players.length) return "";
+      return `
+        <div class="stage-desk-dock" id="stage-desk-dock">
+          ${players
+            .map((p) => {
+              const st = statusMap[p.id] || {};
+              const cls = st.cls || "";
+              const badge = st.badge || "⏳";
+              const charState = st.charState || "idle";
+              return `
+                <div class="mini-desk ${cls}" data-desk-pid="${p.id}" style="--pcol:${p.color}">
+                  <div class="mini-desk-av">${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", charState) : p.avatar}</div>
+                  <div class="mini-desk-info">
+                    <div class="mini-desk-name">${escapeHtml(p.name)}</div>
+                    <div class="mini-desk-pts">${p.score} pts</div>
+                  </div>
+                  <span class="mini-desk-badge" data-desk-badge="${p.id}">${badge}</span>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    _markDeskReact(playerId, badgeText = "⚡", cls = "desk-answered") {
+      if (window.PartyCharacters) {
+        window.PartyCharacters.triggerState(playerId, "react", 1000);
+      }
+      const desk = document.querySelector(`[data-desk-pid="${playerId}"]`);
+      if (desk) {
+        desk.classList.remove("desk-pop");
+        void desk.offsetWidth;
+        desk.classList.add(cls, "desk-pop");
+      }
+      const b = document.querySelector(`[data-desk-badge="${playerId}"]`);
+      if (b) b.textContent = badgeText;
+    }
+
+    _renderRevealRankingHtml(prevScores = {}, deltas = {}, charStates = {}) {
+      const players = this.host.getActivePlayers();
+      // Start in PREVIOUS score order so FLIP visibly glides climbers upward!
+      const initialOrder = players
+        .slice()
+        .sort((a, b) => (prevScores[b.id] ?? b.score) - (prevScores[a.id] ?? a.score));
+
+      return `
+        <div class="flip-rank-board" id="flip-rank-board">
+          ${initialOrder
+            .map((p, idx) => {
+              const prev = prevScores[p.id] ?? p.score;
+              const delta = deltas[p.id] || 0;
+              const cState = charStates[p.id] || (delta > 0 ? "win" : delta < 0 ? "fail" : "idle");
+              const rowCls = delta > 0 ? "rank-win" : delta < 0 ? "rank-fail" : "";
+              const badgeHtml =
+                delta > 0
+                  ? `<span class="float-delta-badge pos">+${delta}</span>`
+                  : delta < 0
+                  ? `<span class="float-delta-badge neg">${delta}</span>`
+                  : "";
+              return `
+                <div class="flip-rank-item ${rowCls}" data-rank-pid="${p.id}" style="--pcol:${p.color}">
+                  ${badgeHtml}
+                  <span class="flip-rank-pos" data-rank-pos="${p.id}">#${idx + 1}</span>
+                  <div class="flip-rank-av">${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", cState) : p.avatar}</div>
+                  <div class="flip-rank-name">${escapeHtml(p.name)}</div>
+                  <div class="flip-rank-score" data-score-pid="${p.id}" data-from="${prev}" data-to="${p.score}">${prev} pts</div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    _runRevealAnimations() {
+      const board = document.getElementById("flip-rank-board");
+      if (!board) return;
+
+      // 1. Animate score numbers smoothly counting up / down!
+      const scoreEls = Array.from(board.querySelectorAll("[data-score-pid]"));
+      const duration = 820;
+      const startTime = performance.now();
+      const stepCounters = (now) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        scoreEls.forEach((el) => {
+          const from = Number(el.dataset.from || 0);
+          const to = Number(el.dataset.to || 0);
+          const cur = Math.round(from + (to - from) * eased);
+          el.textContent = `${cur} pts`;
+          if (from !== to && t < 1) el.classList.add("score-ticking");
+          else el.classList.remove("score-ticking");
+        });
+        if (t < 1) requestAnimationFrame(stepCounters);
+      };
+      requestAnimationFrame(stepCounters);
+
+      // 2. FLIP smooth sliding reorder after scores start rolling (420ms)!
+      setTimeout(() => {
+        const currentBoard = document.getElementById("flip-rank-board");
+        if (!currentBoard) return;
+        const items = Array.from(currentBoard.querySelectorAll(".flip-rank-item"));
+        if (items.length < 2) return;
+
+        const firstRects = new Map();
+        items.forEach((el) => firstRects.set(el.dataset.rankPid, el.getBoundingClientRect()));
+
+        const sorted = items.slice().sort((a, b) => {
+          const pa = this.host.getPlayerById(a.dataset.rankPid);
+          const pb = this.host.getPlayerById(b.dataset.rankPid);
+          return (pb ? pb.score : 0) - (pa ? pa.score : 0);
+        });
+
+        sorted.forEach((el, idx) => {
+          currentBoard.appendChild(el);
+          const posEl = el.querySelector("[data-rank-pos]");
+          if (posEl) posEl.textContent = `#${idx + 1}`;
+          el.classList.toggle("rank-leader", idx === 0);
+        });
+
+        sorted.forEach((el) => {
+          const oldRect = firstRects.get(el.dataset.rankPid);
+          const newRect = el.getBoundingClientRect();
+          if (!oldRect) return;
+          const dx = oldRect.left - newRect.left;
+          const dy = oldRect.top - newRect.top;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            el.style.transition = "none";
+            el.style.transform = `translate(${dx}px, ${dy}px)`;
+            void el.offsetWidth;
+            el.style.transition = "transform 0.62s cubic-bezier(0.22, 1, 0.36, 1)";
+            el.style.transform = "translate(0, 0)";
+          }
+        });
+      }, 420);
     }
 
     syncPlayer(player) {
@@ -929,6 +1089,7 @@
     }
 
     startBuzzAllVoteRound(kind) {
+      this._snapshotScores();
       this.state.currentQ = this._pullBuzzQuestion();
       this.state.answers = {};
       this.state.openedAt = performance.now();
@@ -946,15 +1107,16 @@
             <span class="pill-badge alt">${escapeHtml(q.cat || "Cultura General")}</span>
             <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
           </div>
-          <h2 class="game-question">${escapeHtml(q.q)}</h2>
+          <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
             ${q.options
-              .map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`)
+              .map((opt, idx) => `<div class="buzz-opt opt-stagger ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`)
               .join("")}
           </div>
           <div class="buzz-banner" id="buzz-vote-progress">
             ${kind === "steal" ? "🏴‍☠️ El más rápido en acertar ROBA 200 pts · " : "⚡ ¡Todos responden a la vez! Más rápido = más puntos · "}0 / ${allPlayers.length} respuestas
           </div>
+          ${this._renderLiveDeskDock()}
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -1013,6 +1175,7 @@
 
     _launchBuzzBetQuestion() {
       this.clearTimers();
+      this._snapshotScores();
       this.host.getActivePlayers().forEach((p) => {
         if (this.state.bets[p.id] === undefined) this.state.bets[p.id] = 100;
       });
@@ -1029,11 +1192,12 @@
             <span class="pill-badge">🔥 APUESTA FINAL</span>
             <span class="pill-badge alt">${escapeHtml(q.cat || "Cultura")}</span>
           </div>
-          <h2 class="game-question">${escapeHtml(q.q)}</h2>
+          <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
-            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
+            ${q.options.map((opt, idx) => `<div class="buzz-opt opt-stagger ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
           <div class="buzz-banner" id="buzz-vote-progress">🔥 Acierta = ganas tu apuesta · Falla = la pierdes · 0 / ${allPlayers.length}</div>
+          ${this._renderLiveDeskDock()}
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -1070,38 +1234,59 @@
 
       const correctEntries = entries.filter((e) => e.index === q.answer);
 
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
+
       if (kind === "bet") {
         entries.forEach((e) => {
           const bet = this.state.bets[e.player.id] || 100;
-          if (e.index === q.answer) { e.player.score += bet; e.awarded = bet; }
-          else { e.player.score = Math.max(0, e.player.score - bet); e.awarded = -bet; }
+          if (e.index === q.answer) {
+            e.player.score += bet;
+            e.awarded = bet;
+            deltas[e.player.id] = bet;
+            charStates[e.player.id] = "win";
+          } else {
+            const actualLoss = Math.min(e.player.score, bet);
+            e.player.score = Math.max(0, e.player.score - bet);
+            e.awarded = -actualLoss;
+            deltas[e.player.id] = -bet;
+            charStates[e.player.id] = "fail";
+          }
         });
       } else {
-        // Smooth continuous speed bonus: fastest earns up to +350 pts, slower earns proportionally less down to +120 pts!
         correctEntries.forEach((e, rank) => {
           const speedRatio = Math.max(0, Math.min(1, 1 - e.ms / maxMs));
           const rankBonus = rank === 0 ? 40 : rank === 1 ? 15 : 0;
           const pts = Math.round(120 + speedRatio * 190 + rankBonus);
           e.player.score += pts;
           e.awarded = pts;
+          deltas[e.player.id] = pts;
+          charStates[e.player.id] = "win";
+        });
+        entries.filter((e) => e.index !== q.answer).forEach((e) => {
+          charStates[e.player.id] = "fail";
         });
       }
 
       if (correctEntries.length > 0) {
         if (window.PartyAudio) window.PartyAudio.playCorrect();
-        if (window.PartyFX) window.PartyFX.burst(38, 0.5, 0.4);
-      } else if (window.PartyAudio) {
-        window.PartyAudio.playWrong();
+        if (window.PartyFX) window.PartyFX.burst(54, 0.5, 0.38);
+      } else {
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
       }
 
       if (kind === "steal" && correctEntries.length > 0 && this.host.getActivePlayers().length >= 2) {
+        this._snapshotScores();
         const stealer = correctEntries[0].player;
         this.state.stealerId = stealer.id;
         this.phase = "BUZZ_STEAL_PICK";
         this.stageEl.innerHTML = `
           <div class="game-card center-stage">
             <div class="result-headline ok">🏴‍☠️ ¡${escapeHtml(stealer.name)} fue el más rápido (${(correctEntries[0].ms / 1000).toFixed(2)}s)!</div>
-            <h2 class="stage-title">${stealer.avatar} ${escapeHtml(stealer.name)} elige a quién ROBAR 200 pts...</h2>
+            <div style="margin:0.4rem auto;">${this.host.renderCharHtml ? this.host.renderCharHtml(stealer, "lg", "win") : stealer.avatar}</div>
+            <h2 class="stage-title">${escapeHtml(stealer.name)} elige a quién ROBAR 200 pts...</h2>
             <p class="stage-sub">Correcta: <strong>${escapeHtml(q.options[q.answer])}</strong></p>
             <div class="stage-actions">
               <button class="tv-btn secondary focusable" id="btn-steal-skip" data-autofocus="true">Saltar robo ▶</button>
@@ -1121,39 +1306,31 @@
       this.phase = "BUZZ_REVEAL";
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
       const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
-      const summary =
-        correctEntries.length > 0
-          ? correctEntries
-              .slice(0, 5)
-              .map(
-                (e, i) =>
-                  `<span class="turn-chip" style="--pcol:${e.player.color}">${i === 0 ? "🥇 " : ""}${e.player.avatar} ${escapeHtml(e.player.name)} · ${(e.ms / 1000).toFixed(2)}s (+${e.awarded})</span>`
-              )
-              .join("")
-          : `<span class="small-muted">Nadie acertó esta pregunta 😅</span>`;
 
       this.stageEl.innerHTML = `
-        <div class="game-card buzz-stage">
+        <div class="game-card buzz-stage ${correctEntries.length === 0 ? "stage-fail-shake" : ""}">
           <div class="result-headline ${correctEntries.length ? "ok" : "bad"}">
-            ${correctEntries.length ? `🎉 ${correctEntries.length} acierto(s) — Más rápido = más puntos` : "❌ ¡Nadie acertó!"}
+            ${correctEntries.length ? `🎉 ${correctEntries.length} acierto(s) — ¡Más rápido = más puntos!` : "❌ ¡Nadie acertó esta pregunta!"}
           </div>
           <div class="buzz-options-grid">
             ${q.options
               .map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`)
               .join("")}
           </div>
-          <div class="turn-chips">${summary}</div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
           </div>
         </div>
       `;
+      this._runRevealAnimations();
       this.broadcastAllMobileStates();
       document.getElementById("btn-game-next").onclick = () => this._advanceAfterBuzz();
       window.PartyDPad.setScope("#screen-game", true);
     }
 
     startBuzzClassicRound() {
+      this._snapshotScores();
       this.state.currentQ = this._pullBuzzQuestion();
       this.state.lockedOut = new Set();
       this.state.buzzedPlayerId = null;
@@ -1162,7 +1339,6 @@
       this.renderBuzzClassicOpen();
       this.broadcastAllMobileStates();
 
-      // Bots try buzzing after 3.5–8s if human hasn't buzzed yet
       this.host.getActivePlayers().filter((p) => p.bot).forEach((bot) => {
         this.scheduleBot(3500 + Math.random() * 5000, () => {
           if (this.phase === "BUZZ_OPEN" && !this.state.lockedOut.has(bot.id)) {
@@ -1179,27 +1355,35 @@
       );
     }
 
-    renderBuzzClassicOpen() {
+    renderBuzzClassicOpen(isRebound = false) {
       const q = this.state.currentQ;
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
       const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
+      const statusMap = {};
+      this.host.getActivePlayers().forEach((p) => {
+        if (this.state.lockedOut && this.state.lockedOut.has(p.id)) {
+          statusMap[p.id] = { cls: "desk-locked", badge: "❌", charState: "fail" };
+        }
+      });
       this.stageEl.innerHTML = `
-        <div class="game-card buzz-stage">
+        <div class="game-card buzz-stage ${isRebound ? "stage-fail-shake" : ""}">
           <div class="buzz-top-pills">
             <span class="pill-badge">🔴 PULSADOR CLÁSICO</span>
             <span class="pill-badge alt">${escapeHtml(q.cat || "Cultura General")}</span>
             <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
           </div>
-          <h2 class="game-question">${escapeHtml(q.q)}</h2>
+          <h2 class="game-question ${isRebound ? "" : "q-bounce"}">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
-            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
+            ${q.options.map((opt, idx) => `<div class="buzz-opt ${isRebound ? "" : "opt-stagger"} ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
           <div class="buzz-banner pulse-glow">🔴 ¡PULSA EL BOTÓN ROJO EN TU MÓVIL ANTES QUE NADIE!</div>
+          ${this._renderLiveDeskDock(statusMap)}
         </div>
       `;
     }
 
     startBuzzBombRound() {
+      this._snapshotScores();
       const players = this.host.getActivePlayers();
       this.state.bombOrder = shuffle(players);
       this.state.bombIdx = 0;
@@ -1237,23 +1421,26 @@
       }
     }
 
-    _renderBuzzBomb() {
+    _renderBuzzBomb(wrongShake = false) {
       const holder = this.host.getPlayerById(this.state.bombHolderId);
       const q = this.state.currentQ;
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
       const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
       this.stageEl.innerHTML = `
-        <div class="game-card buzz-stage bomb-card">
+        <div class="game-card buzz-stage bomb-card ${wrongShake ? "stage-fail-shake" : ""}">
           <div class="buzz-winner-strip" style="--pcol:#ef4444">
-            <span class="avatar-lg">💣</span>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span class="avatar-lg">💣</span>
+              ${holder && this.host.renderCharHtml ? this.host.renderCharHtml(holder, "sm", wrongShake ? "fail" : "react") : ""}
+            </div>
             <div>
-              <div class="buzz-who">¡LA BOMBA LA TIENE ${holder ? holder.avatar + " " + escapeHtml(holder.name) : "..."}!</div>
+              <div class="buzz-who">¡LA BOMBA LA TIENE ${holder ? escapeHtml(holder.name) : "..."}!</div>
               <div class="buzz-ms">Pases seguidos: ${this.state.bombPasses} · Pulsa el color correcto para pasarla</div>
             </div>
           </div>
-          <h2 class="game-question">${escapeHtml(q.q)}</h2>
+          <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
-            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
+            ${q.options.map((opt, idx) => `<div class="buzz-opt opt-stagger ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
         </div>
       `;
@@ -1264,20 +1451,35 @@
       this.setTimerBadge(null);
       this.phase = "BUZZ_REVEAL";
       if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playBombExplode(); }
+      if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.5)");
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
       const loser = this.host.getPlayerById(this.state.bombHolderId);
-      if (loser) loser.score = Math.max(0, loser.score - 200);
-      this.host.getActivePlayers().forEach((p) => { if (!loser || p.id !== loser.id) p.score += 100; });
+      if (loser) {
+        loser.score = Math.max(0, loser.score - 200);
+        deltas[loser.id] = -200;
+        charStates[loser.id] = "fail";
+      }
+      this.host.getActivePlayers().forEach((p) => {
+        if (!loser || p.id !== loser.id) {
+          p.score += 100;
+          deltas[p.id] = 100;
+          charStates[p.id] = "win";
+        }
+      });
 
       this.stageEl.innerHTML = `
-        <div class="game-card center-stage bomb-card">
-          <div class="big-emoji">💥💣</div>
-          <div class="result-headline bad">¡BOOOOM! Le explotó a ${loser ? loser.avatar + " " + escapeHtml(loser.name) : "..."} (-200 pts)</div>
+        <div class="game-card center-stage bomb-card stage-fail-shake">
+          <div class="result-headline bad">💥 ¡BOOOOM! Le explotó a ${loser ? escapeHtml(loser.name) : "..."} (-200 pts)</div>
           <p class="stage-sub">El resto sobreviven y ganan +100 pts (tras ${this.state.bombPasses} pases).</p>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
           </div>
         </div>
       `;
+      this._runRevealAnimations();
       this.broadcastAllMobileStates();
       document.getElementById("btn-game-next").onclick = () => this._advanceAfterBuzz();
       window.PartyDPad.setScope("#screen-game", true);
@@ -1302,32 +1504,41 @@
         const ms = Math.max(15, Math.round(performance.now() - this.state.openedAt));
         this.state.answers[player.id] = { index: Number(msg.index), ms };
         if (window.PartyAudio) window.PartyAudio.playVote();
+        this._markDeskReact(player.id, "✅", "desk-answered");
         this.syncPlayer(player);
         const total = this.host.getActivePlayers().length;
         const done = Object.keys(this.state.answers).length;
         const el = document.getElementById("buzz-vote-progress");
         if (el) el.textContent = `⚡ ${done} / ${total} respuestas recibidas`;
-        if (done >= total) this.revealBuzzAllVote();
+        if (done >= total) {
+          setTimeout(() => { if (this.phase === "BUZZ_ALL_VOTE") this.revealBuzzAllVote(); }, 320);
+        }
         return;
       }
 
       if (this.phase === "BUZZ_STEAL_PICK" && msg.action === "vote" && player.id === this.state.stealerId) {
         const victim = this.host.getPlayerById(msg.targetId);
         if (!victim) return;
+        const prevScores = this.state.prevScores || {};
         const stolen = Math.min(200, victim.score);
+        const gain = Math.max(100, stolen);
         victim.score -= stolen;
-        player.score += Math.max(100, stolen);
+        player.score += gain;
         if (window.PartyAudio) window.PartyAudio.playSteal();
+        if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.4);
         this.phase = "BUZZ_REVEAL";
+        const deltas = { [player.id]: gain, [victim.id]: -stolen };
+        const charStates = { [player.id]: "win", [victim.id]: "fail" };
         this.stageEl.innerHTML = `
           <div class="game-card center-stage">
-            <div class="big-emoji">🏴‍☠️💰</div>
-            <h2 class="stage-title">¡${player.avatar} ${escapeHtml(player.name)} le robó ${Math.max(100, stolen)} pts a ${victim.avatar} ${escapeHtml(victim.name)}!</h2>
+            <div class="result-headline ok">🏴‍☠️ ¡${escapeHtml(player.name)} le robó ${gain} pts a ${escapeHtml(victim.name)}!</div>
+            ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
             <div class="stage-actions">
               <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
             </div>
           </div>
         `;
+        this._runRevealAnimations();
         this.broadcastAllMobileStates();
         document.getElementById("btn-game-next").onclick = () => this._advanceAfterBuzz();
         window.PartyDPad.setScope("#screen-game", true);
@@ -1342,13 +1553,15 @@
           this.state.bombHolderId = this.state.bombOrder[this.state.bombIdx].id;
           this.state.currentQ = this._pullBuzzQuestion();
           if (window.PartyAudio) window.PartyAudio.playBombPass();
-          this._renderBuzzBomb();
+          if (window.PartyFX) window.PartyFX.burst(20, 0.5, 0.35);
+          this._renderBuzzBomb(false);
           this.broadcastAllMobileStates();
           this._maybeBotBombAnswer();
         } else {
           if (window.PartyAudio) window.PartyAudio.playWrong();
+          if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.35)");
           this.state.currentQ = this._pullBuzzQuestion();
-          this._renderBuzzBomb();
+          this._renderBuzzBomb(true);
           this.broadcastAllMobileStates();
           this._maybeBotBombAnswer();
         }
@@ -1361,6 +1574,7 @@
         this.state.buzzReactionMs = Math.max(12, Math.round(performance.now() - this.state.openedAt));
         this.phase = "BUZZ_ANSWER";
         if (window.PartyAudio) window.PartyAudio.playBuzz();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(255, 210, 63, 0.25)");
 
         const q = this.state.currentQ;
         const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
@@ -1368,7 +1582,7 @@
         this.stageEl.innerHTML = `
           <div class="game-card buzz-stage">
             <div class="buzz-winner-strip" style="--pcol:${player.color}">
-              <span class="avatar-lg">${player.avatar}</span>
+              ${this.host.renderCharHtml ? this.host.renderCharHtml(player, "sm", "react") : `<span class="avatar-lg">${player.avatar}</span>`}
               <div>
                 <div class="buzz-who">🔴 ¡${escapeHtml(player.name)} PULSÓ PRIMERO!</div>
                 <div class="buzz-ms">Reacción: ${(this.state.buzzReactionMs / 1000).toFixed(2)}s</div>
@@ -1395,6 +1609,7 @@
           this.clearTimers();
           player.score += 250;
           if (window.PartyAudio) window.PartyAudio.playCorrect();
+          if (window.PartyFX) window.PartyFX.burst(54, 0.5, 0.38);
           this.revealBuzzClassic(player, true);
         } else {
           this._handleBuzzWrong(player);
@@ -1407,13 +1622,14 @@
       player.score = Math.max(0, player.score - 75);
       this.state.lockedOut.add(player.id);
       if (window.PartyAudio) window.PartyAudio.playWrong();
+      if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.38)");
 
       const remaining = this.host.getActivePlayers().filter((p) => !this.state.lockedOut.has(p.id));
       if (remaining.length > 0) {
         this.state.buzzedPlayerId = null;
         this.state.openedAt = performance.now();
         this.phase = "BUZZ_OPEN";
-        this.renderBuzzClassicOpen();
+        this.renderBuzzClassicOpen(true);
         const banner = this.stageEl.querySelector(".buzz-banner");
         if (banner) banner.textContent = `❌ ${player.name} falló (-75 pts) — ¡REBOTA! Pulsa el botón rojo`;
         this.broadcastAllMobileStates();
@@ -1436,20 +1652,32 @@
       const q = this.state.currentQ;
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
       const cNames = ["AZUL", "NARANJA", "VERDE", "AMARILLO"];
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
+      this.host.getActivePlayers().forEach((p) => {
+        const diff = p.score - (prevScores[p.id] ?? p.score);
+        if (diff !== 0) deltas[p.id] = diff;
+        if (correct && player && p.id === player.id) charStates[p.id] = "win";
+        else if (this.state.lockedOut && this.state.lockedOut.has(p.id)) charStates[p.id] = "fail";
+      });
+      if (!correct && window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.34)");
+
       this.stageEl.innerHTML = `
-        <div class="game-card buzz-stage">
+        <div class="game-card buzz-stage ${!correct ? "stage-fail-shake" : ""}">
           <div class="result-headline ${correct ? "ok" : "bad"}">
-            ${correct ? `🎉 ¡CORRECTO, ${escapeHtml(player.name)}! (+250 pts)` : "⏱ Nadie acertó esta ronda"}
+            ${correct ? `🎉 ¡CORRECTO, ${escapeHtml(player.name)}! (+250 pts)` : "❌ Nadie acertó esta ronda"}
           </div>
-          <h2 class="game-question">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
             ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
           </div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
           </div>
         </div>
       `;
+      this._runRevealAnimations();
       this.broadcastAllMobileStates();
       document.getElementById("btn-game-next").onclick = () => this._advanceAfterBuzz();
       window.PartyDPad.setScope("#screen-game", true);
@@ -1635,6 +1863,7 @@
     // ==================== 3. ¿QUIÉN ES MÁS PROBABLE? ====================
     nextMostLikelyRound() {
       this.clearTimers();
+      this._snapshotScores();
       this.round++;
       if (this.round > this.maxRounds || !this.state.deck || this.state.deck.length === 0) return this.showPodium();
       this.state.prompt = this.state.deck.shift();
@@ -1647,8 +1876,9 @@
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="pill-badge">${this.state.prompt.spicy ? "🌶️ Picante" : window.PartyContent.getGenBadge(this.state.prompt.gen)}</div>
-          <h2 class="game-question">${escapeHtml(this.state.prompt.text)}</h2>
+          <h2 class="game-question q-bounce">${escapeHtml(this.state.prompt.text)}</h2>
           <div id="vote-progress" class="vote-progress-pill">0 / ${allPlayers.length} votos</div>
+          ${this._renderLiveDeskDock()}
           <div class="stage-actions">
             <button class="tv-btn secondary focusable" id="btn-ml-reveal" data-autofocus="true">Mostrar resultados</button>
           </div>
@@ -1674,12 +1904,15 @@
       if (this.phase === "ML_VOTE" && msg.action === "vote") {
         this.state.votes[player.id] = msg.targetId;
         this.syncPlayer(player);
+        this._markDeskReact(player.id, "✅", "desk-answered");
         const total = Object.keys(this.state.votes).length;
         const needed = this.host.getActivePlayers().length;
         const el = document.getElementById("vote-progress");
         if (el) el.textContent = `${total} / ${needed} votos`;
         if (window.PartyAudio) window.PartyAudio.playVote();
-        if (total >= needed) this.revealMostLikely();
+        if (total >= needed) {
+          setTimeout(() => { if (this.phase === "ML_VOTE") this.revealMostLikely(); }, 300);
+        }
       }
     }
 
@@ -1688,7 +1921,11 @@
       this.phase = "ML_REVEAL";
       this.setTimerBadge(null);
       if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playCorrect(); }
+      if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.4);
 
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
       const counts = {};
       Object.values(this.state.votes).forEach((tid) => (counts[tid] = (counts[tid] || 0) + 1));
       const ranked = this.host.getActivePlayers().map((p) => ({ player: p, votes: counts[p.id] || 0 })).sort((a, b) => b.votes - a.votes);
@@ -1698,7 +1935,11 @@
       for (const [voterId, targetId] of Object.entries(this.state.votes)) {
         if (topIds.includes(targetId)) {
           const vp = this.host.getPlayerById(voterId);
-          if (vp) vp.score += 100;
+          if (vp) {
+            vp.score += 100;
+            deltas[vp.id] = 100;
+            charStates[vp.id] = "win";
+          }
         }
       }
       const winner = ranked[0] && ranked[0].votes > 0 ? ranked[0].player : null;
@@ -1707,9 +1948,9 @@
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="stage-sub">${escapeHtml(this.state.prompt.text)}</div>
-          <h2 class="stage-title">${winner ? `👑 ${winner.avatar} ${escapeHtml(winner.name)} se lleva la corona!` : "Sin votos esta ronda"}</h2>
+          <h2 class="stage-title">${winner ? `👑 ¡${escapeHtml(winner.name)} se lleva la corona!` : "Sin votos esta ronda"}</h2>
           <div class="bars-list">
-            ${ranked.slice(0, 5).map((r) => `
+            ${ranked.slice(0, 4).map((r) => `
               <div class="bar-row">
                 <div class="bar-name">${r.player.avatar} ${escapeHtml(r.player.name)}</div>
                 <div class="bar-track"><div class="bar-fill" style="width:${Math.round((r.votes / totalVotes) * 100)}%; background:${r.player.color}"></div></div>
@@ -1717,11 +1958,13 @@
               </div>
             `).join("")}
           </div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>
           </div>
         </div>
       `;
+      this._runRevealAnimations();
       this.broadcastAllMobileStates();
       document.getElementById("btn-game-next").onclick = () =>
         this.gameId === "popurri" ? this.nextPopurriRound() : this.nextMostLikelyRound();
@@ -2591,12 +2834,10 @@
             <span class="pill-badge alt">${escapeHtml(prompt.cat || "Rebaño")}</span>
             ${pinkHolder ? `<span class="pill-badge pink-cow-pill">🩷 Vaca Rosa: ${pinkHolder.avatar} ${escapeHtml(pinkHolder.name)}</span>` : ""}
           </div>
-          <h2 class="game-question">${escapeHtml(prompt.q)}</h2>
+          <h2 class="game-question q-bounce">${escapeHtml(prompt.q)}</h2>
           <p class="stage-sub">Escribe en tu móvil lo mismo que crees que dirá la MAYORÍA del grupo.</p>
           <div class="vote-progress-pill" id="cow-progress">0 / ${allPlayers.length} respuestas</div>
-          <div class="turn-chips" style="margin-top:0.4rem;">
-            ${allPlayers.map((p) => `<span class="turn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}: <strong>${p.score}/${this.state.targetPts}</strong>${this.state.pinkCowHolderId === p.id ? " 🩷" : ""}</span>`).join("")}
-          </div>
+          ${this._renderLiveDeskDock()}
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -2653,12 +2894,15 @@
       this.state.cowAnswers[player.id] = val;
       this.syncPlayer(player);
       if (window.PartyAudio) window.PartyAudio.playVote();
+      this._markDeskReact(player.id, "✅", "desk-answered");
 
       const all = this.host.getActivePlayers();
       const count = Object.keys(this.state.cowAnswers).length;
       const prog = document.getElementById("cow-progress");
       if (prog) prog.textContent = `${count} / ${all.length} respuestas`;
-      if (count >= all.length) this.revealCowRound();
+      if (count >= all.length) {
+        setTimeout(() => { if (this.phase === "COW_INPUT") this.revealCowRound(); }, 320);
+      }
     }
 
     revealCowRound() {
@@ -2772,9 +3016,9 @@
                 const adj = adjMap[card.player.id] || 0;
                 const adjTag = adj !== 0 ? ` <span class="cow-adj-tag">⚖️ ${adj > 0 ? `+${adj}` : adj}</span>` : "";
                 return `
-              <div class="cow-pcard ${card.colorClass}">
+              <div class="cow-pcard ${card.colorClass} ${card.isPinkCow ? "stage-fail-shake" : ""}">
                 <div class="cow-pcard-top">
-                  <span class="cow-pav">${card.player.avatar}</span>
+                  ${this.host.renderCharHtml ? this.host.renderCharHtml(card.player, "xs", card.isMajority ? "win" : card.isPinkCow ? "fail" : "idle") : `<span class="cow-pav">${card.player.avatar}</span>`}
                   <span class="cow-pname">${escapeHtml(card.player.name)}</span>
                   <span class="cow-pdelta">${card.delta}${adjTag}</span>
                 </div>

@@ -730,6 +730,176 @@ html, body {
   animation: qrFramePulse 2.4s ease-in-out infinite;
 }
 
+/* ==================== PART 2: DYNAMIC QUESTION STAGE, URGENT 5s TIMER, DESKS & FLIP RANKING ==================== */
+
+/* 1. Question elastic bounce entrance */
+.q-bounce {
+  animation: qBounceIn 0.56s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+@keyframes qBounceIn {
+  0% { opacity: 0; transform: translateY(-16px) scale(0.84); }
+  58% { opacity: 1; transform: translateY(4px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 2. Staggered options cascade entrance */
+.opt-stagger {
+  opacity: 0;
+  animation: optCascadeIn 0.44s cubic-bezier(0.22, 1.28, 0.36, 1) calc(0.14s + var(--stagger-i, 0) * 0.095s) forwards;
+}
+@keyframes optCascadeIn {
+  0% { opacity: 0; transform: translateY(18px) scale(0.9); }
+  65% { opacity: 1; transform: translateY(-3px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 3. Urgent last-5-seconds pulsing crimson timer + subtle red rim on stage */
+.game-timer.urgent {
+  background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+  color: #fff !important;
+  border: 2px solid #fecaca !important;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.85);
+  animation: timerUrgentPulse 0.52s ease-in-out infinite alternate;
+}
+.game-timer.urgent.tick-pop {
+  animation: timerTickPop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1), timerUrgentPulse 0.52s ease-in-out 0.32s infinite alternate;
+}
+@keyframes timerUrgentPulse {
+  from { transform: scale(1); box-shadow: 0 0 12px rgba(239, 68, 68, 0.65); }
+  to { transform: scale(1.12); box-shadow: 0 0 28px rgba(239, 68, 68, 0.98); }
+}
+@keyframes timerTickPop {
+  0% { transform: scale(1.26); }
+  100% { transform: scale(1.06); }
+}
+.game-stage.stage-urgent-5s .game-card {
+  border-color: rgba(239, 68, 68, 0.88) !important;
+  box-shadow: 0 0 32px rgba(239, 68, 68, 0.42), 0 18px 46px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 4. Wrong answer comic shake + crimson tint */
+.stage-fail-shake {
+  animation: failStageShake 0.48s ease-in-out !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 34px rgba(239, 68, 68, 0.52), 0 18px 46px rgba(0, 0, 0, 0.58) !important;
+}
+@keyframes failStageShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-11px) rotate(-0.6deg); }
+  36% { transform: translateX(10px) rotate(0.6deg); }
+  54% { transform: translateX(-7px) rotate(-0.3deg); }
+  74% { transform: translateX(5px); }
+}
+
+/* 5. Live Contestant Desk Dock on Question Stage */
+.stage-desk-dock {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem;
+  margin-top: 0.45rem; width: 100%;
+}
+.mini-desk {
+  display: flex; align-items: center; gap: 0.42rem;
+  padding: 0.28rem 0.55rem 0.28rem 0.35rem;
+  border-radius: 0.78rem;
+  background: rgba(9, 20, 56, 0.88);
+  border: 2px solid color-mix(in srgb, var(--pcol, #fbbf24) 48%, rgba(255,255,255,0.18));
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.mini-desk.desk-answered {
+  border-color: #34d399;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(9, 20, 56, 0.94));
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+}
+.mini-desk.desk-pop {
+  animation: miniDeskPop 0.42s cubic-bezier(0.22, 1.38, 0.36, 1);
+}
+@keyframes miniDeskPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12) translateY(-4px); }
+  100% { transform: scale(1) translateY(0); }
+}
+.mini-desk.desk-locked {
+  opacity: 0.55; border-color: #ef4444; background: rgba(127, 29, 29, 0.42);
+}
+.mini-desk-info { text-align: left; line-height: 1.12; }
+.mini-desk-name { font-size: 0.74rem; font-weight: 800; color: #fff; max-width: 6.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-desk-pts { font-size: 0.64rem; font-weight: 700; color: #fde68a; }
+.mini-desk-badge { font-size: 0.9rem; margin-left: 0.1rem; }
+
+/* 6. Reveal FLIP Sliding Ranking Board + Floating +500 / -75 Score Badges */
+.flip-rank-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.2rem, 1fr));
+  gap: 0.48rem;
+  width: 100%;
+  margin: 0.45rem 0 0.55rem;
+}
+.flip-rank-item {
+  position: relative;
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.38rem 0.65rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, rgba(16, 36, 92, 0.92), rgba(9, 20, 56, 0.96));
+  border: 2px solid color-mix(in srgb, var(--pcol, #fbbf24) 55%, rgba(255,255,255,0.2));
+  will-change: transform;
+}
+.flip-rank-item.rank-leader {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.36);
+}
+.flip-rank-item.rank-win {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(9, 20, 56, 0.94));
+  border-color: #34d399;
+}
+.flip-rank-item.rank-fail {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.32), rgba(9, 20, 56, 0.94));
+  border-color: #f87171;
+}
+.flip-rank-pos {
+  font-size: 0.82rem; font-weight: 900; color: var(--gold); min-width: 1.5rem;
+}
+.flip-rank-name {
+  flex: 1; font-size: 0.82rem; font-weight: 800; color: #fff; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.flip-rank-score {
+  font-size: 0.86rem; font-weight: 900; color: #fde68a; white-space: nowrap;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+.flip-rank-score.score-ticking {
+  color: #6ee7b7; transform: scale(1.14);
+}
+
+/* Floating "+310" / "-75" Score Badge popping upward on reveal */
+.float-delta-badge {
+  position: absolute;
+  top: -0.7rem;
+  right: 0.65rem;
+  padding: 0.14rem 0.55rem;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.03rem;
+  pointer-events: none;
+  z-index: 6;
+  animation: floatDeltaUp 1.55s cubic-bezier(0.2, 1.15, 0.35, 1) forwards;
+}
+.float-delta-badge.pos {
+  background: linear-gradient(135deg, #fde047, #10b981);
+  color: #052e16;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.65);
+}
+.float-delta-badge.neg {
+  background: linear-gradient(135deg, #ef4444, #991b1b);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.65);
+}
+@keyframes floatDeltaUp {
+  0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+  22% { opacity: 1; transform: translateY(-6px) scale(1.18); }
+  72% { opacity: 1; transform: translateY(-14px) scale(1); }
+  100% { opacity: 0; transform: translateY(-24px) scale(0.92); }
+}
+
 /* ==================== 9. CÓDIGO SECRETO (5×5 BOARD) ==================== */
 .cn-setup-card { display: flex; flex-direction: column; gap: 0.7rem; max-width: 52rem; margin: 0 auto; width: 100%; }
 .cn-teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
