@@ -328,3 +328,13 @@ html, body {
 .cn-m-cell.c-neutral { background: linear-gradient(180deg, #d6c5a3, #9c8a68); color: #1f2937; border-color: #f3e8d2; }
 .cn-m-cell.c-black { background: linear-gradient(180deg, #27272a, #09090b); border-color: #ef4444; color: #fca5a5; }
 .cn-m-cell.rev { opacity: 0.42; text-decoration: line-through; }
+
+/* Trivial Preguntados Mobile */
+.triv-m-crowns { display: flex; justify-content: center; gap: 8px; margin: 4px 0 8px; }
+.triv-m-c {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px;
+  background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.18); opacity: 0.35; filter: grayscale(0.8);
+}
+.triv-m-c.owned { opacity: 1; filter: none; border-color: var(--gold); background: rgba(251, 191, 36, 0.25); box-shadow: 0 0 12px rgba(251, 191, 36, 0.55); }
+.triv-spin-btn { background: radial-gradient(circle at 35% 30%, #fde047, #f59e0b 65%, #b45309) !important; color: #071130 !important; }
+.triv-m-cat-pill { display: inline-block; padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 900; color: #fff; margin-bottom: 6px; }

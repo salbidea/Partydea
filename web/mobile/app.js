@@ -11,6 +11,7 @@
 
   const ADD_GAMES = [
     { id: "buzz", label: "⚡ Buzz!", prompt: "Pregunta para Buzz!", placeholder: "Ej: ¿Cuál es la capital de Aragón?" },
+    { id: "trivial", label: "🎡 Trivial", prompt: "Pregunta para Trivial", placeholder: "Ej: ¿En qué año empezó la Segunda Guerra Mundial?" },
     { id: "impostor", label: "🕵️ Impostor", prompt: "Palabra secreta (El Impostor)", placeholder: "Ej: Croqueta" },
     { id: "most_likely", label: "👉 Más Probable", prompt: "Frase (¿Quién es más probable...?)", placeholder: "Ej: ¿Quién es más probable que...?" },
     { id: "pinturillo", label: "🎨 Pinturillo", prompt: "Palabra a dibujar (Pinturillo)", placeholder: "Ej: Sagrada Familia" },
@@ -22,6 +23,7 @@
   const SUG_GAMES = [
     "✨ Idea general",
     "⚡ Buzz!",
+    "🎡 Trivial",
     "🕵️ El Impostor",
     "👉 Más Probable",
     "🐺 Pueblo Duerme",
@@ -408,6 +410,76 @@
           }, { passive: false });
         });
       }
+      return;
+    }
+
+    if (view === "trivial_spin") {
+      const catIcons = [
+        { id: "deportes", ico: "⚽" },
+        { id: "entretenimiento", ico: "🎬" },
+        { id: "historia_arte", ico: "🏛️" },
+        { id: "ciencia", ico: "🔬" },
+        { id: "geografia", ico: "🌍" },
+        { id: "cultura", ico: "🧠" },
+      ];
+      const owned = st.crowns || [];
+      stage.innerHTML = `
+        <div class="card buzzer-wrap">
+          <h3>${esc(st.title || "🎡 ¡Gira la Ruleta!")}</h3>
+          <p class="small">${esc(st.subtitle || "")}</p>
+          <div class="triv-m-crowns">
+            ${catIcons.map((c) => `<span class="triv-m-c ${owned.includes(c.id) ? "owned" : ""}">${c.ico}</span>`).join("")}
+          </div>
+          <button id="btn-triv-spin-m" class="giant-buzzer triv-spin-btn">🎡<br/>¡GIRAR!</button>
+        </div>
+      `;
+      const b = $("btn-triv-spin-m");
+      let spun = false;
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (spun) return;
+        spun = true;
+        b.disabled = true;
+        playMobileSound("tap");
+        vibrate(55);
+        sendAction("triv_spin");
+      }, { passive: false });
+      return;
+    }
+
+    if (view === "trivial_options") {
+      const opts = st.options || [];
+      const letters = ["A", "B", "C", "D"];
+      stage.innerHTML = `
+        <div class="card" style="border-color:${esc(st.catColor || "#fbbf24")};">
+          <div class="triv-m-cat-pill" style="background:${esc(st.catColor || "#3b82f6")};">${st.catIcon || "🎡"} ${esc(st.catName || "Trivial")}</div>
+          <div class="ps2-mobile-q" style="margin-bottom:10px;">${esc(st.question || "")}</div>
+          <div class="ps2-color-stack">
+            ${opts
+              .map(
+                (o, i) => `
+              <button class="ps2-color-btn ps2-c${i % 4} with-text" data-idx="${i}">
+                <span class="ps2-c-badge">${letters[i]}</span>
+                <span class="ps2-c-txt">${esc(o)}</span>
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+      let locked = false;
+      stage.querySelectorAll(".ps2-color-btn").forEach((b) => {
+        b.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (locked) return;
+          locked = true;
+          playMobileSound("tap");
+          vibrate(40);
+          sendAction("option", { index: Number(b.dataset.idx) });
+          stage.querySelectorAll(".ps2-color-btn").forEach((x) => (x.disabled = true));
+        }, { passive: false });
+      });
       return;
     }
 
@@ -922,7 +994,7 @@
     $("med-main").placeholder = meta.placeholder;
 
     const ex = $("med-extra");
-    if (selectedAddGame === "buzz") {
+    if (selectedAddGame === "buzz" || selectedAddGame === "trivial") {
       ex.innerHTML = `
         <input type="text" id="med-o0" class="m-input" style="margin-top:8px" placeholder="Opción A (Correcta)" />
         <input type="text" id="med-o1" class="m-input" style="margin-top:8px" placeholder="Opción B (Falsa)" />
@@ -992,9 +1064,9 @@
       const main = $("med-main").value.trim();
       if (!main) return;
       let item = null;
-      if (game === "buzz") {
+      if (game === "buzz" || game === "trivial") {
         const opts = [0, 1, 2, 3].map((i) => ($("med-o" + i)?.value || "").trim() || `Opción ${i + 1}`);
-        item = { q: main, options: opts, answer: 0, cat: "Desde Móvil" };
+        item = { q: main, options: opts, answer: 0, cat: "Desde Móvil", trivCat: "cultura" };
       } else if (game === "impostor") {
         item = { word: main, hint: ($("med-hint")?.value || "").trim() || "Personalizada", cat: "Desde Móvil" };
       } else if (game === "most_likely") {

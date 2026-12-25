@@ -11,9 +11,9 @@
   const MAIN_PREVIEWS = {
     play: {
       emoji: "🎉",
-      pill: "✨ 9 MODOS DE PLATÓ PS2",
+      pill: "✨ 10 MODOS DE PLATÓ PS2",
       title: "Convierte tu TV en un concurso real de PS2",
-      desc: "Buzz! 5 modos, Mente Vacuna, Código Secreto 5×5, Impostor, Más Probable, Pueblo Duerme, Pinturillo, Popurrí y Drink!",
+      desc: "Buzz! 5 modos, Trivial Preguntados (6 categorías), Mente Vacuna, Código Secreto, Impostor, Pueblo Duerme, Pinturillo y Drink!",
     },
     editor: {
       emoji: "✏️",
@@ -72,8 +72,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.1.1",
-        versionCode: 10,
+        version: "2.2.0",
+        versionCode: 11,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -832,8 +832,8 @@
       const extra = document.getElementById("ed-extra-fields");
       const label = document.getElementById("ed-main-label");
 
-      if (game === "buzz") {
-        label.textContent = "Pregunta para Buzz!";
+      if (game === "buzz" || game === "trivial") {
+        label.textContent = game === "trivial" ? "Pregunta para Trivial" : "Pregunta para Buzz!";
         extra.innerHTML = `
           <div class="form-row"><label>Opción A (Correcta)</label><input type="text" id="ed-opt-0" class="tv-input focusable" placeholder="Respuesta correcta" /></div>
           <div class="form-row"><label>Opción B</label><input type="text" id="ed-opt-1" class="tv-input focusable" placeholder="Opción falsa 1" /></div>
@@ -1010,7 +1010,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "2.1.1").replace(/^v/i, "");
+        const localVer = String(this.info.version || "2.2.0").replace(/^v/i, "");
         const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
 
         this.latestRelease = {
@@ -1179,9 +1179,9 @@
         const st = document.getElementById("ed-save-status");
         if (!mainText) { st.textContent = "⚠️ Escribe algo primero"; return; }
         let item = null;
-        if (game === "buzz") {
+        if (game === "buzz" || game === "trivial") {
           const opts = [0, 1, 2, 3].map((i) => (document.getElementById(`ed-opt-${i}`)?.value || "").trim() || `Opción ${i + 1}`);
-          item = { q: mainText, options: opts, answer: 0, cat: "Personalizada" };
+          item = { q: mainText, options: opts, answer: 0, cat: "Personalizada", trivCat: "cultura" };
         } else if (game === "impostor") {
           item = { word: mainText, hint: (document.getElementById("ed-hint")?.value || "").trim() || "Personalizada", cat: "Personalizada" };
         } else if (game === "most_likely") {

@@ -32,6 +32,25 @@
       ],
     },
     {
+      id: "trivial",
+      name: "Trivial",
+      icon: "🎡",
+      accent: "#3b82f6",
+      tag: "6 Categorías · Ruleta",
+      supportsDifficulty: true,
+      minPlayers: 1,
+      playersLabel: "1–12 jugadores",
+      duration: "8–20 min",
+      desc: "Estilo Preguntados con ruleta de 6 categorías: Deportes, Entretenimiento, Historia y Arte, Ciencia, Geografía y Cultura.",
+      configLabel: "Modo Trivial",
+      configOptions: [
+        { value: "crowns6", label: "👑 Preguntados (6 Coronas · Turnos)" },
+        { value: "crowns4", label: "👑 Preguntados Exprés (4 Coronas)" },
+        { value: "party12", label: "⚡ Trivial Fiesta (Todos · 12 rondas)" },
+        { value: "party24", label: "🏆 Trivial Largo (Todos · 24 rondas)" },
+      ],
+    },
+    {
       id: "impostor",
       name: "El Impostor",
       icon: "🕵️",
@@ -178,6 +197,15 @@
         { value: 3, label: "💀 Caos" },
       ],
     },
+  ];
+
+  const TRIVIAL_CATS = [
+    { id: "deportes",        name: "Deportes",                     short: "Deportes",   icon: "⚽", color: "#f97316" },
+    { id: "entretenimiento", name: "Actualidad y Entretenimiento", short: "Entret.",    icon: "🎬", color: "#ec4899" },
+    { id: "historia_arte",   name: "Historia y Arte",              short: "Hist./Arte", icon: "🏛️", color: "#eab308" },
+    { id: "ciencia",         name: "Ciencia",                      short: "Ciencia",    icon: "🔬", color: "#10b981" },
+    { id: "geografia",       name: "Geografía",                    short: "Geografía",  icon: "🌍", color: "#3b82f6" },
+    { id: "cultura",         name: "Cultura General",              short: "Cultura",    icon: "🧠", color: "#8b5cf6" },
   ];
 
   const BUZZ_ROUND_META = {
@@ -355,6 +383,8 @@
           this.state.schedule = Array(this.maxRounds).fill(this.state.buzzMode);
         }
         this.nextBuzzRound();
+      } else if (gameId === "trivial") {
+        this.startTrivial(configValue || "crowns6", diffs);
       } else if (gameId === "impostor") {
         this.state.deck = window.PartyContent.getPool("impostor", diffs);
         this.startImpostorMatch(configValue);
@@ -654,6 +684,8 @@
         else if (this.phase === "DRINK_SPEED") this.resolveDrinkSpeed();
         else if (this.phase === "DRINK_VOTE") this.resolveDrinkVote();
         else if (this.phase === "CN_GUESS") this._passCodenamesTurn();
+        else if (this.phase === "TRIV_QUESTION") this.revealTrivialQuestion();
+        else if (this.phase === "TRIV_WHEEL") this.spinTrivialWheel();
       }
     }
 
@@ -667,6 +699,7 @@
       if (!this.active || !player) return;
       const effMode = this.getEffectiveMode();
       if (effMode === "buzz") this._onBuzzAction(player, msg);
+      else if (effMode === "trivial") this._onTrivialAction(player, msg);
       else if (effMode === "impostor") this._onImpostorAction(player, msg);
       else if (effMode === "most_likely") this._onMostLikelyAction(player, msg);
       else if (effMode === "pueblo_duerme") this._onPuebloAction(player, msg);
@@ -745,6 +778,55 @@
           return { view: "waiting", title: `⚡ ${winner ? winner.name : "Alguien"} pulsó primero`, subtitle: "Esperando su respuesta..." };
         }
         return { view: "waiting", title: "Buzz! Concurso", subtitle: "Mira la TV para el resultado" };
+      }
+
+      if (effMode === "trivial") {
+        const myCrowns = (this.state.crowns && this.state.crowns[player.id]) || [];
+        const isParty = this.state.trivParty;
+        const activeP = this.host.getActivePlayers()[this.state.turnIdx || 0];
+        const isMyTurn = isParty || (activeP && activeP.id === player.id);
+
+        if (this.phase === "TRIV_WHEEL") {
+          if (isMyTurn && !this.state.spinning) {
+            return {
+              view: "trivial_spin",
+              title: "🎡 ¡Tu turno en la Ruleta!",
+              subtitle: isParty ? "Pulsa para girar la ruleta del grupo" : `Tienes ${myCrowns.length} / ${this.state.targetCrowns} coronas`,
+              crowns: myCrowns,
+              targetCrowns: this.state.targetCrowns || 6,
+            };
+          }
+          return {
+            view: "waiting",
+            title: this.state.spinning ? "🎡 Girando la ruleta..." : `🎡 Turno de ${activeP ? activeP.name : "..."}`,
+            subtitle: "Mira la TV para ver qué categoría sale",
+          };
+        }
+
+        if (this.phase === "TRIV_QUESTION") {
+          const cat = this.state.currentCat || TRIVIAL_CATS[0];
+          const q = this.state.currentQ;
+          if (!isMyTurn) {
+            return {
+              view: "waiting",
+              title: `${cat.icon} Responde ${activeP ? activeP.name : "..."}`,
+              subtitle: `${cat.name} · Mira la TV`,
+            };
+          }
+          if (this.state.trivAnswers && this.state.trivAnswers[player.id] !== undefined) {
+            return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando resultado en TV..." };
+          }
+          return {
+            view: "trivial_options",
+            catName: cat.name,
+            catIcon: cat.icon,
+            catColor: cat.color,
+            question: q ? q.q : "",
+            options: q ? q.options : [],
+            crowns: myCrowns,
+          };
+        }
+        return { view: "waiting", title: "🎡 Trivial", subtitle: "Mira la pantalla de la TV" };
       }
 
       if (effMode === "impostor") {
@@ -1703,6 +1785,450 @@
     _advanceAfterBuzz() {
       if (this.gameId === "popurri") this.nextPopurriRound();
       else this.nextBuzzRound();
+    }
+
+    // ==================== 1B. TRIVIAL PREGUNTADOS (6 CATEGORÍAS + RULETA + CORONAS) ====================
+    _classifyBuzzToTrivialCat(item) {
+      if (item.trivCat) return item.trivCat;
+      const c = normalizeText(item.cat || "");
+      const q = normalizeText(item.q || "");
+      if (c.includes("deport") || c.includes("futbol") || c.includes("motor") || c.includes("olimp")) return "deportes";
+      if (c.includes("cine") || c.includes("music") || c.includes("serie") || c.includes("tv") || c.includes("tele") ||
+          c.includes("juego") || c.includes("anime") || c.includes("pop") || c.includes("entreten") ||
+          item.gen === "genz" || item.gen === "alfa" || item.gen === "millennial" || item.gen === "boomer") return "entretenimiento";
+      if (c.includes("histor") || c.includes("arte") || c.includes("literat") || c.includes("mitolog") || c.includes("pintur")) return "historia_arte";
+      if (c.includes("cienc") || c.includes("espac") || c.includes("natur") || c.includes("animal") || c.includes("tech") || c.includes("biolog") || c.includes("quim")) return "ciencia";
+      if (c.includes("geograf") || c.includes("mundo") || c.includes("viaj") || c.includes("capital") || q.includes("capital de")) return "geografia";
+      return "cultura";
+    }
+
+    _buildTrivialDecks(diffs) {
+      const decks = {};
+      TRIVIAL_CATS.forEach((c) => (decks[c.id] = []));
+
+      const seenNorm = new Set();
+      const addItem = (item, catId) => {
+        if (!item || !item.q || !Array.isArray(item.options) || item.options.length < 4) return;
+        const k = normalizeText(item.q);
+        if (seenNorm.has(k)) return;
+        seenNorm.add(k);
+        if (decks[catId]) decks[catId].push({ ...item, trivCat: catId });
+      };
+
+      // 1. Dedicated 360 Trivial questions + custom trivial questions first!
+      const dedicated = window.PartyContent.getPool("trivial", diffs);
+      dedicated.forEach((item) => addItem(item, item.trivCat || "cultura"));
+
+      // 2. Supplement with matching Buzz questions so every category has 120–300+ unique questions!
+      const buzzPool = window.PartyContent.getPool("buzz", diffs);
+      buzzPool.forEach((item) => addItem(item, this._classifyBuzzToTrivialCat(item)));
+
+      TRIVIAL_CATS.forEach((c) => {
+        decks[c.id] = shuffle(decks[c.id]);
+      });
+      return decks;
+    }
+
+    _pullTrivialQuestion(catId) {
+      if (!this.state.trivDecks || !this.state.trivDecks[catId] || this.state.trivDecks[catId].length === 0) {
+        this.state.trivDecks = this._buildTrivialDecks(this.state.diffs);
+      }
+      const list = this.state.trivDecks[catId];
+      const raw = list.shift() || this.state.trivDecks.cultura.shift();
+      window.PartyContent.markSeen("trivial", raw);
+
+      const indexed = (raw.options || []).map((text, idx) => ({ text, isCorrect: idx === raw.answer }));
+      const mixed = shuffle(indexed);
+      return {
+        ...raw,
+        options: mixed.map((x) => x.text),
+        answer: Math.max(0, mixed.findIndex((x) => x.isCorrect)),
+      };
+    }
+
+    startTrivial(mode = "crowns6", diffs = [1, 2, 3]) {
+      this.state.trivMode = mode;
+      this.state.trivParty = mode === "party12" || mode === "party24";
+      this.state.targetCrowns = mode === "crowns4" ? 4 : 6;
+      this.maxRounds = mode === "party24" ? 24 : mode === "party12" ? 12 : 99;
+      this.state.trivDecks = this._buildTrivialDecks(diffs);
+      this.state.turnIdx = 0;
+      this.state.streak = 0;
+      this.state.wheelAngle = 0;
+      this.state.spinning = false;
+      this.state.crowns = {};
+      this.host.getActivePlayers().forEach((p) => (this.state.crowns[p.id] = []));
+      this.showTrivialWheel();
+    }
+
+    _renderWheelSvg() {
+      // 6 equal 60-degree wedges centered so index i starts at i*60 deg (top pointer = 0 deg)
+      const slices = TRIVIAL_CATS.map((cat, i) => {
+        const a0 = ((i * 60 - 90) * Math.PI) / 180;
+        const a1 = (((i + 1) * 60 - 90) * Math.PI) / 180;
+        const x0 = (100 + 92 * Math.cos(a0)).toFixed(2);
+        const y0 = (100 + 92 * Math.sin(a0)).toFixed(2);
+        const x1 = (100 + 92 * Math.cos(a1)).toFixed(2);
+        const y1 = (100 + 92 * Math.sin(a1)).toFixed(2);
+        const mid = ((i * 60 + 30 - 90) * Math.PI) / 180;
+        const ix = (100 + 58 * Math.cos(mid)).toFixed(2);
+        const iy = (100 + 58 * Math.sin(mid) + 8).toFixed(2);
+        return `
+          <path d="M100,100 L${x0},${y0} A92,92 0 0,1 ${x1},${y1} Z" fill="${cat.color}" stroke="#071130" stroke-width="2.5"/>
+          <text x="${ix}" y="${iy}" text-anchor="middle" font-size="22">${cat.icon}</text>
+        `;
+      }).join("");
+      return `
+        <div class="triv-wheel-wrap">
+          <div class="triv-pointer">▼</div>
+          <svg id="triv-wheel-svg" class="triv-wheel-svg" viewBox="0 0 200 200" style="transform:rotate(${this.state.wheelAngle || 0}deg)">
+            ${slices}
+            <circle cx="100" cy="100" r="24" fill="#071130" stroke="#fbbf24" stroke-width="4"/>
+            <text x="100" y="106" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="900">GIRAR</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    _renderCrownsStrip() {
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.turnIdx || 0];
+      return `
+        <div class="triv-players-col">
+          ${players
+            .map((p) => {
+              const owned = (this.state.crowns && this.state.crowns[p.id]) || [];
+              const isTurn = !this.state.trivParty && activeP && activeP.id === p.id;
+              return `
+                <div class="triv-p-row ${isTurn ? "active-turn" : ""}" style="--pcol:${p.color}">
+                  ${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", isTurn ? "react" : "idle") : p.avatar}
+                  <div class="triv-p-info">
+                    <div class="triv-p-name">${isTurn ? "▶ " : ""}${escapeHtml(p.name)} <span class="triv-p-pts">${p.score} pts</span></div>
+                    <div class="triv-crown-dots">
+                      ${TRIVIAL_CATS.map((c) => {
+                        const has = owned.includes(c.id);
+                        return `<span class="triv-c-dot ${has ? "owned" : ""}" style="--ccol:${c.color}" title="${c.name}">${c.icon}</span>`;
+                      }).join("")}
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    showTrivialWheel() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      if (this.state.trivParty && this.round >= this.maxRounds) {
+        return this.showPodium();
+      }
+      this.phase = "TRIV_WHEEL";
+      this.state.spinning = false;
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.turnIdx % players.length] || players[0];
+
+      this.setRoundBadge(
+        this.state.trivParty
+          ? `Ronda ${this.round + 1} / ${this.maxRounds} · Todos responden`
+          : `Turno de ${activeP.name} · Meta: ${this.state.targetCrowns} 👑`
+      );
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+
+      this.stageEl.innerHTML = `
+        <div class="game-card triv-wheel-stage">
+          <div class="triv-wheel-left">
+            <div class="pill-badge">${this.state.trivParty ? "🎡 RULETA PARA TODOS" : `🎡 TURNO DE ${escapeHtml(activeP.name).toUpperCase()}${this.state.streak >= 2 ? ` · 🔥 RACHA ×${this.state.streak}` : ""}`}</div>
+            ${this._renderWheelSvg()}
+            <div class="triv-wheel-status" id="triv-wheel-status">
+              ${this.state.trivParty ? "Pulsa GIRAR para elegir la categoría de esta ronda" : `${activeP.avatar} ${escapeHtml(activeP.name)}, gira la ruleta desde tu móvil o la TV`}
+            </div>
+            <div class="stage-actions" style="margin-top:0.2rem;">
+              <button class="tv-btn primary focusable" id="btn-triv-spin" data-autofocus="true">🎡 ¡Girar Ruleta!</button>
+            </div>
+          </div>
+          <div class="triv-wheel-right">
+            <div class="triv-legend">
+              ${TRIVIAL_CATS.map((c) => `<span class="triv-leg-chip" style="--ccol:${c.color}">${c.icon} ${c.short}</span>`).join("")}
+            </div>
+            ${this._renderCrownsStrip()}
+          </div>
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-triv-spin").onclick = () => this.spinTrivialWheel();
+      window.PartyDPad.setScope("#screen-game", true);
+
+      // Auto-spin if party mode or active player is a Bot
+      if (this.state.trivParty) {
+        this.scheduleBot(1600, () => {
+          if (this.phase === "TRIV_WHEEL" && !this.state.spinning) this.spinTrivialWheel();
+        });
+      } else if (activeP && activeP.bot) {
+        this.scheduleBot(1500, () => {
+          if (this.phase === "TRIV_WHEEL" && !this.state.spinning) this.spinTrivialWheel();
+        });
+      }
+    }
+
+    spinTrivialWheel() {
+      if (this.phase !== "TRIV_WHEEL" || this.state.spinning) return;
+      this.clearTimers();
+      this.state.spinning = true;
+      const btn = document.getElementById("btn-triv-spin");
+      if (btn) btn.disabled = true;
+
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.turnIdx % players.length] || players[0];
+      const owned = (this.state.crowns && this.state.crowns[activeP.id]) || [];
+
+      // Choose landing category (in Crowns mode, gently favor categories player still lacks!)
+      const missing = TRIVIAL_CATS.filter((c) => !owned.includes(c.id));
+      let chosenCat;
+      if (!this.state.trivParty && missing.length > 0 && Math.random() < 0.75) {
+        chosenCat = missing[Math.floor(Math.random() * missing.length)];
+      } else {
+        chosenCat = TRIVIAL_CATS[Math.floor(Math.random() * TRIVIAL_CATS.length)];
+      }
+
+      const catIdx = TRIVIAL_CATS.findIndex((c) => c.id === chosenCat.id);
+      // Wedge i spans [i*60, (i+1)*60] clockwise from top -> to land wedge center under top pointer (0 deg), rotate to (360 - (i*60 + 30))
+      const targetMod = (360 - (catIdx * 60 + 30) + 360) % 360;
+      const curMod = ((this.state.wheelAngle || 0) % 360 + 360) % 360;
+      const deltaMod = (targetMod - curMod + 360) % 360;
+      const jitter = Math.floor(Math.random() * 24) - 12;
+      this.state.wheelAngle = (this.state.wheelAngle || 0) + 360 * 4 + deltaMod + jitter;
+      this.state.currentCat = chosenCat;
+
+      const svg = document.getElementById("triv-wheel-svg");
+      if (svg) {
+        svg.style.transition = "transform 2.35s cubic-bezier(0.12, 0.85, 0.16, 1)";
+        svg.style.transform = `rotate(${this.state.wheelAngle}deg)`;
+      }
+      const st = document.getElementById("triv-wheel-status");
+      if (st) st.textContent = "🎡 ¡Girando...!";
+
+      // Realistic roulette tick sounds slowing down!
+      [0, 120, 250, 400, 580, 790, 1040, 1340, 1680, 2050].forEach((ms) => {
+        this.scheduleBot(ms, () => { if (window.PartyAudio) window.PartyAudio.playTick(false); });
+      });
+
+      this.broadcastAllMobileStates();
+      this.transitionTimer = setTimeout(() => {
+        if (!this.active) return;
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+        if (window.PartyFX) window.PartyFX.burst(28, 0.34, 0.48, [chosenCat.color, "#ffd23f", "#ffffff"]);
+        const st2 = document.getElementById("triv-wheel-status");
+        if (st2) st2.innerHTML = `<strong style="color:${chosenCat.color};font-size:1.15rem;">${chosenCat.icon} ¡${escapeHtml(chosenCat.name.toUpperCase())}!</strong>`;
+        this.transitionTimer = setTimeout(() => {
+          if (this.active) this.startTrivialQuestion(chosenCat);
+        }, 1050);
+      }, 2400);
+    }
+
+    startTrivialQuestion(cat) {
+      this.clearTimers();
+      this._snapshotScores();
+      this.round++;
+      this.state.currentCat = cat;
+      this.state.currentQ = this._pullTrivialQuestion(cat.id);
+      this.state.trivAnswers = {};
+      this.state.openedAt = performance.now();
+      this.phase = "TRIV_QUESTION";
+
+      const q = this.state.currentQ;
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.turnIdx % players.length] || players[0];
+      const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const letters = ["A", "B", "C", "D"];
+
+      this.setRoundBadge(`${cat.icon} ${cat.name}`);
+
+      this.stageEl.innerHTML = `
+        <div class="game-card buzz-stage" style="border-color:${cat.color};">
+          <div class="buzz-top-pills">
+            <span class="pill-badge" style="background:${cat.color};color:#fff;">${cat.icon} ${escapeHtml(cat.name)}</span>
+            <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
+            ${!this.state.trivParty ? `<span class="pill-badge alt">Turno: ${escapeHtml(activeP.name)}</span>` : ""}
+          </div>
+          <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
+          <div class="buzz-options-grid">
+            ${q.options
+              .map((opt, idx) => `<div class="buzz-opt opt-stagger ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${letters[idx]}</span>${escapeHtml(opt)}</div>`)
+              .join("")}
+          </div>
+          <div class="buzz-banner" id="triv-progress">
+            ${this.state.trivParty ? `⚡ ¡Todos responden! 0 / ${players.length}` : `👑 Responde ${escapeHtml(activeP.name)} desde su móvil`}
+          </div>
+          ${this.state.trivParty ? this._renderLiveDeskDock() : this._renderLiveDeskDock({ [activeP.id]: { cls: "desk-answered", badge: "🎯", charState: "react" } })}
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+
+      // Bot simulation
+      if (this.state.trivParty) {
+        players.filter((p) => p.bot).forEach((bot) => {
+          this.scheduleBot(2200 + Math.random() * 4800, () => {
+            if (this.phase === "TRIV_QUESTION") {
+              const pick = Math.random() < 0.62 ? q.answer : Math.floor(Math.random() * 4);
+              this._onTrivialAction(bot, { action: "option", index: pick });
+            }
+          });
+        });
+      } else if (activeP && activeP.bot) {
+        this.scheduleBot(2600 + Math.random() * 2000, () => {
+          if (this.phase === "TRIV_QUESTION") {
+            const pick = Math.random() < 0.65 ? q.answer : Math.floor(Math.random() * 4);
+            this._onTrivialAction(activeP, { action: "option", index: pick });
+          }
+        });
+      }
+
+      this.startTimer(
+        this.scaledSec(20),
+        (t) => this.setTimerBadge(t),
+        () => this.revealTrivialQuestion(),
+        true
+      );
+    }
+
+    _onTrivialAction(player, msg) {
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.turnIdx % players.length] || players[0];
+
+      if (this.phase === "TRIV_WHEEL" && msg.action === "triv_spin") {
+        if (this.state.trivParty || (activeP && activeP.id === player.id)) {
+          this.spinTrivialWheel();
+        }
+        return;
+      }
+
+      if (this.phase === "TRIV_QUESTION" && msg.action === "option") {
+        if (!this.state.trivParty && activeP && activeP.id !== player.id) return;
+        if (this.state.trivAnswers[player.id] !== undefined) return;
+        const ms = Math.max(15, Math.round(performance.now() - this.state.openedAt));
+        this.state.trivAnswers[player.id] = { index: Number(msg.index), ms };
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this._markDeskReact(player.id, "✅", "desk-answered");
+        this.syncPlayer(player);
+
+        const needed = this.state.trivParty ? players.length : 1;
+        const done = Object.keys(this.state.trivAnswers).length;
+        const el = document.getElementById("triv-progress");
+        if (el && this.state.trivParty) el.textContent = `⚡ ${done} / ${needed} respuestas recibidas`;
+        if (done >= needed) {
+          setTimeout(() => { if (this.phase === "TRIV_QUESTION") this.revealTrivialQuestion(); }, 320);
+        }
+      }
+    }
+
+    revealTrivialQuestion() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "TRIV_REVEAL";
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+
+      const q = this.state.currentQ;
+      const cat = this.state.currentCat || TRIVIAL_CATS[0];
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.turnIdx % players.length] || players[0];
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
+      let headline = "";
+      let isOk = false;
+      let winnerId = null;
+
+      if (this.state.trivParty) {
+        const maxMs = (this.state.roundDurationSec || 20) * 1000;
+        const entries = Object.entries(this.state.trivAnswers)
+          .map(([pid, d]) => ({ player: this.host.getPlayerById(pid), ...d }))
+          .filter((e) => e.player)
+          .sort((a, b) => a.ms - b.ms);
+        const correct = entries.filter((e) => e.index === q.answer);
+        correct.forEach((e, rank) => {
+          const speedRatio = Math.max(0, Math.min(1, 1 - e.ms / maxMs));
+          const pts = Math.round(120 + speedRatio * 180 + (rank === 0 ? 40 : 0));
+          e.player.score += pts;
+          deltas[e.player.id] = pts;
+          charStates[e.player.id] = "win";
+          const owned = this.state.crowns[e.player.id] || [];
+          if (!owned.includes(cat.id)) owned.push(cat.id);
+          this.state.crowns[e.player.id] = owned;
+        });
+        entries.filter((e) => e.index !== q.answer).forEach((e) => (charStates[e.player.id] = "fail"));
+        isOk = correct.length > 0;
+        headline = isOk ? `🎉 ¡${correct.length} acierto(s) en ${cat.icon} ${cat.name}!` : `❌ ¡Nadie acertó esta pregunta de ${cat.name}!`;
+      } else {
+        const ans = this.state.trivAnswers[activeP.id];
+        if (ans && ans.index === q.answer) {
+          isOk = true;
+          activeP.score += 150;
+          deltas[activeP.id] = 150;
+          charStates[activeP.id] = "win";
+          this.state.streak = (this.state.streak || 0) + 1;
+          const owned = this.state.crowns[activeP.id] || [];
+          let gotCrown = false;
+          if (!owned.includes(cat.id)) {
+            owned.push(cat.id);
+            this.state.crowns[activeP.id] = owned;
+            gotCrown = true;
+          }
+          if (owned.length >= this.state.targetCrowns) {
+            winnerId = activeP.id;
+            headline = `👑 ¡${escapeHtml(activeP.name)} COMPLETÓ LAS ${this.state.targetCrowns} CORONAS Y GANA EL TRIVIAL!`;
+          } else {
+            headline = gotCrown
+              ? `👑 ¡CORONA DE ${cat.name.toUpperCase()} PARA ${escapeHtml(activeP.name)}! (${owned.length}/${this.state.targetCrowns}) · ¡Repite turno!`
+              : `✅ ¡CORRECTO, ${escapeHtml(activeP.name)}! (+150 pts · 🔥 Racha ×${this.state.streak}) · ¡Repite turno!`;
+          }
+        } else {
+          isOk = false;
+          charStates[activeP.id] = "fail";
+          this.state.streak = 0;
+          this.state.turnIdx = (this.state.turnIdx + 1) % players.length;
+          const nextP = players[this.state.turnIdx];
+          headline = `❌ ¡Falló ${escapeHtml(activeP.name)}! Pasa el turno a ${escapeHtml(nextP.name)}`;
+        }
+      }
+
+      if (isOk) {
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(winnerId ? 80 : 50, 0.5, 0.38, [cat.color, "#ffd23f", "#10b981", "#fff"]);
+      } else {
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
+      }
+
+      const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const letters = ["A", "B", "C", "D"];
+      this.stageEl.innerHTML = `
+        <div class="game-card buzz-stage ${!isOk ? "stage-fail-shake" : ""}" style="border-color:${cat.color};">
+          <div class="result-headline ${isOk ? "ok" : "bad"}">${headline}</div>
+          <div class="buzz-options-grid">
+            ${q.options
+              .map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${letters[idx]}</span>${escapeHtml(opt)}</div>`)
+              .join("")}
+          </div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">
+              ${winnerId ? "🏆 ¡Ver Podio del Campeón!" : this.state.trivParty && this.round >= this.maxRounds ? "🏆 ¡Ver Podio Final!" : "🎡 Siguiente giro ▶"}
+            </button>
+          </div>
+        </div>
+      `;
+      this._runRevealAnimations();
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-game-next").onclick = () => {
+        if (winnerId) this.showPodium(false, [winnerId]);
+        else this.showTrivialWheel();
+      };
+      window.PartyDPad.setScope("#screen-game", true);
     }
 
     // ==================== 2. EL IMPOSTOR (MULTI-RONDA SUPERVIVENCIA + Nº IMPOSTORES CONFIGURABLE) ====================

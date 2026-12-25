@@ -34,7 +34,7 @@
           <img src="/tv/assets/logo-square.jpg" alt="Partydea" class="brand-logo-sq" />
           <div>
             <div class="brand-name">¡PARTY<span>DEA!</span></div>
-            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v2.1.1</div>
+            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v2.2.0</div>
           </div>
         </div>
 
@@ -43,7 +43,7 @@
             <span class="menu-ico">🎮</span>
             <span class="menu-text">
               <strong>Jugar</strong>
-              <small>9 modos · Buzz PS2 · Mente Vacuna · Código Secreto</small>
+              <small>10 modos · Buzz · Trivial · Mente Vacuna · Código Secreto</small>
             </span>
             <span class="menu-arrow">›</span>
           </button>
@@ -109,7 +109,7 @@
       <button class="tv-btn ghost focusable" id="btn-modes-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>🎮 Elige un Modo de Juego</h2>
-        <p class="muted">9 modos de fiesta: Buzz! PS2, Mente Vacuna, Código Secreto, Popurrí, Drink! y más</p>
+        <p class="muted">10 modos de fiesta: Buzz! PS2, Trivial Preguntados, Mente Vacuna, Código Secreto y más</p>
       </div>
       <div class="header-players-pill" id="modes-players-pill">👥 0 conectados</div>
     </header>
@@ -236,6 +236,7 @@
           <label>Juego destino</label>
           <select id="ed-game-select" class="tv-input focusable">
             <option value="buzz">⚡ Buzz! (Pregunta + 4 opciones)</option>
+            <option value="trivial">🎡 Trivial (Pregunta + 4 opciones)</option>
             <option value="impostor">🕵️ El Impostor (Palabra + Pista)</option>
             <option value="most_likely">👉 ¿Quién es más probable? (Frase)</option>
             <option value="pinturillo">🎨 Pinturillo (Palabra a dibujar)</option>
@@ -276,6 +277,7 @@
           <select id="sug-game" class="tv-input focusable">
             <option value="General">✨ Idea general / Nuevo modo</option>
             <option value="Buzz!">⚡ Buzz! Concurso</option>
+            <option value="Trivial">🎡 Trivial Preguntados</option>
             <option value="El Impostor">🕵️ El Impostor</option>
             <option value="¿Quién es más probable?">👉 ¿Quién es más probable?</option>
             <option value="Pueblo Duerme">🐺 Pueblo Duerme</option>
@@ -343,7 +345,7 @@
       <button class="tv-btn ghost focusable" id="btn-settings-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>⚙️ Ajustes</h2>
-        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v2.1.1 · Muévete con ◀ ▶ por las pestañas</p>
+        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v2.2.0 · Muévete con ◀ ▶ por las pestañas</p>
       </div>
       <div class="editor-tabs">
         <button class="tv-btn primary sm focusable" id="stab-audio" data-autofocus="true">🔊 Audio y Estilo</button>
@@ -413,7 +415,7 @@
     <div id="spane-updates" class="settings-single-panel panel hidden">
       <div class="settings-1col">
         <div id="update-box" class="update-box">
-          <div id="update-status">Versión instalada: <strong>v2.1.1</strong></div>
+          <div id="update-status">Versión instalada: <strong>v2.2.0</strong></div>
           <div id="update-notes" class="small-muted">Pulsa "Buscar actualizaciones" para comprobar si hay una nueva versión disponible.</div>
           <div class="update-progress hidden" id="update-progress"><div class="update-progress-fill" id="update-progress-fill"></div></div>
           <div class="form-actions">
@@ -491,6 +493,7 @@
   <script src="/tv/js/questions_pack_mega_buzz.js"></script>
   <script src="/tv/js/questions_pack_mega_party.js"></script>
   <script src="/tv/js/questions_pack_v2.js"></script>
+  <script src="/tv/js/questions_pack_trivial.js"></script>
   <script src="/tv/js/content.js"></script>
   <script src="/tv/js/games.js"></script>
   <script src="/tv/js/app.js"></script>

@@ -30,7 +30,7 @@
 
   class ContentStore {
     constructor() {
-      this.custom = { buzz: [], impostor: [], most_likely: [], pinturillo: [], drink: [], mente_vacuna: [], codigo_secreto: [] };
+      this.custom = { buzz: [], trivial: [], impostor: [], most_likely: [], pinturillo: [], drink: [], mente_vacuna: [], codigo_secreto: [] };
       this.suggestions = [];
       this.seen = {}; // Anti-repeat tracker per gameKey
       this.settings = {
