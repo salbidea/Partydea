@@ -75,8 +75,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.3.0",
-        versionCode: 12,
+        version: "2.3.1",
+        versionCode: 13,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -572,6 +572,8 @@
         this.broadcastAdminStates();
       }
       else if (screenName === "modes") {
+        const grid = document.getElementById("modes-grid");
+        if (grid) grid.scrollTop = 0;
         this.broadcastAdminStates();
       }
       else if (screenName === "editor") {

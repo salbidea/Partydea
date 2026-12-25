@@ -272,14 +272,33 @@ html, body {
   border: 1px solid var(--border); font-weight: 700; font-size: 0.82rem; white-space: nowrap;
 }
 
-/* ==================== 2. GAME MODES GRID (4×3 PS2 ARCADE SELECTOR — 11 MODES) ==================== */
-.modes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.52rem; flex: 1; min-height: 0; align-content: center; }
+/* ==================== 2. GAME MODES GRID (SCROLLABLE 3-COL BIG TV CARDS — 11 MODES) ==================== */
+.modes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.9rem 0.95rem 2.6rem;
+  margin: -0.4rem -0.95rem 0;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 191, 36, 0.55) rgba(255, 255, 255, 0.06);
+}
+.modes-grid::-webkit-scrollbar { width: 8px; }
+.modes-grid::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); border-radius: 99px; }
+.modes-grid::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.6); border-radius: 99px; }
+
 .mode-card {
   position: relative; overflow: hidden;
-  display: flex; flex-direction: column; gap: 0.16rem; padding: 0.5rem 0.65rem; border-radius: 0.88rem;
-  background: linear-gradient(180deg, rgba(22, 46, 112, 0.94), rgba(10, 22, 60, 0.95));
+  min-height: 11.4rem;
+  display: flex; flex-direction: column; gap: 0.45rem; padding: 1rem 1.15rem; border-radius: 1.15rem;
+  background: linear-gradient(180deg, rgba(22, 46, 112, 0.94), rgba(10, 22, 60, 0.96));
   border: 2px solid var(--border); color: var(--text); text-align: left; cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
 }
 .mode-card::before {
   content: ""; position: absolute; inset: 0 0 58% 0; pointer-events: none;
@@ -289,13 +308,13 @@ html, body {
   background: linear-gradient(160deg, rgba(230, 33, 58, 0.35), rgba(245, 158, 11, 0.22), rgba(12, 26, 70, 0.96));
   border-color: var(--gold);
 }
-.mode-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; }
-.mode-ico { width: 2.05rem; height: 2.05rem; border-radius: 0.62rem; display: grid; place-items: center; font-size: 1.24rem; background: var(--accent-bg, rgba(255,255,255,0.12)); flex-shrink: 0; border: 1px solid rgba(255,255,255,0.18); }
-.mode-badge { padding: 0.12rem 0.42rem; border-radius: 99px; font-size: 0.56rem; font-weight: 800; background: rgba(255,255,255,0.12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mode-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.mode-ico { width: 2.85rem; height: 2.85rem; border-radius: 0.82rem; display: grid; place-items: center; font-size: 1.68rem; background: var(--accent-bg, rgba(255,255,255,0.12)); flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.2); }
+.mode-badge { padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.72rem; font-weight: 800; background: rgba(255,255,255,0.14); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mode-card.extra .mode-badge { background: linear-gradient(90deg, var(--primary), var(--gold)); color: #fff; }
-.mode-card h3 { margin: 0.08rem 0 0; font-size: 0.9rem; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,0.45); }
-.mode-card p { margin: 0; font-size: 0.64rem; color: var(--muted); line-height: 1.22; flex: 1; }
-.mode-meta { font-size: 0.6rem; color: #fde68a; display: flex; gap: 0.45rem; margin-top: 0.1rem; font-weight: 700; }
+.mode-card h3 { margin: 0.12rem 0 0; font-size: 1.24rem; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.48); }
+.mode-card p { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.32; flex: 1; }
+.mode-meta { font-size: 0.76rem; color: #fde68a; display: flex; gap: 0.7rem; margin-top: 0.2rem; font-weight: 700; }
 
 /* ==================== 3. UNIFIED GAME LOBBY ==================== */
 .lobby-title-badge { display: flex; align-items: center; gap: 0.8rem; flex: 1; min-width: 0; }

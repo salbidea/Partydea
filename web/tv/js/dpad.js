@@ -75,7 +75,8 @@
           el.focus({ preventScroll: true });
         } catch (_) {}
       }
-      el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      const blockMode = el.closest(".modes-grid") ? "center" : "nearest";
+      el.scrollIntoView({ block: blockMode, inline: "nearest", behavior: "smooth" });
       if (changed && playSound && window.PartyAudio) {
         window.PartyAudio.playMove();
       }
