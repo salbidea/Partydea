@@ -5,7 +5,7 @@
  * WebSocket Hub connection, and the Global 2-Second OK Hold QR & Slot Recovery Overlay.
  */
 (function () {
-  const AVATARS = ["🦊", "🐼", "🐸", "🦁", "🐙", "🦄", "🤖", "👽", "🐯", "🐧", "🐲", "🦖"];
+  const AVATARS = ["char_0", "char_1", "char_2", "char_3", "char_4", "char_5", "char_6", "char_7", "char_8", "char_9", "char_10", "char_11"];
   const COLORS = ["#ff3d71", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#3b82f6", "#f97316"];
 
   const MAIN_PREVIEWS = {
@@ -84,6 +84,7 @@
       this.players = [];
       this.adminId = null;
       this.nextSlot = 1;
+      this._justJoinedIds = new Set();
       this.selectedGame = null;
       this.lobbyConfigIdx = 0;
       this.lobbyBuzzLenIdx = 0;
@@ -192,6 +193,7 @@
         if (existing) {
           existing.clientId = msg.clientId;
           existing.connected = true;
+          this._markJustJoined(existing.id);
           this.ensureAdmin();
           if (window.PartyAudio) window.PartyAudio.playJoin();
           this.sendJoinedPayload(existing, true);
@@ -225,13 +227,17 @@
 
       if (t === "join_new") {
         const name = String(msg.name || "Jugador").trim().slice(0, 16) || `Jugador ${this.nextSlot}`;
-        const avatar = msg.avatar || AVATARS[(this.nextSlot - 1) % AVATARS.length];
+        const rawChar = msg.charId || msg.avatar || AVATARS[(this.nextSlot - 1) % AVATARS.length];
+        const resolved = window.PartyCharacters ? window.PartyCharacters.resolve(rawChar) : null;
+        const charId = resolved ? resolved.id : AVATARS[(this.nextSlot - 1) % AVATARS.length];
+        const avatar = resolved ? resolved.badge : "🎮";
         const color = COLORS[(this.nextSlot - 1) % COLORS.length];
         const token = msg.token || "tok_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
         const player = {
           id: "p" + this.nextSlot,
           slot: this.nextSlot++,
           name,
+          charId,
           avatar,
           color,
           token,
@@ -244,8 +250,10 @@
           clientId: msg.clientId,
         };
         this.players.push(player);
+        this._markJustJoined(player.id);
         this.ensureAdmin();
         if (window.PartyAudio) window.PartyAudio.playJoin();
+        if (window.PartyFX && this.screen === "lobby") window.PartyFX.burst(24, 0.66, 0.44);
         this.sendJoinedPayload(player, false);
         this.refreshPlayersUI();
         this.broadcastRoomSlots();
@@ -260,8 +268,10 @@
           slotPlayer.connected = true;
           slotPlayer.bot = false;
           if (msg.token) slotPlayer.token = msg.token;
+          this._markJustJoined(slotPlayer.id);
           this.ensureAdmin();
           if (window.PartyAudio) window.PartyAudio.playJoin();
+          if (window.PartyFX && this.screen === "lobby") window.PartyFX.burst(22, 0.66, 0.44);
           this.sendJoinedPayload(slotPlayer, true);
           this.refreshPlayersUI();
           this.broadcastRoomSlots();
@@ -273,6 +283,7 @@
       if (t === "admin_action") {
         const p = this.players.find((x) => x.clientId === msg.clientId || x.id === msg.playerId);
         if (p && p.id === this.adminId) {
+          if (window.PartyCharacters) window.PartyCharacters.triggerState(p.id, "react", 800);
           this.handleAdminAction(msg.action, msg);
         }
         return;
@@ -280,7 +291,10 @@
 
       if (t === "player_action") {
         const p = this.players.find((x) => x.clientId === msg.clientId || x.id === msg.playerId);
-        if (p) this.runner.handleAction(p, msg);
+        if (p) {
+          if (window.PartyCharacters) window.PartyCharacters.triggerState(p.id, "react", 950);
+          this.runner.handleAction(p, msg);
+        }
         return;
       }
 
@@ -318,6 +332,7 @@
         playerId: player.id,
         token: player.token,
         name: player.name,
+        charId: player.charId || "char_0",
         avatar: player.avatar,
         color: player.color,
         score: player.score,
@@ -447,6 +462,7 @@
         id: p.id,
         slot: p.slot,
         name: p.name,
+        charId: p.charId || "char_0",
         avatar: p.avatar,
         color: p.color,
         score: p.score,
@@ -471,11 +487,14 @@
 
     addDemoBot() {
       const idx = this.nextSlot;
+      const charId = AVATARS[(idx - 1) % AVATARS.length];
+      const resolved = window.PartyCharacters ? window.PartyCharacters.resolve(charId) : null;
       const bot = {
         id: "p" + idx,
         slot: this.nextSlot++,
         name: "Bot " + idx,
-        avatar: AVATARS[(idx - 1) % AVATARS.length],
+        charId,
+        avatar: resolved ? resolved.badge : "🤖",
         color: COLORS[(idx - 1) % COLORS.length],
         token: "bot_" + idx,
         score: 0,
@@ -487,8 +506,35 @@
         clientId: null,
       };
       this.players.push(bot);
+      this._markJustJoined(bot.id);
       if (window.PartyAudio) window.PartyAudio.playJoin();
+      if (window.PartyFX && this.screen === "lobby") window.PartyFX.burst(20, 0.66, 0.44);
       this.refreshPlayersUI();
+    }
+
+    _markJustJoined(playerId) {
+      this._justJoinedIds.add(playerId);
+      setTimeout(() => {
+        this._justJoinedIds.delete(playerId);
+        if (window.PartyCharacters) {
+          document.querySelectorAll(`[data-char-pid="${playerId}"].state-enter`).forEach((el) => {
+            el.classList.remove("state-enter");
+            el.classList.add("state-idle");
+          });
+        }
+      }, 950);
+    }
+
+    renderCharHtml(player, size = "md", state = "idle") {
+      if (window.PartyCharacters) {
+        return window.PartyCharacters.render(player.charId || player.avatar, {
+          size,
+          state,
+          color: player.color,
+          playerId: player.id,
+        });
+      }
+      return `<span class="p-av">${player.avatar}</span>`;
     }
 
     removePlayerSlot(playerId) {
@@ -514,6 +560,9 @@
       }
       if (screenName !== "game" && window.PartyFX) {
         window.PartyFX.stopShower();
+      }
+      if (window.PartyFX) {
+        window.PartyFX.setAmbient(screenName === "main" || screenName === "modes" || screenName === "lobby");
       }
       if (screenName === "lobby") {
         this.renderLobby();
@@ -584,7 +633,7 @@
           (p) => `
         <div class="slot-row ${p.connected ? "" : "disconnected"}" style="--pcol:${p.color}">
           <div class="slot-left">
-            <span class="slot-av">${p.avatar}</span>
+            ${this.renderCharHtml(p, "sm", p.connected ? "idle" : "fail")}
             <div>
               <strong>#${p.slot} · ${p.id === this.adminId ? "👑 " : ""}${this._esc(p.name)}</strong>
               <div class="small-muted">🏆 ${p.wins || 0} vic · ⭐ ${p.score} pts ${p.sips ? `· 🍺 ${p.sips}` : ""}</div>
@@ -742,21 +791,38 @@
       const list = document.getElementById("lobby-players-list");
       document.getElementById("lobby-player-count").textContent = String(this.players.length);
       if (this.players.length === 0) {
-        list.innerHTML = `<div class="player-chip offline"><span class="p-av">📱</span><div><div class="p-name">Esperando móviles...</div><div class="p-sub">Escanea el QR o añade un Bot</div></div></div>`;
+        list.innerHTML = `
+          <div class="contestant-empty">
+            <div class="empty-spot-ring">📱</div>
+            <div>
+              <strong>¡Escenario listo! Esperando concursantes...</strong>
+              <div class="p-sub">Escanea el QR de la izquierda con tu móvil o pulsa 🤖 + Bot para probar.</div>
+            </div>
+          </div>`;
         return;
       }
       list.innerHTML = this.players
-        .map(
-          (p) => `
-        <div class="player-chip ${p.connected ? "" : "offline"}" style="--pcol:${p.color}">
-          <span class="p-av">${p.avatar}</span>
-          <div>
-            <div class="p-name">${p.id === this.adminId ? "👑 " : ""}${this._esc(p.name)}</div>
-            <div class="p-sub">${p.connected ? `🏆 ${p.wins || 0} vic · ${p.score} pts` : "🟠 Desconectado"}</div>
+        .map((p) => {
+          const isNew = this._justJoinedIds.has(p.id);
+          const charState = !p.connected ? "fail" : isNew ? "enter" : "idle";
+          const charMeta = window.PartyCharacters ? window.PartyCharacters.resolve(p.charId || p.avatar) : null;
+          return `
+        <div class="contestant-card ${p.connected ? "" : "offline"} ${isNew ? "just-joined" : ""}" style="--pcol:${p.color}">
+          ${p.id === this.adminId ? '<span class="contestant-crown" title="Anfitrión">👑</span>' : ""}
+          <div class="contestant-stage-wrap">
+            <div class="contestant-spotlight"></div>
+            ${this.renderCharHtml(p, "md", charState)}
+          </div>
+          <div class="contestant-desk">
+            <div class="contestant-name">${this._esc(p.name)}</div>
+            <div class="contestant-meta">
+              <span>${charMeta ? charMeta.name : "Jugador"}</span>
+              <span class="contestant-wins">🏆 ${p.wins || 0}</span>
+            </div>
           </div>
         </div>
-      `
-        )
+      `;
+        })
         .join("");
     }
 

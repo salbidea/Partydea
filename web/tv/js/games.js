@@ -3176,7 +3176,7 @@
             ${sorted.slice(0, 6).map((p, i) => `
               <div class="podium-row ${i === 0 ? "gold" : ""}">
                 <div class="podium-rank">#${i + 1}</div>
-                <div class="podium-avatar">${p.avatar}</div>
+                <div class="podium-avatar">${this.host.renderCharHtml ? this.host.renderCharHtml(p, "sm", i === 0 ? "win" : i === sorted.length - 1 && sorted.length > 2 ? "fail" : "idle") : p.avatar}</div>
                 <div class="podium-name">${escapeHtml(p.name)} <span class="win-pill">🏆 ${p.wins || 0}</span></div>
                 <div class="podium-score">${isDrink ? `🍺 ${p.sips || 0} tragos · ${p.score} pts` : `${p.score} pts`}</div>
               </div>

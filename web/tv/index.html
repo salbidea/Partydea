@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>¡PARTYDEA! — Smart TV Party</title>
   <link rel="stylesheet" href="/tv/styles.css" />
+  <link rel="stylesheet" href="/tv/characters.css" />
 </head>
 <body data-theme="neon">
   <!-- Game-Show Stage Spotlights & Ambient Background -->
@@ -131,12 +132,18 @@
 
     <div class="lobby-grid">
       <div class="panel lobby-qr-panel">
-        <h3>📱 Conecta tu móvil</h3>
-        <div class="qr-box">
-          <canvas id="lobby-qr-canvas"></canvas>
+        <div class="qr-live-pill"><span class="qr-live-dot"></span> EN DIRECTO · ESCANEA PARA ENTRAR</div>
+        <div class="qr-live-frame">
+          <span class="qr-corner tl"></span>
+          <span class="qr-corner tr"></span>
+          <span class="qr-corner bl"></span>
+          <span class="qr-corner br"></span>
+          <div class="qr-box">
+            <canvas id="lobby-qr-canvas"></canvas>
+          </div>
         </div>
         <div class="join-url-pill" id="lobby-join-url">http://192.168.1.X:8080/play</div>
-        <p class="small-muted">Mismo Wi-Fi · Sin instalar apps</p>
+        <p class="small-muted">Mismo Wi-Fi · Sin instalar apps · ¡Elige tu concursante!</p>
       </div>
 
       <div class="panel lobby-right-panel">
@@ -476,6 +483,7 @@
 
   <script src="/tv/js/audio.js"></script>
   <script src="/tv/js/fx.js"></script>
+  <script src="/tv/js/characters.js"></script>
   <script src="/tv/js/qr.js"></script>
   <script src="/tv/js/dpad.js"></script>
   <script src="/tv/js/questions_pack.js"></script>

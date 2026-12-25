@@ -1,7 +1,7 @@
 /**
- * ¡PARTYDEA! PS2 Studio Broadcast Visual FX Engine v2.0
+ * ¡PARTYDEA! PS2 Studio Broadcast Visual FX Engine v2.1
  * - 60fps GPU-friendly Canvas particle bursts (confetti shower, golden studio sparks, dramatic buzz flash)
- * - Floating "+310 pts!" score popups & spotlight sweeps
+ * - Ultra-lightweight Ambient Studio Bokeh layer (24 soft floating stage lights for alive TV Lobby!)
  */
 (function () {
   const COLORS = ["#ffd23f", "#ef233c", "#3b82f6", "#10b981", "#fb923c", "#ec4899", "#ffffff", "#67e8f9"];
@@ -11,6 +11,8 @@
       this.canvas = null;
       this.ctx = null;
       this.particles = [];
+      this.ambient = [];
+      this.ambientOn = false;
       this.rafId = null;
       this.showerTimer = null;
     }
@@ -26,9 +28,35 @@
       const resize = () => {
         c.width = window.innerWidth;
         c.height = window.innerHeight;
+        if (this.ambient.length === 0) this._seedAmbient();
       };
       resize();
       window.addEventListener("resize", resize);
+    }
+
+    _seedAmbient() {
+      const w = this.canvas ? this.canvas.width : 1280;
+      const h = this.canvas ? this.canvas.height : 720;
+      const palette = ["rgba(255,210,63,", "rgba(103,232,249,", "rgba(251,146,60,", "rgba(255,255,255,"];
+      this.ambient = Array.from({ length: 24 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 2.2 + Math.random() * 5.2,
+        vy: -0.22 - Math.random() * 0.42,
+        vx: (Math.random() - 0.5) * 0.25,
+        phase: Math.random() * Math.PI * 2,
+        colorPrefix: palette[Math.floor(Math.random() * palette.length)],
+        baseAlpha: 0.14 + Math.random() * 0.24,
+      }));
+    }
+
+    setAmbient(enabled) {
+      this.ambientOn = Boolean(enabled);
+      if (this.ambientOn) {
+        this.init();
+        if (this.ambient.length === 0) this._seedAmbient();
+        this._ensureLoop();
+      }
     }
 
     _ensureLoop() {
@@ -98,6 +126,25 @@
       const h = this.canvas.height;
       ctx.clearRect(0, 0, w, h);
 
+      // 1. Soft floating TV Studio ambient bokeh lights (only in Menu/Lobby!)
+      if (this.ambientOn) {
+        for (let i = 0; i < this.ambient.length; i++) {
+          const a = this.ambient[i];
+          a.x += a.vx + Math.sin(a.phase) * 0.16;
+          a.y += a.vy;
+          a.phase += 0.025;
+          if (a.y < -12) { a.y = h + 12; a.x = Math.random() * w; }
+          if (a.x < -12) a.x = w + 12;
+          if (a.x > w + 12) a.x = -12;
+          const tw = 0.6 + 0.4 * Math.sin(a.phase * 1.4);
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = `${a.colorPrefix}${(a.baseAlpha * tw).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      // 2. Burst confetti & sparks
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.x += p.vx;
@@ -126,7 +173,7 @@
         ctx.restore();
       }
 
-      if (this.particles.length > 0) {
+      if (this.particles.length > 0 || this.ambientOn) {
         this.rafId = requestAnimationFrame(() => this._tick());
       } else {
         this.rafId = null;

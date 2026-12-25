@@ -1,0 +1,166 @@
+/* ¡PARTYDEA! GPU-Accelerated Cartoon Character Animations (Shared TV + Mobile)
+ * States: .state-idle | .state-enter | .state-react | .state-win | .state-fail
+ * Pure transform + opacity keyframes for buttery 60fps on Android TV WebView!
+ */
+.char-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  will-change: transform, opacity;
+}
+.char-avatar.size-xs { width: 32px; height: 32px; }
+.char-avatar.size-sm { width: 42px; height: 42px; }
+.char-avatar.size-md { width: 58px; height: 58px; }
+.char-avatar.size-lg { width: 76px; height: 76px; }
+
+.char-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.42));
+}
+
+.char-avatar .ch-rig,
+.char-avatar .ch-head,
+.char-avatar .ch-body,
+.char-avatar .ch-eyes,
+.char-avatar .ch-prop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Default facial layers (idle) */
+.char-avatar .ch-eyes-happy,
+.char-avatar .ch-eyes-fail,
+.char-avatar .ch-mouth-cheer,
+.char-avatar .ch-mouth-fail,
+.char-avatar .ch-fx {
+  opacity: 0;
+}
+
+/* ==================== STATE 1: IDLE (Breathing + Blink + Gentle Sway) ==================== */
+.char-avatar.state-idle .ch-rig {
+  animation: chIdleBob 2.6s ease-in-out var(--char-delay, 0s) infinite;
+}
+.char-avatar.state-idle .ch-head {
+  animation: chHeadSway 4.2s ease-in-out var(--char-delay, 0s) infinite;
+}
+.char-avatar.state-idle .ch-eyes-normal {
+  animation: chBlink 4.4s ease-in-out var(--char-delay, 0s) infinite;
+}
+.char-avatar.state-idle .ch-prop {
+  animation: chPropFloat 2.8s ease-in-out var(--char-delay, 0s) infinite;
+}
+
+@keyframes chIdleBob {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2.4px) scaleY(1.02); }
+}
+@keyframes chHeadSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes chBlink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes chPropFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+/* ==================== STATE 2: ENTER (Elastic TV Stage Pop-In!) ==================== */
+.char-avatar.state-enter {
+  animation: chEnterPop 0.78s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+.char-avatar.state-enter .ch-eyes-normal,
+.char-avatar.state-enter .ch-mouth-idle { opacity: 0; }
+.char-avatar.state-enter .ch-eyes-happy,
+.char-avatar.state-enter .ch-mouth-cheer { opacity: 1; }
+.char-avatar.state-enter .ch-fx-win {
+  opacity: 1;
+  animation: chSparklePop 0.78s ease-out forwards;
+}
+
+@keyframes chEnterPop {
+  0% { transform: translateY(28px) scale(0.22) rotate(-14deg); opacity: 0; }
+  52% { transform: translateY(-9px) scale(1.14) rotate(5deg); opacity: 1; }
+  78% { transform: translateY(3px) scale(0.95) rotate(-2deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+
+/* ==================== STATE 3: REACT (Mobile Tap / Buzz / Vote!) ==================== */
+.char-avatar.state-react .ch-rig {
+  animation: chReactPop 0.52s cubic-bezier(0.2, 1.35, 0.35, 1);
+}
+.char-avatar.state-react .ch-mouth-idle { opacity: 0; }
+.char-avatar.state-react .ch-mouth-cheer { opacity: 1; }
+.char-avatar.state-react .ch-fx-react {
+  opacity: 1;
+  animation: chReactRing 0.55s ease-out forwards;
+}
+
+@keyframes chReactPop {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.18, 0.9) translateY(-6px); }
+  65% { transform: scale(0.94, 1.1) translateY(1px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes chReactRing {
+  0% { transform: scale(0.86); opacity: 0.95; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+
+/* ==================== STATE 4: WIN (Celebration Jump + Happy Eyes + Sparkles!) ==================== */
+.char-avatar.state-win .ch-rig {
+  animation: chWinJump 0.62s cubic-bezier(0.3, 1.25, 0.4, 1) infinite;
+}
+.char-avatar.state-win .ch-eyes-normal,
+.char-avatar.state-win .ch-mouth-idle { opacity: 0; }
+.char-avatar.state-win .ch-eyes-happy,
+.char-avatar.state-win .ch-mouth-cheer { opacity: 1; }
+.char-avatar.state-win .ch-fx-win {
+  opacity: 1;
+  animation: chSparkleLoop 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes chWinJump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  40% { transform: translateY(-9px) scale(1.06, 1.08) rotate(-4deg); }
+  75% { transform: translateY(1px) scale(1.04, 0.94) rotate(3deg); }
+}
+@keyframes chSparklePop {
+  0% { transform: scale(0.4); opacity: 0; }
+  45% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes chSparkleLoop {
+  from { transform: translateY(0) scale(0.92); opacity: 0.75; }
+  to { transform: translateY(-4px) scale(1.12); opacity: 1; }
+}
+
+/* ==================== STATE 5: FAIL (Comic Shake + Dizzy Eyes + Sweat Drop) ==================== */
+.char-avatar.state-fail .ch-rig {
+  animation: chFailShake 0.48s ease-in-out 2;
+}
+.char-avatar.state-fail .ch-eyes-normal,
+.char-avatar.state-fail .ch-mouth-idle { opacity: 0; }
+.char-avatar.state-fail .ch-eyes-fail,
+.char-avatar.state-fail .ch-mouth-fail { opacity: 1; }
+.char-avatar.state-fail .ch-fx-fail {
+  opacity: 1;
+  animation: chSweatDrop 0.95s ease-in infinite;
+}
+
+@keyframes chFailShake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-5px) rotate(-6deg); }
+  75% { transform: translateX(5px) rotate(6deg); }
+}
+@keyframes chSweatDrop {
+  0% { transform: translateY(-4px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(10px); opacity: 0; }
+}

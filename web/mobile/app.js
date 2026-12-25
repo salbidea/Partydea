@@ -6,7 +6,7 @@
  * - Clean visual game-chip selector for Adding Content & Suggestions
  */
 (function () {
-  const AVATARS = ["🦊", "🐼", "🐸", "🦁", "🐙", "🦄", "🤖", "👽", "🐯", "🐧", "🐲", "🦖"];
+  const CHAR_IDS = ["char_0", "char_1", "char_2", "char_3", "char_4", "char_5", "char_6", "char_7", "char_8", "char_9", "char_10", "char_11"];
   const DRAW_COLORS = ["#111827", "#ef4444", "#f97316", "#eab308", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#ffffff"];
 
   const ADD_GAMES = [
@@ -34,7 +34,7 @@
   let ws = null;
   let joined = false;
   let player = null;
-  let selectedAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  let selectedCharId = CHAR_IDS[Math.floor(Math.random() * CHAR_IDS.length)];
   let playerToken = localStorage.getItem("partydea_player_token") || "";
   let pingTimer = null;
   let currentDrawColor = "#111827";
@@ -96,13 +96,22 @@
 
   function renderAvatars() {
     const grid = $("avatar-picker");
-    grid.innerHTML = AVATARS.map(
-      (av) => `<button type="button" class="av-opt ${av === selectedAvatar ? "selected" : ""}" data-av="${av}">${av}</button>`
-    ).join("");
+    const roster = window.PartyCharacters ? window.PartyCharacters.ROSTER : [];
+    grid.innerHTML = roster
+      .map((ch) => {
+        const sel = ch.id === selectedCharId;
+        const svgHtml = window.PartyCharacters.render(ch.id, { size: "sm", state: sel ? "react" : "idle" });
+        return `<button type="button" class="av-opt ${sel ? "selected" : ""}" data-av="${ch.id}">
+          ${svgHtml}
+          <span class="av-name">${esc(ch.name)}</span>
+        </button>`;
+      })
+      .join("");
     grid.querySelectorAll(".av-opt").forEach((btn) => {
       btn.onclick = () => {
-        selectedAvatar = btn.dataset.av;
+        selectedCharId = btn.dataset.av;
         playMobileSound("tap");
+        vibrate(25);
         renderAvatars();
       };
     });
@@ -176,6 +185,7 @@
       player = {
         id: msg.playerId,
         name: msg.name,
+        charId: msg.charId || "char_0",
         avatar: msg.avatar,
         color: msg.color,
         score: msg.score || 0,
@@ -188,7 +198,12 @@
       }
       $("view-join").classList.add("hidden");
       $("view-controller").classList.remove("hidden");
-      $("pb-avatar").textContent = player.avatar;
+      $("pb-avatar").innerHTML = window.PartyCharacters
+        ? window.PartyCharacters.render(player.charId, { size: "sm", state: "enter", color: player.color, playerId: player.id })
+        : esc(player.avatar);
+      setTimeout(() => {
+        if (window.PartyCharacters && player) window.PartyCharacters.triggerState(player.id, "idle", 0);
+      }, 900);
       $("pb-name").textContent = (player.isAdmin ? "👑 " : "") + player.name;
       $("pb-status").textContent = msg.reclaimed ? "🔄 ¡Puesto recuperado!" : player.isAdmin ? "👑 Anfitrión de la sala" : "Conectado a la TV";
       $("pb-score").textContent = `🏆 ${player.wins} · ${player.score} pts`;
@@ -247,8 +262,11 @@
       .map(
         (s) => `
       <button class="reclaim-btn" data-slot="${s.id}">
-        <span>${s.avatar} Puesto #${s.slot} · ${esc(s.name)}</span>
-        <span>🏆 ${s.score} pts → Volver</span>
+        <span style="display:flex;align-items:center;gap:8px;">
+          ${window.PartyCharacters ? window.PartyCharacters.render(s.charId || s.avatar, { size: "xs", state: "idle", color: s.color }) : s.avatar}
+          <span>#${s.slot} · ${esc(s.name)}</span>
+        </span>
+        <span>🏆 ${s.wins || 0} → Volver</span>
       </button>
     `
       )
@@ -267,6 +285,9 @@
   }
 
   function sendAction(action, extra = {}) {
+    if (window.PartyCharacters && player) {
+      window.PartyCharacters.triggerState(player.id, "react", 650);
+    }
     wsSend({ type: "player_action", playerId: player ? player.id : null, action, ...extra });
   }
 
@@ -300,10 +321,13 @@
     const view = st.view || "lobby";
 
     if (view === "lobby") {
+      const charHero = window.PartyCharacters && player
+        ? window.PartyCharacters.render(player.charId, { size: "lg", state: "idle", color: player.color })
+        : `<div style="font-size:52px;">🎉</div>`;
       stage.innerHTML = `
-        <div class="card" style="text-align:center; padding: 28px 16px;">
-          <div style="font-size:52px; margin-bottom:8px;">🎉</div>
-          <h2>¡Estás dentro!</h2>
+        <div class="card" style="text-align:center; padding: 22px 16px;">
+          <div style="margin-bottom:8px;">${charHero}</div>
+          <h2>¡Estás en el plató!</h2>
           <p class="small">Mira la Smart TV. Cuando empiece la partida, tu mando cambiará automáticamente.</p>
           <p class="small" style="color:#67e8f9;">💡 Pulsa ✏️ arriba para añadir preguntas o sugerir ideas.</p>
         </div>
@@ -935,7 +959,8 @@
       wsSend({
         type: "join_new",
         name,
-        avatar: selectedAvatar,
+        charId: selectedCharId,
+        avatar: selectedCharId,
         token: playerToken || "tok_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
       });
     };
