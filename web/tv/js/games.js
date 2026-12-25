@@ -539,8 +539,9 @@
         .slice()
         .sort((a, b) => (prevScores[b.id] ?? b.score) - (prevScores[a.id] ?? a.score));
 
+      const manyCls = players.length > 8 ? "many" : "";
       return `
-        <div class="flip-rank-board" id="flip-rank-board">
+        <div class="flip-rank-board ${manyCls}" id="flip-rank-board">
           ${initialOrder
             .map((p, idx) => {
               const prev = prevScores[p.id] ?? p.score;
@@ -554,7 +555,7 @@
                   ? `<span class="float-delta-badge neg">${delta}</span>`
                   : "";
               return `
-                <div class="flip-rank-item ${rowCls}" data-rank-pid="${p.id}" style="--pcol:${p.color}">
+                <div class="flip-rank-item focusable ${rowCls}" tabindex="0" data-rank-pid="${p.id}" style="--pcol:${p.color}">
                   ${badgeHtml}
                   <span class="flip-rank-pos" data-rank-pos="${p.id}">#${idx + 1}</span>
                   <div class="flip-rank-av">${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", cState) : p.avatar}</div>
@@ -2224,7 +2225,7 @@
               const meter = (this.state.crownMeter && this.state.crownMeter[p.id]) || 0;
               const isTurn = !this.state.trivParty && activeP && activeP.id === p.id;
               return `
-                <div class="triv-p-row ${isTurn ? "active-turn" : ""}" style="--pcol:${p.color}">
+                <div class="triv-p-row focusable ${isTurn ? "active-turn" : ""}" tabindex="0" style="--pcol:${p.color}">
                   ${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", isTurn ? "react" : "idle") : p.avatar}
                   <div class="triv-p-info">
                     <div class="triv-p-name">
@@ -3177,7 +3178,7 @@
             const isTurn = activeP && activeP.id === p.id;
             const readyFinal = wedges.length >= this.state.tpTargetWedges;
             return `
-              <div class="triv-p-row ${isTurn ? "active-turn" : ""}" style="--pcol:${p.color}">
+              <div class="triv-p-row focusable ${isTurn ? "active-turn" : ""}" tabindex="0" style="--pcol:${p.color}">
                 <span class="tp-pawn-dot" style="background:${p.color};">${rank + 1}</span>
                 <div class="triv-p-info">
                   <div class="triv-p-name">
@@ -4226,7 +4227,7 @@
               ? `<span class="dr-tag ok">✅ +${gains[p.id] || ""}</span>`
               : `<span class="dr-tag wait">⏳</span>`;
           return `
-            <div class="draw-rank-row ${idx === 0 && p.score > 0 ? "leader" : ""} ${hasGuessed ? "guessed" : ""} ${pop ? "rank-pop" : ""}" style="--pcol:${p.color}">
+            <div class="draw-rank-row focusable ${idx === 0 && p.score > 0 ? "leader" : ""} ${hasGuessed ? "guessed" : ""} ${pop ? "rank-pop" : ""}" tabindex="0" style="--pcol:${p.color}">
               <span class="dr-pos">${medals[idx] || `#${idx + 1}`}</span>
               <span class="dr-av">${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", pop ? "win" : isDrawer ? "react" : "idle") : p.avatar}</span>
               <div class="dr-info">
@@ -5330,22 +5331,28 @@
         this.host.awardWins(winIds);
       }
 
+      const manyCls = sorted.length > 5 ? "many" : "";
+      const medals = ["🥇", "🥈", "🥉"];
       this.stageEl.innerHTML = `
         <div class="game-card center-stage podium-stage ps2-marquee-card">
-          <div class="big-emoji">🏆</div>
-          <h2 class="stage-title">${isDrink ? "¡FIN DE LA PREVIA!" : "¡PODIO FINAL!"}</h2>
-          <div class="podium-list">
-            ${sorted.slice(0, 6).map((p, i) => `
-              <div class="podium-row ${i === 0 ? "gold" : ""}">
-                <div class="podium-rank">#${i + 1}</div>
-                <div class="podium-avatar">${this.host.renderCharHtml ? this.host.renderCharHtml(p, "sm", i === 0 ? "win" : i === sorted.length - 1 && sorted.length > 2 ? "fail" : "idle") : p.avatar}</div>
+          <div class="podium-head-row">
+            <span class="podium-trophy">🏆</span>
+            <h2 class="stage-title" style="margin:0;">${isDrink ? "¡FIN DE LA PREVIA!" : "¡PODIO FINAL!"}</h2>
+            <span class="pill-badge" style="margin:0;">${sorted.length} jugadores</span>
+          </div>
+          ${sorted.length > 6 ? `<p class="small-muted" style="margin:0.15rem 0 0.2rem;">↕️ Usa las flechas del mando TV para recorrer toda la clasificación</p>` : ""}
+          <div class="podium-list ${manyCls}">
+            ${sorted.map((p, i) => `
+              <div class="podium-row focusable ${i === 0 ? "gold" : i === 1 ? "silver" : i === 2 ? "bronze" : ""}" tabindex="0">
+                <div class="podium-rank">${medals[i] || `#${i + 1}`}</div>
+                <div class="podium-avatar">${this.host.renderCharHtml ? this.host.renderCharHtml(p, sorted.length > 8 ? "xs" : "sm", i === 0 ? "win" : i === sorted.length - 1 && sorted.length > 2 ? "fail" : "idle") : p.avatar}</div>
                 <div class="podium-name">${escapeHtml(p.name)} <span class="win-pill">🏆 ${p.wins || 0}</span></div>
-                <div class="podium-score">${isDrink ? `🍺 ${p.sips || 0} tragos · ${p.score} pts` : `${p.score} pts`}</div>
+                <div class="podium-score">${isDrink ? `🍺 ${p.sips || 0} · ${p.score} pts` : `${p.score} pts`}</div>
               </div>
             `).join("")}
           </div>
-          <p class="small-muted" style="margin:0.35rem 0 0;">Los puntos se reinician al empezar otra partida · Tus victorias 🏆 se conservan.</p>
-          <div class="stage-actions">
+          <p class="small-muted" style="margin:0.25rem 0 0;">Los puntos se reinician al empezar otra partida · Tus victorias 🏆 se conservan.</p>
+          <div class="stage-actions" style="margin-top:0.55rem;">
             <button class="tv-btn primary focusable" id="btn-podium-again" data-autofocus="true">🔄 Jugar otra vez</button>
             <button class="tv-btn secondary focusable" id="btn-podium-games">🎮 Elegir otro juego</button>
           </div>

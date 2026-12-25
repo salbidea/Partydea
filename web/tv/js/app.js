@@ -5,7 +5,7 @@
  * WebSocket Hub connection, and the Global 2-Second OK Hold QR & Slot Recovery Overlay.
  */
 (function () {
-  const AVATARS = ["char_0", "char_1", "char_2", "char_3", "char_4", "char_5", "char_6", "char_7", "char_8", "char_9", "char_10", "char_11"];
+  const AVATARS = Array.from({ length: 20 }, (_, i) => `char_${i}`);
   const COLORS = [
     "#ff3d71", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#3b82f6", "#f97316",
     "#14b8a6", "#e11d48", "#84cc16", "#6366f1", "#eab308", "#a855f7", "#0ea5e9", "#fb7185",
@@ -75,8 +75,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.4.1",
-        versionCode: 18,
+        version: "2.5.0",
+        versionCode: 19,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -236,11 +236,13 @@
         const avatar = resolved ? resolved.badge : "🎮";
         const color = COLORS[(this.nextSlot - 1) % COLORS.length];
         const token = msg.token || "tok_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        const charConfig = msg.charConfig && typeof msg.charConfig === "object" ? msg.charConfig : null;
         const player = {
           id: "p" + this.nextSlot,
           slot: this.nextSlot++,
           name,
           charId,
+          charConfig,
           avatar,
           color,
           token,
@@ -336,6 +338,7 @@
         token: player.token,
         name: player.name,
         charId: player.charId || "char_0",
+        charConfig: player.charConfig || null,
         avatar: player.avatar,
         color: player.color,
         score: player.score,
@@ -466,6 +469,7 @@
         slot: p.slot,
         name: p.name,
         charId: p.charId || "char_0",
+        charConfig: p.charConfig || null,
         avatar: p.avatar,
         color: p.color,
         score: p.score,
@@ -535,6 +539,7 @@
           state,
           color: player.color,
           playerId: player.id,
+          custom: player.charConfig || null,
         });
       }
       return `<span class="p-av">${player.avatar}</span>`;
@@ -806,17 +811,19 @@
           </div>`;
         return;
       }
+      const compact = this.players.length > 8;
+      list.classList.toggle("many-players", compact);
       list.innerHTML = this.players
         .map((p) => {
           const isNew = this._justJoinedIds.has(p.id);
           const charState = !p.connected ? "fail" : isNew ? "enter" : "idle";
           const charMeta = window.PartyCharacters ? window.PartyCharacters.resolve(p.charId || p.avatar) : null;
           return `
-        <div class="contestant-card ${p.connected ? "" : "offline"} ${isNew ? "just-joined" : ""}" style="--pcol:${p.color}">
+        <div class="contestant-card focusable ${p.connected ? "" : "offline"} ${isNew ? "just-joined" : ""}" tabindex="0" style="--pcol:${p.color}">
           ${p.id === this.adminId ? '<span class="contestant-crown" title="Anfitrión">👑</span>' : ""}
           <div class="contestant-stage-wrap">
             <div class="contestant-spotlight"></div>
-            ${this.renderCharHtml(p, "md", charState)}
+            ${this.renderCharHtml(p, compact ? "sm" : "md", charState)}
           </div>
           <div class="contestant-desk">
             <div class="contestant-name">${this._esc(p.name)}</div>

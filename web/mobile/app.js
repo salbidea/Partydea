@@ -6,7 +6,7 @@
  * - Clean visual game-chip selector for Adding Content & Suggestions
  */
 (function () {
-  const CHAR_IDS = ["char_0", "char_1", "char_2", "char_3", "char_4", "char_5", "char_6", "char_7", "char_8", "char_9", "char_10", "char_11"];
+  const CHAR_IDS = Array.from({ length: 20 }, (_, i) => `char_${i}`);
   const DRAW_COLORS = ["#111827", "#ef4444", "#f97316", "#eab308", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#ffffff"];
 
   const ADD_GAMES = [
@@ -37,7 +37,11 @@
   let ws = null;
   let joined = false;
   let player = null;
-  let selectedCharId = CHAR_IDS[Math.floor(Math.random() * CHAR_IDS.length)];
+  let selectedCharId = localStorage.getItem("partydea_last_char") || CHAR_IDS[Math.floor(Math.random() * CHAR_IDS.length)];
+  let selectedCharConfig = (() => {
+    try { return JSON.parse(localStorage.getItem("partydea_last_char_cfg") || "null") || { skin: "default", shirt: "default", bg: "default", acc: "default" }; }
+    catch (_) { return { skin: "default", shirt: "default", bg: "default", acc: "default" }; }
+  })();
   let playerToken = localStorage.getItem("partydea_player_token") || "";
   let pingTimer = null;
   let currentDrawColor = "#111827";
@@ -98,13 +102,66 @@
       .replace(/"/g, "&quot;");
   }
 
+  function renderCharPreview() {
+    const hero = $("char-preview-hero");
+    const nameEl = $("char-preview-name");
+    if (!hero || !window.PartyCharacters) return;
+    const base = window.PartyCharacters.resolve(selectedCharId);
+    hero.innerHTML = window.PartyCharacters.render(selectedCharId, { size: "md", state: "react", custom: selectedCharConfig });
+    if (nameEl) nameEl.textContent = `${base.badge} ${base.name}`;
+  }
+
+  function renderCustomizerControls() {
+    if (!window.PartyCharacters || !window.PartyCharacters.CUSTOM_OPTS) return;
+    const opts = window.PartyCharacters.CUSTOM_OPTS;
+    const renderSwatches = (elId, list, key) => {
+      const box = $(elId);
+      if (!box) return;
+      box.innerHTML = list.map((o) => `
+        <button type="button" class="cust-dot ${selectedCharConfig[key] === o.id ? "selected" : ""}" data-ckey="${key}" data-cid="${o.id}" title="${esc(o.label)}" style="${o.hex ? `background:${o.hex};` : "background:conic-gradient(#f43f5e,#f59e0b,#10b981,#3b82f6,#f43f5e);"}">
+          ${o.id === "default" ? "★" : ""}
+        </button>
+      `).join("");
+      box.querySelectorAll(".cust-dot").forEach((b) => {
+        b.onclick = () => {
+          selectedCharConfig[b.dataset.ckey] = b.dataset.cid;
+          localStorage.setItem("partydea_last_char_cfg", JSON.stringify(selectedCharConfig));
+          playMobileSound("tap");
+          vibrate(20);
+          renderCustomizerControls();
+          renderCharPreview();
+        };
+      });
+    };
+    renderSwatches("cust-skins", opts.skins, "skin");
+    renderSwatches("cust-shirts", opts.shirts, "shirt");
+    renderSwatches("cust-bgs", opts.bgs, "bg");
+
+    const accBox = $("cust-accs");
+    if (accBox) {
+      accBox.innerHTML = opts.accessories.map((o) => `
+        <button type="button" class="chip-btn ${selectedCharConfig.acc === o.id ? "active" : ""}" data-acc="${o.id}">${esc(o.label)}</button>
+      `).join("");
+      accBox.querySelectorAll("[data-acc]").forEach((b) => {
+        b.onclick = () => {
+          selectedCharConfig.acc = b.dataset.acc;
+          localStorage.setItem("partydea_last_char_cfg", JSON.stringify(selectedCharConfig));
+          playMobileSound("tap");
+          vibrate(20);
+          renderCustomizerControls();
+          renderCharPreview();
+        };
+      });
+    }
+  }
+
   function renderAvatars() {
     const grid = $("avatar-picker");
     const roster = window.PartyCharacters ? window.PartyCharacters.ROSTER : [];
     grid.innerHTML = roster
       .map((ch) => {
         const sel = ch.id === selectedCharId;
-        const svgHtml = window.PartyCharacters.render(ch.id, { size: "sm", state: sel ? "react" : "idle" });
+        const svgHtml = window.PartyCharacters.render(ch.id, { size: "sm", state: sel ? "react" : "idle", custom: sel ? selectedCharConfig : null });
         return `<button type="button" class="av-opt ${sel ? "selected" : ""}" data-av="${ch.id}">
           ${svgHtml}
           <span class="av-name">${esc(ch.name)}</span>
@@ -114,11 +171,15 @@
     grid.querySelectorAll(".av-opt").forEach((btn) => {
       btn.onclick = () => {
         selectedCharId = btn.dataset.av;
+        localStorage.setItem("partydea_last_char", selectedCharId);
         playMobileSound("tap");
         vibrate(25);
         renderAvatars();
+        renderCharPreview();
       };
     });
+    renderCharPreview();
+    renderCustomizerControls();
   }
 
   function connectWS() {
@@ -190,6 +251,7 @@
         id: msg.playerId,
         name: msg.name,
         charId: msg.charId || "char_0",
+        charConfig: msg.charConfig || null,
         avatar: msg.avatar,
         color: msg.color,
         score: msg.score || 0,
@@ -203,7 +265,7 @@
       $("view-join").classList.add("hidden");
       $("view-controller").classList.remove("hidden");
       $("pb-avatar").innerHTML = window.PartyCharacters
-        ? window.PartyCharacters.render(player.charId, { size: "sm", state: "enter", color: player.color, playerId: player.id })
+        ? window.PartyCharacters.render(player.charId, { size: "sm", state: "enter", color: player.color, playerId: player.id, custom: player.charConfig })
         : esc(player.avatar);
       setTimeout(() => {
         if (window.PartyCharacters && player) window.PartyCharacters.triggerState(player.id, "idle", 0);
@@ -271,7 +333,7 @@
         (s) => `
       <button class="reclaim-btn" data-slot="${s.id}">
         <span style="display:flex;align-items:center;gap:8px;">
-          ${window.PartyCharacters ? window.PartyCharacters.render(s.charId || s.avatar, { size: "xs", state: "idle", color: s.color }) : s.avatar}
+          ${window.PartyCharacters ? window.PartyCharacters.render(s.charId || s.avatar, { size: "xs", state: "idle", color: s.color, custom: s.charConfig || null }) : s.avatar}
           <span>#${s.slot} · ${esc(s.name)}</span>
         </span>
         <span>🏆 ${s.wins || 0} → Volver</span>
@@ -375,7 +437,7 @@
 
     if (view === "lobby") {
       const charHero = window.PartyCharacters && player
-        ? window.PartyCharacters.render(player.charId, { size: "lg", state: "idle", color: player.color })
+        ? window.PartyCharacters.render(player.charId, { size: "lg", state: "idle", color: player.color, custom: player.charConfig || null })
         : `<div style="font-size:52px;">🎉</div>`;
       stage.innerHTML = `
         <div class="card" style="text-align:center; padding: 22px 16px;">
@@ -1238,15 +1300,46 @@
   }
 
   function bindStaticEvents() {
+    const btnToggleCust = $("btn-char-custom-toggle");
+    if (btnToggleCust) {
+      btnToggleCust.onclick = () => {
+        const panel = $("char-customizer-panel");
+        const hidden = panel.classList.toggle("hidden");
+        btnToggleCust.classList.toggle("active", !hidden);
+        playMobileSound("tap");
+      };
+    }
+    const btnRand = $("btn-char-random");
+    if (btnRand && window.PartyCharacters) {
+      btnRand.onclick = () => {
+        const opts = window.PartyCharacters.CUSTOM_OPTS;
+        selectedCharId = CHAR_IDS[Math.floor(Math.random() * CHAR_IDS.length)];
+        selectedCharConfig = {
+          skin: opts.skins[Math.floor(Math.random() * opts.skins.length)].id,
+          shirt: opts.shirts[Math.floor(Math.random() * opts.shirts.length)].id,
+          bg: opts.bgs[Math.floor(Math.random() * opts.bgs.length)].id,
+          acc: opts.accessories[Math.floor(Math.random() * opts.accessories.length)].id,
+        };
+        localStorage.setItem("partydea_last_char", selectedCharId);
+        localStorage.setItem("partydea_last_char_cfg", JSON.stringify(selectedCharConfig));
+        playMobileSound("tap");
+        vibrate(35);
+        renderAvatars();
+      };
+    }
+
     $("btn-join").onclick = () => {
       const name = $("input-name").value.trim() || "Jugador";
       localStorage.setItem("partydea_last_name", name);
+      localStorage.setItem("partydea_last_char", selectedCharId);
+      localStorage.setItem("partydea_last_char_cfg", JSON.stringify(selectedCharConfig));
       playMobileSound("tap");
       vibrate(35);
       wsSend({
         type: "join_new",
         name,
         charId: selectedCharId,
+        charConfig: selectedCharConfig,
         avatar: selectedCharId,
         token: playerToken || "tok_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
       });

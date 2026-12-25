@@ -75,8 +75,10 @@
           el.focus({ preventScroll: true });
         } catch (_) {}
       }
-      const blockMode = el.closest(".modes-grid") ? "center" : "nearest";
-      el.scrollIntoView({ block: blockMode, inline: "nearest", behavior: "smooth" });
+      const inScrollList = Boolean(
+        el.closest(".modes-grid, .podium-list, .flip-rank-board, .triv-players-col, .draw-rank-list, .slots-list, .players-grid")
+      );
+      el.scrollIntoView({ block: inScrollList ? "center" : "nearest", inline: "nearest", behavior: "smooth" });
       if (changed && playSound && window.PartyAudio) {
         window.PartyAudio.playMove();
       }

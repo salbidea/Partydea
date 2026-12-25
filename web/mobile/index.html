@@ -33,7 +33,37 @@
       <label class="m-label" for="input-name">Tu apodo</label>
       <input type="text" id="input-name" class="m-input" maxlength="16" placeholder="Ej: Diego, Lucía..." autocomplete="off" />
 
-      <label class="m-label">Elige tu personaje</label>
+      <label class="m-label">Tu personaje (20 avatares + personalización)</label>
+      <div class="char-studio-preview">
+        <div id="char-preview-hero"></div>
+        <div class="char-studio-actions">
+          <strong id="char-preview-name">Rockero</strong>
+          <div class="char-studio-btns">
+            <button type="button" id="btn-char-random" class="chip-btn active">🎲 Aleatorio</button>
+            <button type="button" id="btn-char-custom-toggle" class="chip-btn">🎨 Personalizar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="char-customizer-panel" class="char-custom-panel hidden">
+        <div class="cust-row">
+          <span class="cust-lbl">🧑 Piel</span>
+          <div id="cust-skins" class="cust-swatches"></div>
+        </div>
+        <div class="cust-row">
+          <span class="cust-lbl">👕 Traje</span>
+          <div id="cust-shirts" class="cust-swatches"></div>
+        </div>
+        <div class="cust-row">
+          <span class="cust-lbl">🌈 Fondo</span>
+          <div id="cust-bgs" class="cust-swatches"></div>
+        </div>
+        <div class="cust-row">
+          <span class="cust-lbl">✨ Extra</span>
+          <div id="cust-accs" class="cust-chips"></div>
+        </div>
+      </div>
+
       <div id="avatar-picker" class="avatar-grid"></div>
 
       <button id="btn-join" class="m-btn primary lg">🚀 ¡ENTRAR A LA SALA!</button>
