@@ -18,8 +18,8 @@
       tag: "5 Modos · TV Show",
       supportsDifficulty: true,
       minPlayers: 1,
-      playersLabel: "1–12 jugadores",
-      duration: "6–12 min",
+      playersLabel: "1–24 jugadores",
+      duration: "6–20 min",
       desc: "Concurso clásico estilo PS2: Dedo Más Veloz, Pulsador, Robapuntos, Pasa la Bomba y Apuesta Final.",
       configLabel: "Modo Buzz",
       configOptions: [
@@ -33,21 +33,38 @@
     },
     {
       id: "trivial",
-      name: "Trivial",
+      name: "Preguntados",
       icon: "🎡",
-      accent: "#3b82f6",
-      tag: "6 Categorías · Ruleta",
+      accent: "#ec4899",
+      tag: "Ruleta · Coronas · Duelos",
       supportsDifficulty: true,
       minPlayers: 1,
-      playersLabel: "1–12 jugadores",
+      playersLabel: "1–24 jugadores",
       duration: "8–20 min",
-      desc: "Estilo Preguntados con ruleta de 6 categorías: Deportes, Entretenimiento, Historia y Arte, Ciencia, Geografía y Cultura.",
-      configLabel: "Modo Trivial",
+      desc: "Ruleta justa de 7 casillas, barra de 3 aciertos para Corona y Duelos de 3 preguntas para robar coronas a rivales.",
+      configLabel: "Modo",
       configOptions: [
-        { value: "crowns6", label: "👑 Preguntados (6 Coronas · Turnos)" },
+        { value: "crowns6", label: "👑 Preguntados Clásico (6 Coronas)" },
         { value: "crowns4", label: "👑 Preguntados Exprés (4 Coronas)" },
-        { value: "party12", label: "⚡ Trivial Fiesta (Todos · 12 rondas)" },
-        { value: "party24", label: "🏆 Trivial Largo (Todos · 24 rondas)" },
+        { value: "party12", label: "⚡ Fiesta Todos (12 rondas)" },
+        { value: "party24", label: "🏆 Fiesta Largo (24 rondas)" },
+      ],
+    },
+    {
+      id: "trivial_tablero",
+      name: "Trivial Tablero",
+      icon: "🎲",
+      accent: "#3b82f6",
+      tag: "Tablero Real · Quesitos",
+      supportsDifficulty: true,
+      minPlayers: 1,
+      playersLabel: "1–24 jugadores",
+      duration: "15–35 min",
+      desc: "El Trivial Pursuit real con tablero circular, dado 1–6, 6 radios, casillas de volver a tirar, 6 quesitos y final en el centro.",
+      configLabel: "Partida",
+      configOptions: [
+        { value: "classic6", label: "🧀 Clásico (6 Quesitos + Centro)" },
+        { value: "express4", label: "⚡ Rápido (4 Quesitos + Centro)" },
       ],
     },
     {
@@ -59,7 +76,7 @@
       supportsDifficulty: true,
       supportsImpostorConfig: true,
       minPlayers: 3,
-      playersLabel: "3–12 jugadores",
+      playersLabel: "3–24 jugadores",
       duration: "5–15 min",
       desc: "Varias rondas de pistas y expulsiones. Los Impostores ganan si igualan a los supervivientes.",
       configLabel: "Impostores",
@@ -78,7 +95,7 @@
       tag: "Risas · Votación",
       supportsDifficulty: false,
       minPlayers: 2,
-      playersLabel: "2–12 jugadores",
+      playersLabel: "2–24 jugadores",
       duration: "5–10 min",
       desc: "Señala en secreto desde tu móvil a quien encaje mejor con la frase. ¡Gana quien acierte la mayoría!",
       configLabel: "Rondas",
@@ -97,7 +114,7 @@
       supportsDifficulty: false,
       supportsPuebloConfig: true,
       minPlayers: 3,
-      playersLabel: "3–12 jugadores",
+      playersLabel: "3–24 jugadores",
       duration: "10–20 min",
       desc: "Noche por fases en vivo: primero Lobos, luego Vidente y Médico. Roles y nº de lobos configurables.",
       configLabel: "Lobos",
@@ -115,7 +132,7 @@
       tag: "Dibujo en vivo",
       supportsDifficulty: true,
       minPlayers: 1,
-      playersLabel: "1–12 jugadores",
+      playersLabel: "1–24 jugadores",
       duration: "8–15 min",
       desc: "Dibuja en tu móvil y tus trazos salen en vivo en la TV, o juega al Teléfono Roto estilo Gartic.",
       configLabel: "Variante",
@@ -132,7 +149,7 @@
       tag: "Mayoría · Vaca Rosa",
       supportsDifficulty: false,
       minPlayers: 3,
-      playersLabel: "3–12 jugadores",
+      playersLabel: "3–24 jugadores",
       duration: "6–12 min",
       desc: "¡Piensa como el rebaño! Responde lo mismo que la mayoría para puntuar y evita quedarte solo con la Vaca Rosa.",
       configLabel: "Objetivo",
@@ -150,7 +167,7 @@
       tag: "Equipos · Tablero 5×5",
       supportsDifficulty: false,
       minPlayers: 4,
-      playersLabel: "4–12 jugadores",
+      playersLabel: "4–24 jugadores",
       duration: "10–20 min",
       desc: "Tablero de 25 palabras (9 vs 8 + 1 negra 💀). Cada Jefe de Espías ve los colores en su móvil y da pistas.",
       configLabel: "Equipos",
@@ -168,7 +185,7 @@
       supportsDifficulty: true,
       extra: true,
       minPlayers: 1,
-      playersLabel: "1–12 jugadores",
+      playersLabel: "1–24 jugadores",
       duration: "8–15 min",
       desc: "Mezcla frenética de rondas cortas: Buzz, Más Probable, Mini-Pinturillo y Dedos de Rayo.",
       configLabel: "Rondas Mix",
@@ -187,7 +204,7 @@
       supportsDifficulty: false,
       extra: true,
       minPlayers: 2,
-      playersLabel: "2–12 jugadores",
+      playersLabel: "2–24 jugadores",
       duration: "Sin límite",
       desc: "Yo Nunca, Verdad o Trago, Más Probable y pulsadores de reflejos pensados para calentar la previa.",
       configLabel: "Intensidad",
@@ -206,6 +223,10 @@
     { id: "ciencia",         name: "Ciencia",                      short: "Ciencia",    icon: "🔬", color: "#10b981" },
     { id: "geografia",       name: "Geografía",                    short: "Geografía",  icon: "🌍", color: "#3b82f6" },
     { id: "cultura",         name: "Cultura General",              short: "Cultura",    icon: "🧠", color: "#8b5cf6" },
+  ];
+  const PREG_WHEEL_SLOTS = [
+    ...TRIVIAL_CATS,
+    { id: "crown_special", name: "¡CORONA ESPECIAL!", short: "Corona", icon: "👑", color: "#fbbf24" },
   ];
 
   const BUZZ_ROUND_META = {
@@ -334,7 +355,7 @@
       this.gameId = gameId;
       this.configValue = configValue;
       this.lobbyOpts = lobbyOpts || {};
-      const diffs = lobbyOpts.difficulties || [1, 2, 3];
+      const diffs = lobbyOpts.difficulties || [1, 2, 3, 4];
       this.round = 0;
       this.state = { diffs, winsAwarded: false };
       this.stageEl = document.getElementById("game-stage");
@@ -385,6 +406,8 @@
         this.nextBuzzRound();
       } else if (gameId === "trivial") {
         this.startTrivial(configValue || "crowns6", diffs);
+      } else if (gameId === "trivial_tablero") {
+        this.startTrivialBoard(configValue || "classic6", diffs);
       } else if (gameId === "impostor") {
         this.state.deck = window.PartyContent.getPool("impostor", diffs);
         this.startImpostorMatch(configValue);
@@ -686,6 +709,9 @@
         else if (this.phase === "CN_GUESS") this._passCodenamesTurn();
         else if (this.phase === "TRIV_QUESTION") this.revealTrivialQuestion();
         else if (this.phase === "TRIV_WHEEL") this.spinTrivialWheel();
+        else if (this.phase === "TRIV_DUEL_Q") this._resolveDuelQuestion();
+        else if (this.phase === "TP_ROLL") this.rollTrivialDice();
+        else if (this.phase === "TP_QUESTION") this.revealTPQuestion();
       }
     }
 
@@ -700,6 +726,7 @@
       const effMode = this.getEffectiveMode();
       if (effMode === "buzz") this._onBuzzAction(player, msg);
       else if (effMode === "trivial") this._onTrivialAction(player, msg);
+      else if (effMode === "trivial_tablero") this._onTPAction(player, msg);
       else if (effMode === "impostor") this._onImpostorAction(player, msg);
       else if (effMode === "most_likely") this._onMostLikelyAction(player, msg);
       else if (effMode === "pueblo_duerme") this._onPuebloAction(player, msg);
@@ -782,6 +809,7 @@
 
       if (effMode === "trivial") {
         const myCrowns = (this.state.crowns && this.state.crowns[player.id]) || [];
+        const myMeter = (this.state.crownMeter && this.state.crownMeter[player.id]) || 0;
         const isParty = this.state.trivParty;
         const activeP = this.host.getActivePlayers()[this.state.turnIdx || 0];
         const isMyTurn = isParty || (activeP && activeP.id === player.id);
@@ -790,8 +818,10 @@
           if (isMyTurn && !this.state.spinning) {
             return {
               view: "trivial_spin",
-              title: "🎡 ¡Tu turno en la Ruleta!",
-              subtitle: isParty ? "Pulsa para girar la ruleta del grupo" : `Tienes ${myCrowns.length} / ${this.state.targetCrowns} coronas`,
+              title: "🎡 ¡Tu turno en Preguntados!",
+              subtitle: isParty
+                ? "Pulsa para girar la ruleta del grupo"
+                : `Coronas: ${myCrowns.length}/${this.state.targetCrowns} · Barra Corona: ${myMeter}/3 ⭐`,
               crowns: myCrowns,
               targetCrowns: this.state.targetCrowns || 6,
             };
@@ -803,6 +833,54 @@
           };
         }
 
+        if (this.phase === "TRIV_CROWN_CHOICE") {
+          if (!isMyTurn) {
+            return {
+              view: "waiting",
+              title: `👑 ¡${activeP ? activeP.name : "..."} va a por CORONA!`,
+              subtitle: "Puede elegir Corona o RETARTE en un duelo...",
+            };
+          }
+          const missing = TRIVIAL_CATS.filter((c) => !myCrowns.includes(c.id));
+          const stealOptions = [];
+          this.host.getActivePlayers().forEach((opp) => {
+            if (opp.id === player.id) return;
+            const oppCrowns = (this.state.crowns && this.state.crowns[opp.id]) || [];
+            oppCrowns.forEach((cid) => {
+              if (!myCrowns.includes(cid)) {
+                const cat = TRIVIAL_CATS.find((c) => c.id === cid);
+                if (cat) stealOptions.push({ targetId: opp.id, targetName: opp.name, targetAvatar: opp.avatar, catId: cid, catName: cat.short, catIcon: cat.icon, catColor: cat.color });
+              }
+            });
+          });
+          return {
+            view: "preg_crown_choice",
+            missing: missing.map((c) => ({ id: c.id, name: c.name, icon: c.icon, color: c.color })),
+            steals: stealOptions,
+          };
+        }
+
+        if (this.phase === "TRIV_DUEL_Q") {
+          const d = this.state.duel;
+          const isFighter = d && (player.id === d.challengerId || player.id === d.defenderId);
+          if (!isFighter) {
+            return { view: "waiting", title: "⚔️ ¡DUELO POR CORONA EN CURSO!", subtitle: "Mira la batalla en la TV" };
+          }
+          if (d.answers && d.answers[player.id] !== undefined) {
+            return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando al rival del duelo..." };
+          }
+          const cat = this.state.currentCat || TRIVIAL_CATS[0];
+          return {
+            view: "trivial_options",
+            catName: `⚔️ DUELO (${d.qIdx}/3) · ${cat.short}`,
+            catIcon: cat.icon,
+            catColor: "#ef4444",
+            question: this.state.currentQ ? this.state.currentQ.q : "",
+            options: this.state.currentQ ? this.state.currentQ.options : [],
+            crowns: myCrowns,
+          };
+        }
+
         if (this.phase === "TRIV_QUESTION") {
           const cat = this.state.currentCat || TRIVIAL_CATS[0];
           const q = this.state.currentQ;
@@ -810,7 +888,7 @@
             return {
               view: "waiting",
               title: `${cat.icon} Responde ${activeP ? activeP.name : "..."}`,
-              subtitle: `${cat.name} · Mira la TV`,
+              subtitle: `${this.state.isCrownMatch ? "👑 ¡JUGANDO POR CORONA! · " : ""}${cat.name}`,
             };
           }
           if (this.state.trivAnswers && this.state.trivAnswers[player.id] !== undefined) {
@@ -818,7 +896,7 @@
           }
           return {
             view: "trivial_options",
-            catName: cat.name,
+            catName: (this.state.isCrownMatch ? "👑 POR CORONA · " : "") + cat.name,
             catIcon: cat.icon,
             catColor: cat.color,
             question: q ? q.q : "",
@@ -826,7 +904,65 @@
             crowns: myCrowns,
           };
         }
-        return { view: "waiting", title: "🎡 Trivial", subtitle: "Mira la pantalla de la TV" };
+        return { view: "waiting", title: "🎡 Preguntados", subtitle: "Mira la pantalla de la TV" };
+      }
+
+      if (effMode === "trivial_tablero") {
+        const myWedges = (this.state.tpWedges && this.state.tpWedges[player.id]) || [];
+        const activeP = this.host.getActivePlayers()[this.state.tpTurnIdx || 0];
+        const isMyTurn = activeP && activeP.id === player.id;
+
+        if (this.phase === "TP_ROLL") {
+          if (isMyTurn && !this.state.tpRolling) {
+            return {
+              view: "tp_roll",
+              title: "🎲 ¡Tu turno en el Trivial!",
+              subtitle: myWedges.length >= this.state.tpTargetWedges
+                ? "¡Tienes todos los quesitos! Llega al ⭐ CENTRO para ganar"
+                : `Tienes ${myWedges.length} / ${this.state.tpTargetWedges} quesitos`,
+              wedges: myWedges,
+            };
+          }
+          return {
+            view: "waiting",
+            title: this.state.tpRolling ? "🎲 Tirando el dado..." : `🎲 Turno de ${activeP ? activeP.name : "..."}`,
+            subtitle: "Mira el tablero en la TV",
+          };
+        }
+
+        if (this.phase === "TP_MOVE") {
+          if (!isMyTurn) {
+            return { view: "waiting", title: `🎲 ${activeP ? activeP.name : "..."} sacó un ${this.state.tpDice}`, subtitle: "Eligiendo casilla en el tablero..." };
+          }
+          return {
+            view: "tp_move",
+            dice: this.state.tpDice,
+            moves: this.state.tpValidMoves || [],
+          };
+        }
+
+        if (this.phase === "TP_QUESTION") {
+          const cat = this.state.currentCat || TRIVIAL_CATS[0];
+          const q = this.state.currentQ;
+          if (!isMyTurn) {
+            return {
+              view: "waiting",
+              title: `${cat.icon} Responde ${activeP ? activeP.name : "..."}`,
+              subtitle: this.state.tpIsFinal ? "⭐ ¡PREGUNTA FINAL DEL TRIVIAL!" : this.state.tpIsHQ ? `🧀 ¡JUGANDO POR QUESITO DE ${cat.short.toUpperCase()}!` : cat.name,
+            };
+          }
+          return {
+            view: "trivial_options",
+            catName: (this.state.tpIsFinal ? "⭐ FINAL · " : this.state.tpIsHQ ? "🧀 QUESITO · " : "") + cat.name,
+            catIcon: cat.icon,
+            catColor: cat.color,
+            question: q ? q.q : "",
+            options: q ? q.options : [],
+            crowns: myWedges,
+          };
+        }
+
+        return { view: "waiting", title: "🎲 Trivial Tablero", subtitle: "Mira el tablero en la TV" };
       }
 
       if (effMode === "impostor") {
@@ -1787,7 +1923,7 @@
       else this.nextBuzzRound();
     }
 
-    // ==================== 1B. TRIVIAL PREGUNTADOS (6 CATEGORÍAS + RULETA + CORONAS) ====================
+    // ==================== 1B. PREGUNTADOS (RULETA JUSTA 7 CASILLAS + BARRA 3 CORONA + DUELOS) ====================
     _classifyBuzzToTrivialCat(item) {
       if (item.trivCat) return item.trivCat;
       const c = normalizeText(item.cat || "");
@@ -1815,11 +1951,9 @@
         if (decks[catId]) decks[catId].push({ ...item, trivCat: catId });
       };
 
-      // 1. Dedicated 360 Trivial questions + custom trivial questions first!
       const dedicated = window.PartyContent.getPool("trivial", diffs);
       dedicated.forEach((item) => addItem(item, item.trivCat || "cultura"));
 
-      // 2. Supplement with matching Buzz questions so every category has 120–300+ unique questions!
       const buzzPool = window.PartyContent.getPool("buzz", diffs);
       buzzPool.forEach((item) => addItem(item, this._classifyBuzzToTrivialCat(item)));
 
@@ -1846,7 +1980,7 @@
       };
     }
 
-    startTrivial(mode = "crowns6", diffs = [1, 2, 3]) {
+    startTrivial(mode = "crowns6", diffs = [1, 2, 3, 4]) {
       this.state.trivMode = mode;
       this.state.trivParty = mode === "party12" || mode === "party24";
       this.state.targetCrowns = mode === "crowns4" ? 4 : 6;
@@ -1856,26 +1990,33 @@
       this.state.streak = 0;
       this.state.wheelAngle = 0;
       this.state.spinning = false;
+      this.state.isCrownMatch = false;
       this.state.crowns = {};
-      this.host.getActivePlayers().forEach((p) => (this.state.crowns[p.id] = []));
+      this.state.crownMeter = {};
+      this.host.getActivePlayers().forEach((p) => {
+        this.state.crowns[p.id] = [];
+        this.state.crownMeter[p.id] = 0;
+      });
       this.showTrivialWheel();
     }
 
     _renderWheelSvg() {
-      // 6 equal 60-degree wedges centered so index i starts at i*60 deg (top pointer = 0 deg)
-      const slices = TRIVIAL_CATS.map((cat, i) => {
-        const a0 = ((i * 60 - 90) * Math.PI) / 180;
-        const a1 = (((i + 1) * 60 - 90) * Math.PI) / 180;
+      const slots = this.state.trivParty ? TRIVIAL_CATS : PREG_WHEEL_SLOTS;
+      const n = slots.length;
+      const stepDeg = 360 / n;
+      const slices = slots.map((slot, i) => {
+        const a0 = ((i * stepDeg - 90) * Math.PI) / 180;
+        const a1 = (((i + 1) * stepDeg - 90) * Math.PI) / 180;
         const x0 = (100 + 92 * Math.cos(a0)).toFixed(2);
         const y0 = (100 + 92 * Math.sin(a0)).toFixed(2);
         const x1 = (100 + 92 * Math.cos(a1)).toFixed(2);
         const y1 = (100 + 92 * Math.sin(a1)).toFixed(2);
-        const mid = ((i * 60 + 30 - 90) * Math.PI) / 180;
-        const ix = (100 + 58 * Math.cos(mid)).toFixed(2);
-        const iy = (100 + 58 * Math.sin(mid) + 8).toFixed(2);
+        const mid = ((i * stepDeg + stepDeg / 2 - 90) * Math.PI) / 180;
+        const ix = (100 + 60 * Math.cos(mid)).toFixed(2);
+        const iy = (100 + 60 * Math.sin(mid) + 7).toFixed(2);
         return `
-          <path d="M100,100 L${x0},${y0} A92,92 0 0,1 ${x1},${y1} Z" fill="${cat.color}" stroke="#071130" stroke-width="2.5"/>
-          <text x="${ix}" y="${iy}" text-anchor="middle" font-size="22">${cat.icon}</text>
+          <path d="M100,100 L${x0},${y0} A92,92 0 0,1 ${x1},${y1} Z" fill="${slot.color}" stroke="#071130" stroke-width="2.4"/>
+          <text x="${ix}" y="${iy}" text-anchor="middle" font-size="${n === 7 ? 20 : 22}">${slot.icon}</text>
         `;
       }).join("");
       return `
@@ -1884,7 +2025,7 @@
           <svg id="triv-wheel-svg" class="triv-wheel-svg" viewBox="0 0 200 200" style="transform:rotate(${this.state.wheelAngle || 0}deg)">
             ${slices}
             <circle cx="100" cy="100" r="24" fill="#071130" stroke="#fbbf24" stroke-width="4"/>
-            <text x="100" y="106" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="900">GIRAR</text>
+            <text x="100" y="105" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="900">GIRAR</text>
           </svg>
         </div>
       `;
@@ -1892,18 +2033,22 @@
 
     _renderCrownsStrip() {
       const players = this.host.getActivePlayers();
-      const activeP = players[this.state.turnIdx || 0];
+      const activeP = players[(this.state.turnIdx || 0) % players.length];
       return `
         <div class="triv-players-col">
           ${players
             .map((p) => {
               const owned = (this.state.crowns && this.state.crowns[p.id]) || [];
+              const meter = (this.state.crownMeter && this.state.crownMeter[p.id]) || 0;
               const isTurn = !this.state.trivParty && activeP && activeP.id === p.id;
               return `
                 <div class="triv-p-row ${isTurn ? "active-turn" : ""}" style="--pcol:${p.color}">
                   ${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", isTurn ? "react" : "idle") : p.avatar}
                   <div class="triv-p-info">
-                    <div class="triv-p-name">${isTurn ? "▶ " : ""}${escapeHtml(p.name)} <span class="triv-p-pts">${p.score} pts</span></div>
+                    <div class="triv-p-name">
+                      <span>${isTurn ? "▶ " : ""}${escapeHtml(p.name)}</span>
+                      <span class="triv-p-pts">${!this.state.trivParty ? `⭐ ${meter}/3 · ` : ""}${p.score} pts</span>
+                    </div>
                     <div class="triv-crown-dots">
                       ${TRIVIAL_CATS.map((c) => {
                         const has = owned.includes(c.id);
@@ -1927,31 +2072,41 @@
       }
       this.phase = "TRIV_WHEEL";
       this.state.spinning = false;
+      this.state.isCrownMatch = false;
       const players = this.host.getActivePlayers();
       const activeP = players[this.state.turnIdx % players.length] || players[0];
+      const meter = (this.state.crownMeter && this.state.crownMeter[activeP.id]) || 0;
 
       this.setRoundBadge(
         this.state.trivParty
           ? `Ronda ${this.round + 1} / ${this.maxRounds} · Todos responden`
-          : `Turno de ${activeP.name} · Meta: ${this.state.targetCrowns} 👑`
+          : `Turno: ${activeP.name} · Barra Corona: ${meter}/3 ⭐ · Meta: ${this.state.targetCrowns} 👑`
       );
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
 
       this.stageEl.innerHTML = `
         <div class="game-card triv-wheel-stage">
           <div class="triv-wheel-left">
-            <div class="pill-badge">${this.state.trivParty ? "🎡 RULETA PARA TODOS" : `🎡 TURNO DE ${escapeHtml(activeP.name).toUpperCase()}${this.state.streak >= 2 ? ` · 🔥 RACHA ×${this.state.streak}` : ""}`}</div>
+            <div class="pill-badge">${this.state.trivParty ? "🎡 RULETA PARA TODOS" : `🎡 TURNO DE ${escapeHtml(activeP.name).toUpperCase()}`}</div>
+            ${!this.state.trivParty ? `
+              <div class="triv-meter-bar">
+                <span class="triv-meter-lbl">Barra Corona:</span>
+                ${[1, 2, 3].map((i) => `<span class="triv-meter-pip ${meter >= i ? "filled" : ""}">${meter >= i ? "⭐" : "☆"}</span>`).join("")}
+                <span class="triv-meter-crown">👑</span>
+              </div>
+            ` : ""}
             ${this._renderWheelSvg()}
             <div class="triv-wheel-status" id="triv-wheel-status">
-              ${this.state.trivParty ? "Pulsa GIRAR para elegir la categoría de esta ronda" : `${activeP.avatar} ${escapeHtml(activeP.name)}, gira la ruleta desde tu móvil o la TV`}
+              ${this.state.trivParty ? "Pulsa GIRAR para elegir la categoría de esta ronda" : `${activeP.avatar} ${escapeHtml(activeP.name)}, gira la ruleta (100% aleatoria · 3 aciertos o 👑 = Corona/Duelo)`}
             </div>
-            <div class="stage-actions" style="margin-top:0.2rem;">
+            <div class="stage-actions" style="margin-top:0.15rem;">
               <button class="tv-btn primary focusable" id="btn-triv-spin" data-autofocus="true">🎡 ¡Girar Ruleta!</button>
             </div>
           </div>
           <div class="triv-wheel-right">
             <div class="triv-legend">
               ${TRIVIAL_CATS.map((c) => `<span class="triv-leg-chip" style="--ccol:${c.color}">${c.icon} ${c.short}</span>`).join("")}
+              ${!this.state.trivParty ? `<span class="triv-leg-chip" style="--ccol:#f59e0b">👑 Corona</span>` : ""}
             </div>
             ${this._renderCrownsStrip()}
           </div>
@@ -1962,7 +2117,6 @@
       document.getElementById("btn-triv-spin").onclick = () => this.spinTrivialWheel();
       window.PartyDPad.setScope("#screen-game", true);
 
-      // Auto-spin if party mode or active player is a Bot
       if (this.state.trivParty) {
         this.scheduleBot(1600, () => {
           if (this.phase === "TRIV_WHEEL" && !this.state.spinning) this.spinTrivialWheel();
@@ -1981,27 +2135,18 @@
       const btn = document.getElementById("btn-triv-spin");
       if (btn) btn.disabled = true;
 
-      const players = this.host.getActivePlayers();
-      const activeP = players[this.state.turnIdx % players.length] || players[0];
-      const owned = (this.state.crowns && this.state.crowns[activeP.id]) || [];
+      // 100% FAIR UNIFORM RANDOM SPIN — ZERO BIAS!
+      const slots = this.state.trivParty ? TRIVIAL_CATS : PREG_WHEEL_SLOTS;
+      const n = slots.length;
+      const stepDeg = 360 / n;
+      const slotIdx = Math.floor(Math.random() * n);
+      const chosenSlot = slots[slotIdx];
 
-      // Choose landing category (in Crowns mode, gently favor categories player still lacks!)
-      const missing = TRIVIAL_CATS.filter((c) => !owned.includes(c.id));
-      let chosenCat;
-      if (!this.state.trivParty && missing.length > 0 && Math.random() < 0.75) {
-        chosenCat = missing[Math.floor(Math.random() * missing.length)];
-      } else {
-        chosenCat = TRIVIAL_CATS[Math.floor(Math.random() * TRIVIAL_CATS.length)];
-      }
-
-      const catIdx = TRIVIAL_CATS.findIndex((c) => c.id === chosenCat.id);
-      // Wedge i spans [i*60, (i+1)*60] clockwise from top -> to land wedge center under top pointer (0 deg), rotate to (360 - (i*60 + 30))
-      const targetMod = (360 - (catIdx * 60 + 30) + 360) % 360;
+      const targetMod = (360 - (slotIdx * stepDeg + stepDeg / 2) + 360) % 360;
       const curMod = ((this.state.wheelAngle || 0) % 360 + 360) % 360;
       const deltaMod = (targetMod - curMod + 360) % 360;
-      const jitter = Math.floor(Math.random() * 24) - 12;
+      const jitter = Math.floor(Math.random() * 18) - 9;
       this.state.wheelAngle = (this.state.wheelAngle || 0) + 360 * 4 + deltaMod + jitter;
-      this.state.currentCat = chosenCat;
 
       const svg = document.getElementById("triv-wheel-svg");
       if (svg) {
@@ -2011,7 +2156,6 @@
       const st = document.getElementById("triv-wheel-status");
       if (st) st.textContent = "🎡 ¡Girando...!";
 
-      // Realistic roulette tick sounds slowing down!
       [0, 120, 250, 400, 580, 790, 1040, 1340, 1680, 2050].forEach((ms) => {
         this.scheduleBot(ms, () => { if (window.PartyAudio) window.PartyAudio.playTick(false); });
       });
@@ -2020,20 +2164,272 @@
       this.transitionTimer = setTimeout(() => {
         if (!this.active) return;
         if (window.PartyAudio) window.PartyAudio.playSelect();
-        if (window.PartyFX) window.PartyFX.burst(28, 0.34, 0.48, [chosenCat.color, "#ffd23f", "#ffffff"]);
+        if (window.PartyFX) window.PartyFX.burst(chosenSlot.id === "crown_special" ? 55 : 28, 0.34, 0.48, [chosenSlot.color, "#ffd23f", "#ffffff"]);
         const st2 = document.getElementById("triv-wheel-status");
-        if (st2) st2.innerHTML = `<strong style="color:${chosenCat.color};font-size:1.15rem;">${chosenCat.icon} ¡${escapeHtml(chosenCat.name.toUpperCase())}!</strong>`;
+        if (st2) st2.innerHTML = `<strong style="color:${chosenSlot.color};font-size:1.15rem;">${chosenSlot.icon} ¡${escapeHtml(chosenSlot.name.toUpperCase())}!</strong>`;
         this.transitionTimer = setTimeout(() => {
-          if (this.active) this.startTrivialQuestion(chosenCat);
+          if (!this.active) return;
+          if (chosenSlot.id === "crown_special") {
+            this.showPregCrownChoice("¡CAYÓ EN LA CASILLA 👑 CORONA!");
+          } else {
+            this.startTrivialQuestion(chosenSlot, false);
+          }
         }, 1050);
       }, 2400);
     }
 
-    startTrivialQuestion(cat) {
+    showPregCrownChoice(reason = "¡3 ACIERTOS SEGUIDOS! BARRA DE CORONA LLENA") {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "TRIV_CROWN_CHOICE";
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.turnIdx % players.length] || players[0];
+      const myCrowns = (this.state.crowns && this.state.crowns[activeP.id]) || [];
+      const missing = TRIVIAL_CATS.filter((c) => !myCrowns.includes(c.id));
+
+      const steals = [];
+      players.forEach((opp) => {
+        if (opp.id === activeP.id) return;
+        const oppCrowns = (this.state.crowns && this.state.crowns[opp.id]) || [];
+        oppCrowns.forEach((cid) => {
+          if (!myCrowns.includes(cid)) {
+            const cat = TRIVIAL_CATS.find((c) => c.id === cid);
+            if (cat) steals.push({ opp, cat });
+          }
+        });
+      });
+
+      this.setRoundBadge(`👑 Decisión de Corona · ${activeP.name}`);
+      if (window.PartyAudio) window.PartyAudio.playSelect();
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage ps2-marquee-card">
+          <div class="pill-badge">👑 ${escapeHtml(reason)}</div>
+          <h2 class="stage-title">${activeP.avatar} ${escapeHtml(activeP.name)}: ¡ELIGE TU JUGADA!</h2>
+          <p class="stage-sub">Responde 1 pregunta para ganar una Corona nueva, o <strong>RETA a un rival a un DUELO de 3 preguntas</strong> para robarle una Corona.</p>
+
+          <div class="preg-choice-cols">
+            <div class="preg-choice-box">
+              <h3>👑 Ir a por Corona (1 pregunta)</h3>
+              <div class="preg-cat-grid">
+                ${missing.map((c, idx) => `
+                  <button class="tv-btn focusable preg-pick-btn" data-pick-cat="${c.id}" ${idx === 0 ? 'data-autofocus="true"' : ""} style="border-color:${c.color};background:linear-gradient(135deg,${c.color}cc,#0f2156);">
+                    ${c.icon} ${escapeHtml(c.short)}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            ${steals.length > 0 ? `
+              <div class="preg-choice-box duel-box">
+                <h3>⚔️ Retar a Duelo (Robar Corona)</h3>
+                <div class="preg-steal-list">
+                  ${steals.slice(0, 6).map((s) => `
+                    <button class="tv-btn danger focusable preg-duel-btn" data-target-id="${s.opp.id}" data-cat-id="${s.cat.id}">
+                      ⚔️ ${escapeHtml(s.opp.name)} (${s.cat.icon} ${escapeHtml(s.cat.short)})
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            ` : `
+              <div class="preg-choice-box duel-box muted-box">
+                <h3>⚔️ Duelo de Robo</h3>
+                <p class="small-muted">Aún ningún rival tiene coronas que te falten para retarles.</p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      this.stageEl.querySelectorAll("[data-pick-cat]").forEach((b) => {
+        b.onclick = () => {
+          const cat = TRIVIAL_CATS.find((c) => c.id === b.dataset.pickCat);
+          if (cat) this.startTrivialQuestion(cat, true);
+        };
+      });
+      this.stageEl.querySelectorAll("[data-target-id]").forEach((b) => {
+        b.onclick = () => this.startPregDuel(activeP.id, b.dataset.targetId, b.dataset.catId);
+      });
+      window.PartyDPad.setScope("#screen-game", true);
+
+      if (activeP.bot) {
+        this.scheduleBot(2200, () => {
+          if (this.phase !== "TRIV_CROWN_CHOICE") return;
+          if (steals.length > 0 && Math.random() < 0.45) {
+            const pick = steals[Math.floor(Math.random() * steals.length)];
+            this.startPregDuel(activeP.id, pick.opp.id, pick.cat.id);
+          } else if (missing[0]) {
+            const cat = missing[Math.floor(Math.random() * missing.length)];
+            this.startTrivialQuestion(cat, true);
+          }
+        });
+      }
+    }
+
+    startPregDuel(challengerId, defenderId, catId) {
+      this.clearTimers();
+      const ch = this.host.getPlayerById(challengerId);
+      const df = this.host.getPlayerById(defenderId);
+      const cat = TRIVIAL_CATS.find((c) => c.id === catId) || TRIVIAL_CATS[0];
+      if (!ch || !df) return this.showTrivialWheel();
+
+      this.state.duel = {
+        challengerId,
+        defenderId,
+        cat,
+        qIdx: 0,
+        scores: { [challengerId]: 0, [defenderId]: 0 },
+        totalMs: { [challengerId]: 0, [defenderId]: 0 },
+        answers: {},
+      };
+      if (window.PartyAudio) window.PartyAudio.playBuzz();
+      if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.3)");
+      this._launchDuelQuestion();
+    }
+
+    _launchDuelQuestion() {
+      this.clearTimers();
+      const d = this.state.duel;
+      d.qIdx++;
+      d.answers = {};
+      const qCat = d.qIdx === 3 ? d.cat : TRIVIAL_CATS[Math.floor(Math.random() * TRIVIAL_CATS.length)];
+      this.state.currentCat = qCat;
+      this.state.currentQ = this._pullTrivialQuestion(qCat.id);
+      this.state.openedAt = performance.now();
+      this.phase = "TRIV_DUEL_Q";
+
+      const ch = this.host.getPlayerById(d.challengerId);
+      const df = this.host.getPlayerById(d.defenderId);
+      const q = this.state.currentQ;
+      const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const letters = ["A", "B", "C", "D"];
+
+      this.setRoundBadge(`⚔️ DUELO ${d.qIdx}/3 · Por ${d.cat.icon} ${d.cat.short}`);
+      this.stageEl.innerHTML = `
+        <div class="game-card buzz-stage bomb-card">
+          <div class="triv-duel-bar">
+            <div class="duel-fighter">
+              ${this.host.renderCharHtml ? this.host.renderCharHtml(ch, "xs", "react") : ch.avatar}
+              <strong>${escapeHtml(ch.name)}</strong>
+              <span class="duel-score">${d.scores[ch.id]}</span>
+            </div>
+            <div class="duel-vs">⚔️ DUELO ${d.qIdx}/3<br/><small>Por ${d.cat.icon} ${escapeHtml(d.cat.short)}</small></div>
+            <div class="duel-fighter">
+              <span class="duel-score">${d.scores[df.id]}</span>
+              <strong>${escapeHtml(df.name)}</strong>
+              ${this.host.renderCharHtml ? this.host.renderCharHtml(df, "xs", "react") : df.avatar}
+            </div>
+          </div>
+          <div class="buzz-top-pills">
+            <span class="pill-badge" style="background:${qCat.color};color:#fff;">${qCat.icon} ${escapeHtml(qCat.name)}</span>
+            <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
+          </div>
+          <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
+          <div class="buzz-options-grid">
+            ${q.options.map((opt, idx) => `<div class="buzz-opt opt-stagger ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${letters[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+          </div>
+          <div class="buzz-banner" id="duel-progress">⚔️ Responden ${escapeHtml(ch.name)} y ${escapeHtml(df.name)} (0/2)</div>
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      [ch, df].filter((p) => p && p.bot).forEach((bot) => {
+        this.scheduleBot(1900 + Math.random() * 2800, () => {
+          if (this.phase === "TRIV_DUEL_Q" && d.answers[bot.id] === undefined) {
+            const pick = Math.random() < 0.62 ? q.answer : Math.floor(Math.random() * 4);
+            this._onTrivialAction(bot, { action: "option", index: pick });
+          }
+        });
+      });
+
+      this.startTimer(this.scaledSec(15), (t) => this.setTimerBadge(t), () => this._resolveDuelQuestion(), true);
+    }
+
+    _resolveDuelQuestion() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const d = this.state.duel;
+      const q = this.state.currentQ;
+      const ch = this.host.getPlayerById(d.challengerId);
+      const df = this.host.getPlayerById(d.defenderId);
+
+      [ch, df].forEach((p) => {
+        const a = d.answers[p.id];
+        if (a && a.index === q.answer) {
+          d.scores[p.id]++;
+          d.totalMs[p.id] += a.ms;
+        } else {
+          d.totalMs[p.id] += 15000;
+        }
+      });
+
+      if (d.qIdx < 3) {
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+        const prog = document.getElementById("duel-progress");
+        if (prog) prog.textContent = `✅ Correcta: ${q.options[q.answer]} · Marcador: ${ch.name} ${d.scores[ch.id]} - ${d.scores[df.id]} ${df.name}`;
+        this.transitionTimer = setTimeout(() => {
+          if (this.active) this._launchDuelQuestion();
+        }, 1900);
+        return;
+      }
+
+      // Finish 3-question Duel!
+      this.phase = "TRIV_REVEAL";
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      const players = this.host.getActivePlayers();
+      const chWon = d.scores[ch.id] > d.scores[df.id] || (d.scores[ch.id] === d.scores[df.id] && d.totalMs[ch.id] < d.totalMs[df.id]);
+      let headline = "";
+      let winnerId = null;
+
+      if (chWon) {
+        // Transfer crown from Defender to Challenger!
+        this.state.crowns[df.id] = (this.state.crowns[df.id] || []).filter((id) => id !== d.cat.id);
+        const chCrowns = this.state.crowns[ch.id] || [];
+        if (!chCrowns.includes(d.cat.id)) chCrowns.push(d.cat.id);
+        this.state.crowns[ch.id] = chCrowns;
+        ch.score += 200;
+        if (window.PartyAudio) window.PartyAudio.playSteal();
+        if (window.PartyFX) window.PartyFX.burst(70, 0.5, 0.38, [d.cat.color, "#ffd23f", "#10b981"]);
+        if (chCrowns.length >= this.state.targetCrowns) {
+          winnerId = ch.id;
+          headline = `👑 ¡${escapeHtml(ch.name)} ROBÓ ${d.cat.icon} ${d.cat.short} A ${escapeHtml(df.name)} Y GANA PREGUNTADOS!`;
+        } else {
+          headline = `⚔️ ¡${escapeHtml(ch.name)} GANÓ EL DUELO (${d.scores[ch.id]}-${d.scores[df.id]}) Y ROBÓ ${d.cat.icon} ${d.cat.short} A ${escapeHtml(df.name)}!`;
+        }
+      } else {
+        df.score += 150;
+        this.state.turnIdx = (this.state.turnIdx + 1) % players.length;
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        headline = `🛡️ ¡${escapeHtml(df.name)} DEFENDIÓ SU CORONA (${d.scores[df.id]}-${d.scores[ch.id]})! Turno para ${escapeHtml(players[this.state.turnIdx].name)}`;
+      }
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="result-headline ${chWon ? "ok" : "bad"}">${headline}</div>
+          <p class="stage-sub">Última respuesta correcta: <strong>${escapeHtml(q.options[q.answer])}</strong></p>
+          ${this._renderCrownsStrip()}
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">
+              ${winnerId ? "🏆 ¡Ver Podio del Campeón!" : "🎡 Continuar ▶"}
+            </button>
+          </div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-game-next").onclick = () => {
+        if (winnerId) this.showPodium(false, [winnerId]);
+        else this.showTrivialWheel();
+      };
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    startTrivialQuestion(cat, isCrownMatch = false) {
       this.clearTimers();
       this._snapshotScores();
       this.round++;
       this.state.currentCat = cat;
+      this.state.isCrownMatch = Boolean(isCrownMatch);
       this.state.currentQ = this._pullTrivialQuestion(cat.id);
       this.state.trivAnswers = {};
       this.state.openedAt = performance.now();
@@ -2045,11 +2441,12 @@
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
       const letters = ["A", "B", "C", "D"];
 
-      this.setRoundBadge(`${cat.icon} ${cat.name}`);
+      this.setRoundBadge(`${isCrownMatch ? "👑 POR CORONA · " : ""}${cat.icon} ${cat.name}`);
 
       this.stageEl.innerHTML = `
-        <div class="game-card buzz-stage" style="border-color:${cat.color};">
+        <div class="game-card buzz-stage ${isCrownMatch ? "ps2-marquee-card" : ""}" style="border-color:${cat.color};">
           <div class="buzz-top-pills">
+            ${isCrownMatch ? `<span class="pill-badge">👑 PREGUNTA DE CORONA</span>` : ""}
             <span class="pill-badge" style="background:${cat.color};color:#fff;">${cat.icon} ${escapeHtml(cat.name)}</span>
             <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
             ${!this.state.trivParty ? `<span class="pill-badge alt">Turno: ${escapeHtml(activeP.name)}</span>` : ""}
@@ -2061,15 +2458,18 @@
               .join("")}
           </div>
           <div class="buzz-banner" id="triv-progress">
-            ${this.state.trivParty ? `⚡ ¡Todos responden! 0 / ${players.length}` : `👑 Responde ${escapeHtml(activeP.name)} desde su móvil`}
+            ${this.state.trivParty
+              ? `⚡ ¡Todos responden! 0 / ${players.length}`
+              : isCrownMatch
+                ? `👑 ¡Si ${escapeHtml(activeP.name)} acierta GANA LA CORONA de ${cat.short}!`
+                : `🎯 Responde ${escapeHtml(activeP.name)} · Acierto = +1 ⭐ en Barra Corona (no da corona aún)`}
           </div>
-          ${this.state.trivParty ? this._renderLiveDeskDock() : this._renderLiveDeskDock({ [activeP.id]: { cls: "desk-answered", badge: "🎯", charState: "react" } })}
+          ${this.state.trivParty ? this._renderLiveDeskDock() : this._renderLiveDeskDock({ [activeP.id]: { cls: "desk-answered", badge: isCrownMatch ? "👑" : "🎯", charState: "react" } })}
         </div>
       `;
 
       this.broadcastAllMobileStates();
 
-      // Bot simulation
       if (this.state.trivParty) {
         players.filter((p) => p.bot).forEach((bot) => {
           this.scheduleBot(2200 + Math.random() * 4800, () => {
@@ -2080,9 +2480,9 @@
           });
         });
       } else if (activeP && activeP.bot) {
-        this.scheduleBot(2600 + Math.random() * 2000, () => {
+        this.scheduleBot(2400 + Math.random() * 1800, () => {
           if (this.phase === "TRIV_QUESTION") {
-            const pick = Math.random() < 0.65 ? q.answer : Math.floor(Math.random() * 4);
+            const pick = Math.random() < 0.66 ? q.answer : Math.floor(Math.random() * 4);
             this._onTrivialAction(activeP, { action: "option", index: pick });
           }
         });
@@ -2103,6 +2503,33 @@
       if (this.phase === "TRIV_WHEEL" && msg.action === "triv_spin") {
         if (this.state.trivParty || (activeP && activeP.id === player.id)) {
           this.spinTrivialWheel();
+        }
+        return;
+      }
+
+      if (this.phase === "TRIV_CROWN_CHOICE" && activeP && activeP.id === player.id) {
+        if (msg.action === "preg_pick_crown") {
+          const cat = TRIVIAL_CATS.find((c) => c.id === msg.catId);
+          if (cat) this.startTrivialQuestion(cat, true);
+        } else if (msg.action === "preg_challenge") {
+          this.startPregDuel(player.id, msg.targetId, msg.catId);
+        }
+        return;
+      }
+
+      if (this.phase === "TRIV_DUEL_Q" && msg.action === "option") {
+        const d = this.state.duel;
+        if (!d || (player.id !== d.challengerId && player.id !== d.defenderId)) return;
+        if (d.answers[player.id] !== undefined) return;
+        const ms = Math.max(15, Math.round(performance.now() - this.state.openedAt));
+        d.answers[player.id] = { index: Number(msg.index), ms };
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this.syncPlayer(player);
+        const done = Object.keys(d.answers).length;
+        const prog = document.getElementById("duel-progress");
+        if (prog) prog.textContent = `⚔️ Respuestas del duelo: ${done} / 2`;
+        if (done >= 2) {
+          setTimeout(() => { if (this.phase === "TRIV_DUEL_Q") this._resolveDuelQuestion(); }, 300);
         }
         return;
       }
@@ -2142,6 +2569,7 @@
       let headline = "";
       let isOk = false;
       let winnerId = null;
+      let triggerCrownChoice = false;
 
       if (this.state.trivParty) {
         const maxMs = (this.state.roundDurationSec || 20) * 1000;
@@ -2156,9 +2584,6 @@
           e.player.score += pts;
           deltas[e.player.id] = pts;
           charStates[e.player.id] = "win";
-          const owned = this.state.crowns[e.player.id] || [];
-          if (!owned.includes(cat.id)) owned.push(cat.id);
-          this.state.crowns[e.player.id] = owned;
         });
         entries.filter((e) => e.index !== q.answer).forEach((e) => (charStates[e.player.id] = "fail"));
         isOk = correct.length > 0;
@@ -2167,38 +2592,45 @@
         const ans = this.state.trivAnswers[activeP.id];
         if (ans && ans.index === q.answer) {
           isOk = true;
-          activeP.score += 150;
-          deltas[activeP.id] = 150;
           charStates[activeP.id] = "win";
-          this.state.streak = (this.state.streak || 0) + 1;
-          const owned = this.state.crowns[activeP.id] || [];
-          let gotCrown = false;
-          if (!owned.includes(cat.id)) {
-            owned.push(cat.id);
+          if (this.state.isCrownMatch) {
+            activeP.score += 200;
+            deltas[activeP.id] = 200;
+            const owned = this.state.crowns[activeP.id] || [];
+            if (!owned.includes(cat.id)) owned.push(cat.id);
             this.state.crowns[activeP.id] = owned;
-            gotCrown = true;
-          }
-          if (owned.length >= this.state.targetCrowns) {
-            winnerId = activeP.id;
-            headline = `👑 ¡${escapeHtml(activeP.name)} COMPLETÓ LAS ${this.state.targetCrowns} CORONAS Y GANA EL TRIVIAL!`;
+            if (owned.length >= this.state.targetCrowns) {
+              winnerId = activeP.id;
+              headline = `👑 ¡${escapeHtml(activeP.name)} COMPLETÓ LAS ${this.state.targetCrowns} CORONAS Y GANA PREGUNTADOS!`;
+            } else {
+              headline = `👑 ¡CORONA DE ${cat.short.toUpperCase()} GANADA POR ${escapeHtml(activeP.name)}! (${owned.length}/${this.state.targetCrowns}) · ¡Repite turno!`;
+            }
           } else {
-            headline = gotCrown
-              ? `👑 ¡CORONA DE ${cat.name.toUpperCase()} PARA ${escapeHtml(activeP.name)}! (${owned.length}/${this.state.targetCrowns}) · ¡Repite turno!`
-              : `✅ ¡CORRECTO, ${escapeHtml(activeP.name)}! (+150 pts · 🔥 Racha ×${this.state.streak}) · ¡Repite turno!`;
+            activeP.score += 100;
+            deltas[activeP.id] = 100;
+            const nextMeter = ((this.state.crownMeter && this.state.crownMeter[activeP.id]) || 0) + 1;
+            if (nextMeter >= 3) {
+              this.state.crownMeter[activeP.id] = 0;
+              triggerCrownChoice = true;
+              headline = `🔥 ¡3 ACIERTOS SEGUIDOS DE ${escapeHtml(activeP.name)}! ¡ELIGE CORONA O RETA A UN RIVAL!`;
+            } else {
+              this.state.crownMeter[activeP.id] = nextMeter;
+              headline = `✅ ¡CORRECTO, ${escapeHtml(activeP.name)}! Barra Corona: ${nextMeter}/3 ⭐ · ¡Repite turno!`;
+            }
           }
         } else {
           isOk = false;
           charStates[activeP.id] = "fail";
-          this.state.streak = 0;
+          this.state.crownMeter[activeP.id] = 0;
           this.state.turnIdx = (this.state.turnIdx + 1) % players.length;
           const nextP = players[this.state.turnIdx];
-          headline = `❌ ¡Falló ${escapeHtml(activeP.name)}! Pasa el turno a ${escapeHtml(nextP.name)}`;
+          headline = `❌ ¡Falló ${escapeHtml(activeP.name)}! Barra reiniciada · Pasa turno a ${escapeHtml(nextP.name)}`;
         }
       }
 
       if (isOk) {
         if (window.PartyAudio) window.PartyAudio.playCorrect();
-        if (window.PartyFX) window.PartyFX.burst(winnerId ? 80 : 50, 0.5, 0.38, [cat.color, "#ffd23f", "#10b981", "#fff"]);
+        if (window.PartyFX) window.PartyFX.burst(winnerId || triggerCrownChoice ? 76 : 45, 0.5, 0.38, [cat.color, "#ffd23f", "#10b981", "#fff"]);
       } else {
         if (window.PartyAudio) window.PartyAudio.playWrong();
         if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
@@ -2217,7 +2649,7 @@
           ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">
-              ${winnerId ? "🏆 ¡Ver Podio del Campeón!" : this.state.trivParty && this.round >= this.maxRounds ? "🏆 ¡Ver Podio Final!" : "🎡 Siguiente giro ▶"}
+              ${winnerId ? "🏆 ¡Ver Podio del Campeón!" : triggerCrownChoice ? "👑 ¡Elegir Corona o Duelo!" : this.state.trivParty && this.round >= this.maxRounds ? "🏆 ¡Ver Podio Final!" : "🎡 Siguiente giro ▶"}
             </button>
           </div>
         </div>
@@ -2226,7 +2658,532 @@
       this.broadcastAllMobileStates();
       document.getElementById("btn-game-next").onclick = () => {
         if (winnerId) this.showPodium(false, [winnerId]);
+        else if (triggerCrownChoice) this.showPregCrownChoice("¡3 ACIERTOS SEGUIDOS! BARRA DE CORONA LLENA");
         else this.showTrivialWheel();
+      };
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    // ==================== 1C. TRIVIAL TABLERO (TABLERO CIRCULAR REAL + DADO + 6 QUESITOS + CENTRO) ====================
+    _buildTPBoardGraph() {
+      // Classic Trivial Pursuit topology:
+      // Node 0: Center Hub (200, 200)
+      // Nodes 1..30: 6 spokes x 5 spaces (s=0..5, k=0..4 -> id = 1 + s*5 + k)
+      // Nodes 31..72: 42 outer ring spaces (i=0..41 -> id = 31 + i), HQ at i%7===0, RollAgain at i%7===2 or 5
+      const nodes = {};
+      const addNode = (id, x, y, type, catId = null, label = "") => {
+        nodes[id] = { id, x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), type, catId, label, neighbors: [] };
+      };
+      const connect = (a, b) => {
+        if (!nodes[a].neighbors.includes(b)) nodes[a].neighbors.push(b);
+        if (!nodes[b].neighbors.includes(a)) nodes[b].neighbors.push(a);
+      };
+
+      addNode(0, 200, 200, "center", null, "⭐ CENTRO");
+
+      const spokeRadii = [50, 76, 102, 128, 153];
+      for (let s = 0; s < 6; s++) {
+        const ang = ((s * 60 - 90) * Math.PI) / 180;
+        for (let k = 0; k < 5; k++) {
+          const id = 1 + s * 5 + k;
+          const r = spokeRadii[k];
+          const cat = TRIVIAL_CATS[(s + k + 1) % 6];
+          addNode(id, 200 + r * Math.cos(ang), 200 + r * Math.sin(ang), "cat", cat.id, `${cat.icon} ${cat.short}`);
+          if (k === 0) connect(0, id);
+          else connect(id - 1, id);
+        }
+      }
+
+      const ringR = 178;
+      for (let i = 0; i < 42; i++) {
+        const id = 31 + i;
+        const ang = ((i * (360 / 42) - 90) * Math.PI) / 180;
+        const x = 200 + ringR * Math.cos(ang);
+        const y = 200 + ringR * Math.sin(ang);
+        const rem = i % 7;
+        if (rem === 0) {
+          const s = i / 7;
+          const cat = TRIVIAL_CATS[s];
+          addNode(id, x, y, "hq", cat.id, `🧀 QUESITO ${cat.short}`);
+        } else if (rem === 2 || rem === 5) {
+          addNode(id, x, y, "roll", null, "🎲 Volver a tirar");
+        } else {
+          const cat = TRIVIAL_CATS[(i + Math.floor(i / 7)) % 6];
+          addNode(id, x, y, "cat", cat.id, `${cat.icon} ${cat.short}`);
+        }
+      }
+
+      for (let i = 0; i < 42; i++) {
+        connect(31 + i, 31 + ((i + 1) % 42));
+        if (i % 7 === 0) {
+          const s = i / 7;
+          connect(31 + i, 5 + s * 5); // Outer spoke joins HQ
+        }
+      }
+      return nodes;
+    }
+
+    _getTPReachable(startId, steps) {
+      const g = this.state.tpBoard;
+      const results = new Set();
+      const dfs = (curr, prev, left) => {
+        if (left === 0) {
+          results.add(curr);
+          return;
+        }
+        const nbs = g[curr].neighbors;
+        for (const nxt of nbs) {
+          if (nxt === prev) continue; // Official rule: no backtracking in same move
+          dfs(nxt, curr, left - 1);
+        }
+      };
+      dfs(startId, -1, steps);
+      return Array.from(results);
+    }
+
+    startTrivialBoard(mode = "classic6", diffs = [1, 2, 3, 4]) {
+      this.state.tpBoard = this._buildTPBoardGraph();
+      this.state.trivDecks = this._buildTrivialDecks(diffs);
+      this.state.tpTargetWedges = mode === "express4" ? 4 : 6;
+      this.state.tpTurnIdx = 0;
+      this.state.tpPos = {};
+      this.state.tpWedges = {};
+      this.state.tpRolling = false;
+      this.state.tpDice = null;
+      this.state.tpValidMoves = [];
+      this.host.getActivePlayers().forEach((p) => {
+        this.state.tpPos[p.id] = 0; // Everyone starts in the Center Hub!
+        this.state.tpWedges[p.id] = [];
+      });
+      this.showTPBoard("¡Todos empiezan en el ⭐ CENTRO! Tira el dado para moverte.");
+    }
+
+    _renderTPBoardSvg(highlightMoves = []) {
+      const g = this.state.tpBoard;
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      const catColor = (cid) => (TRIVIAL_CATS.find((c) => c.id === cid) || { color: "#94a3b8" }).color;
+      const catIcon = (cid) => (TRIVIAL_CATS.find((c) => c.id === cid) || { icon: "★" }).icon;
+
+      // Spoke lines + outer ring track
+      let linesSvg = `<circle cx="200" cy="200" r="178" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="18"/>`;
+      for (let s = 0; s < 6; s++) {
+        const ang = ((s * 60 - 90) * Math.PI) / 180;
+        const x2 = (200 + 178 * Math.cos(ang)).toFixed(1);
+        const y2 = (200 + 178 * Math.sin(ang)).toFixed(1);
+        linesSvg += `<line x1="200" y1="200" x2="${x2}" y2="${y2}" stroke="rgba(251,191,36,0.22)" stroke-width="14"/>`;
+      }
+
+      // Draw all 73 spaces
+      let nodesSvg = "";
+      Object.values(g).forEach((n) => {
+        if (n.type === "center") {
+          nodesSvg += `
+            <circle cx="200" cy="200" r="24" fill="#1e1b4b" stroke="#fbbf24" stroke-width="3.5"/>
+            <text x="200" y="207" text-anchor="middle" font-size="20">⭐</text>
+          `;
+        } else if (n.type === "hq") {
+          nodesSvg += `
+            <circle cx="${n.x}" cy="${n.y}" r="14.5" fill="${catColor(n.catId)}" stroke="#ffffff" stroke-width="2.6"/>
+            <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" font-size="11">${catIcon(n.catId)}</text>
+          `;
+        } else if (n.type === "roll") {
+          nodesSvg += `
+            <circle cx="${n.x}" cy="${n.y}" r="8.5" fill="#fef08a" stroke="#b45309" stroke-width="1.8"/>
+            <text x="${n.x}" y="${n.y + 3.2}" text-anchor="middle" font-size="8.5">🎲</text>
+          `;
+        } else {
+          nodesSvg += `<circle cx="${n.x}" cy="${n.y}" r="7.8" fill="${catColor(n.catId)}" stroke="#071130" stroke-width="1.5"/>`;
+        }
+      });
+
+      // Highlight valid move destinations with pulsing letters A, B, C...
+      let movesSvg = "";
+      highlightMoves.forEach((m) => {
+        const n = g[m.nodeId];
+        if (!n) return;
+        movesSvg += `
+          <g class="tp-dest-g">
+            <circle cx="${n.x}" cy="${n.y}" r="15.5" fill="rgba(255,210,63,0.28)" stroke="#ffd23f" stroke-width="3" class="tp-dest-pulse"/>
+            <circle cx="${n.x}" cy="${n.y - 14}" r="9" fill="#071130" stroke="#ffd23f" stroke-width="2"/>
+            <text x="${n.x}" y="${n.y - 10.5}" text-anchor="middle" fill="#ffd23f" font-size="10.5" font-weight="900">${m.letter}</text>
+          </g>
+        `;
+      });
+
+      // Draw player pawns (cluster neatly if multiple on same node)
+      const byNode = {};
+      players.forEach((p) => {
+        const nid = this.state.tpPos[p.id] || 0;
+        if (!byNode[nid]) byNode[nid] = [];
+        byNode[nid].push(p);
+      });
+      let pawnsSvg = "";
+      Object.entries(byNode).forEach(([nid, list]) => {
+        const n = g[nid];
+        if (!n) return;
+        list.forEach((p, idx) => {
+          const spread = list.length > 1 ? 8.5 : 0;
+          const a = (idx / list.length) * Math.PI * 2;
+          const px = (n.x + spread * Math.cos(a)).toFixed(1);
+          const py = (n.y + spread * Math.sin(a)).toFixed(1);
+          const isAct = activeP && p.id === activeP.id;
+          pawnsSvg += `
+            <circle cx="${px}" cy="${py}" r="${isAct ? 9.2 : 6.8}" fill="${p.color}" stroke="${isAct ? "#ffd23f" : "#ffffff"}" stroke-width="${isAct ? 2.8 : 1.8}"/>
+            <text x="${px}" y="${Number(py) + 3.5}" text-anchor="middle" fill="#fff" font-size="${isAct ? 8.5 : 7}" font-weight="900">${escapeHtml((p.name || "P")[0].toUpperCase())}</text>
+          `;
+        });
+      });
+
+      return `
+        <svg class="tp-board-svg" viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="196" fill="radial-gradient(#0f235c,#071130)" stroke="rgba(251,191,36,0.45)" stroke-width="2"/>
+          <circle cx="200" cy="200" r="194" fill="#091844"/>
+          ${linesSvg}
+          ${nodesSvg}
+          ${pawnsSvg}
+          ${movesSvg}
+        </svg>
+      `;
+    }
+
+    _renderTPPlayersStrip() {
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      return `
+        <div class="triv-players-col tp-players-col">
+          ${players.map((p) => {
+            const wedges = (this.state.tpWedges && this.state.tpWedges[p.id]) || [];
+            const isTurn = activeP && activeP.id === p.id;
+            const readyFinal = wedges.length >= this.state.tpTargetWedges;
+            return `
+              <div class="triv-p-row ${isTurn ? "active-turn" : ""}" style="--pcol:${p.color}">
+                <span class="tp-pawn-dot" style="background:${p.color};">${escapeHtml((p.name || "P")[0].toUpperCase())}</span>
+                <div class="triv-p-info">
+                  <div class="triv-p-name">
+                    <span>${isTurn ? "▶ " : ""}${escapeHtml(p.name)}</span>
+                    <span class="triv-p-pts">${readyFinal ? "⭐ ¡AL CENTRO!" : `🧀 ${wedges.length}/${this.state.tpTargetWedges}`}</span>
+                  </div>
+                  <div class="triv-crown-dots">
+                    ${TRIVIAL_CATS.map((c) => `<span class="triv-c-dot ${wedges.includes(c.id) ? "owned" : ""}" style="--ccol:${c.color}">${c.icon}</span>`).join("")}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    showTPBoard(statusMsg = "") {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "TP_ROLL";
+      this.state.tpRolling = false;
+      this.state.tpValidMoves = [];
+
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      const wedges = this.state.tpWedges[activeP.id] || [];
+      this.setRoundBadge(`🎲 Turno: ${activeP.name} · 🧀 ${wedges.length}/${this.state.tpTargetWedges}`);
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+
+      this.stageEl.innerHTML = `
+        <div class="game-card tp-board-stage">
+          <div class="tp-board-left">
+            ${this._renderTPBoardSvg([])}
+          </div>
+          <div class="tp-board-right">
+            <div class="pill-badge">🎲 TURNO DE ${escapeHtml(activeP.name).toUpperCase()}</div>
+            <div class="tp-dice-row">
+              <div class="tp-dice-box" id="tp-dice-box">${this.state.tpDice || "🎲"}</div>
+              <div class="tp-dice-info">
+                <div class="tp-status-txt" id="tp-status-txt">${escapeHtml(statusMsg || `Tira el dado desde el móvil de ${activeP.name} o la TV`)}</div>
+                <button class="tv-btn primary focusable" id="btn-tp-roll" data-autofocus="true">🎲 ¡Tirar Dado!</button>
+              </div>
+            </div>
+            ${this._renderTPPlayersStrip()}
+          </div>
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-tp-roll").onclick = () => this.rollTrivialDice();
+      window.PartyDPad.setScope("#screen-game", true);
+
+      if (activeP && activeP.bot) {
+        this.scheduleBot(1500, () => {
+          if (this.phase === "TP_ROLL" && !this.state.tpRolling) this.rollTrivialDice();
+        });
+      }
+    }
+
+    rollTrivialDice() {
+      if (this.phase !== "TP_ROLL" || this.state.tpRolling) return;
+      this.clearTimers();
+      this.state.tpRolling = true;
+      const btn = document.getElementById("btn-tp-roll");
+      if (btn) btn.disabled = true;
+
+      const finalDie = 1 + Math.floor(Math.random() * 6);
+      this.state.tpDice = finalDie;
+      const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+      const box = document.getElementById("tp-dice-box");
+      const st = document.getElementById("tp-status-txt");
+      if (st) st.textContent = "🎲 ¡Tirando el dado...!";
+
+      this.broadcastAllMobileStates();
+      [0, 90, 190, 310, 450, 620, 820].forEach((ms, i) => {
+        this.scheduleBot(ms, () => {
+          if (window.PartyAudio) window.PartyAudio.playTick(false);
+          if (box) box.textContent = faces[(finalDie + i) % 6];
+        });
+      });
+
+      this.transitionTimer = setTimeout(() => {
+        if (!this.active) return;
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+        if (box) box.textContent = `${finalDie}`;
+        this.showTPMoveOptions(finalDie);
+      }, 1000);
+    }
+
+    showTPMoveOptions(die) {
+      this.clearTimers();
+      this.phase = "TP_MOVE";
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      const curNodeId = this.state.tpPos[activeP.id] || 0;
+      const myWedges = this.state.tpWedges[activeP.id] || [];
+      const hasAllWedges = myWedges.length >= this.state.tpTargetWedges;
+
+      const nodeIds = this._getTPReachable(curNodeId, die);
+      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const moves = nodeIds.slice(0, 10).map((nid, i) => {
+        const n = this.state.tpBoard[nid];
+        const cat = n.catId ? TRIVIAL_CATS.find((c) => c.id === n.catId) : null;
+        let label = n.label;
+        let color = cat ? cat.color : n.type === "roll" ? "#f59e0b" : "#fbbf24";
+        if (n.type === "center") label = hasAllWedges ? "⭐ CENTRO (¡PREGUNTA FINAL!)" : "⭐ CENTRO (Categoría aleatoria)";
+        else if (n.type === "hq" && myWedges.includes(n.catId)) label = `${cat.icon} Sede ${cat.short} (ya tienes quesito)`;
+        return { letter: letters[i], nodeId: nid, label, type: n.type, catId: n.catId, color };
+      });
+      this.state.tpValidMoves = moves;
+
+      this.stageEl.innerHTML = `
+        <div class="game-card tp-board-stage">
+          <div class="tp-board-left">
+            ${this._renderTPBoardSvg(moves)}
+          </div>
+          <div class="tp-board-right">
+            <div class="pill-badge">🎲 ${escapeHtml(activeP.name)} SACÓ UN ${die} · ELIGE DESTINO</div>
+            <div class="tp-moves-grid">
+              ${moves.map((m, i) => `
+                <button class="tv-btn focusable tp-move-btn" data-move-nid="${m.nodeId}" ${i === 0 ? 'data-autofocus="true"' : ""} style="border-color:${m.color};">
+                  <span class="tp-m-let">${m.letter}</span> ${escapeHtml(m.label)}
+                </button>
+              `).join("")}
+            </div>
+            ${this._renderTPPlayersStrip()}
+          </div>
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      this.stageEl.querySelectorAll("[data-move-nid]").forEach((b) => {
+        b.onclick = () => this.moveTPPlayer(Number(b.dataset.moveNid));
+      });
+      window.PartyDPad.setScope("#screen-game", true);
+
+      if (activeP && activeP.bot) {
+        this.scheduleBot(1700, () => {
+          if (this.phase !== "TP_MOVE") return;
+          // Smart Bot: Center if ready > missing HQ > Roll Again > random
+          let pick = hasAllWedges ? moves.find((m) => m.type === "center") : null;
+          if (!pick) pick = moves.find((m) => m.type === "hq" && !myWedges.includes(m.catId));
+          if (!pick) pick = moves.find((m) => m.type === "roll");
+          if (!pick) pick = moves[Math.floor(Math.random() * moves.length)];
+          if (pick) this.moveTPPlayer(pick.nodeId);
+        });
+      }
+    }
+
+    moveTPPlayer(destNodeId) {
+      if (this.phase !== "TP_MOVE") return;
+      const valid = (this.state.tpValidMoves || []).find((m) => m.nodeId === Number(destNodeId));
+      if (!valid) return;
+
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      this.state.tpPos[activeP.id] = valid.nodeId;
+      const node = this.state.tpBoard[valid.nodeId];
+      if (window.PartyAudio) window.PartyAudio.playSelect();
+
+      // Official Roll-Again Space!
+      if (node.type === "roll") {
+        if (window.PartyFX) window.PartyFX.burst(28, 0.35, 0.5, ["#ffd23f", "#ffffff", "#38bdf8"]);
+        this.showTPBoard(`🎲 ¡${activeP.name} cayó en VOLVER A TIRAR! Tira el dado de nuevo.`);
+        return;
+      }
+
+      const myWedges = this.state.tpWedges[activeP.id] || [];
+      const isFinal = node.type === "center" && myWedges.length >= this.state.tpTargetWedges;
+      const isHQ = node.type === "hq";
+      const cat = node.catId
+        ? TRIVIAL_CATS.find((c) => c.id === node.catId)
+        : TRIVIAL_CATS[Math.floor(Math.random() * TRIVIAL_CATS.length)];
+
+      this.startTPQuestion(cat, isHQ, isFinal);
+    }
+
+    startTPQuestion(cat, isHQ, isFinal) {
+      this.clearTimers();
+      this._snapshotScores();
+      this.state.currentCat = cat;
+      this.state.tpIsHQ = Boolean(isHQ);
+      this.state.tpIsFinal = Boolean(isFinal);
+      this.state.currentQ = this._pullTrivialQuestion(cat.id);
+      this.state.tpAnswer = null;
+      this.phase = "TP_QUESTION";
+
+      const q = this.state.currentQ;
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const letters = ["A", "B", "C", "D"];
+
+      this.setRoundBadge(`${isFinal ? "⭐ FINAL TRIVIAL · " : isHQ ? "🧀 QUESITO · " : ""}${cat.icon} ${cat.short}`);
+
+      this.stageEl.innerHTML = `
+        <div class="game-card buzz-stage ${isFinal || isHQ ? "ps2-marquee-card" : ""}" style="border-color:${cat.color};">
+          <div class="buzz-top-pills">
+            ${isFinal ? `<span class="pill-badge">⭐ ¡PREGUNTA FINAL EN EL CENTRO!</span>` : isHQ ? `<span class="pill-badge">🧀 ¡CASILLA DE QUESITO!</span>` : ""}
+            <span class="pill-badge" style="background:${cat.color};color:#fff;">${cat.icon} ${escapeHtml(cat.name)}</span>
+            <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
+            <span class="pill-badge alt">Turno: ${escapeHtml(activeP.name)}</span>
+          </div>
+          <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
+          <div class="buzz-options-grid">
+            ${q.options.map((opt, idx) => `<div class="buzz-opt opt-stagger ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${letters[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+          </div>
+          <div class="buzz-banner">
+            ${isFinal
+              ? `⭐ ¡Si ${escapeHtml(activeP.name)} acierta GANA EL TRIVIAL!`
+              : isHQ
+                ? `🧀 ¡Si ${escapeHtml(activeP.name)} acierta GANA EL QUESITO de ${cat.short} y repite turno!`
+                : `🎲 Responde ${escapeHtml(activeP.name)} · Si acierta vuelve a tirar el dado`}
+          </div>
+          ${this._renderLiveDeskDock({ [activeP.id]: { cls: "desk-answered", badge: isFinal ? "⭐" : isHQ ? "🧀" : "🎲", charState: "react" } })}
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      if (activeP && activeP.bot) {
+        this.scheduleBot(2400 + Math.random() * 1800, () => {
+          if (this.phase === "TP_QUESTION") {
+            const pick = Math.random() < 0.65 ? q.answer : Math.floor(Math.random() * 4);
+            this._onTPAction(activeP, { action: "option", index: pick });
+          }
+        });
+      }
+
+      this.startTimer(this.scaledSec(22), (t) => this.setTimerBadge(t), () => this.revealTPQuestion(), true);
+    }
+
+    _onTPAction(player, msg) {
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      if (!activeP || activeP.id !== player.id) return;
+
+      if (this.phase === "TP_ROLL" && msg.action === "tp_roll") {
+        this.rollTrivialDice();
+      } else if (this.phase === "TP_MOVE" && msg.action === "tp_move") {
+        this.moveTPPlayer(Number(msg.nodeId));
+      } else if (this.phase === "TP_QUESTION" && msg.action === "option") {
+        if (this.state.tpAnswer !== null) return;
+        this.state.tpAnswer = Number(msg.index);
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this._markDeskReact(player.id, "✅", "desk-answered");
+        setTimeout(() => { if (this.phase === "TP_QUESTION") this.revealTPQuestion(); }, 300);
+      }
+    }
+
+    revealTPQuestion() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "TP_REVEAL";
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+
+      const q = this.state.currentQ;
+      const cat = this.state.currentCat || TRIVIAL_CATS[0];
+      const players = this.host.getActivePlayers();
+      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
+      const isOk = this.state.tpAnswer === q.answer;
+      let headline = "";
+      let winnerId = null;
+      let nextStatus = "";
+
+      if (isOk) {
+        charStates[activeP.id] = "win";
+        if (this.state.tpIsFinal) {
+          activeP.score += 500;
+          deltas[activeP.id] = 500;
+          winnerId = activeP.id;
+          headline = `🏆 ¡${escapeHtml(activeP.name)} ACERTÓ LA FINAL EN EL CENTRO Y GANA EL TRIVIAL!`;
+        } else if (this.state.tpIsHQ) {
+          const w = this.state.tpWedges[activeP.id] || [];
+          const gotNew = !w.includes(cat.id);
+          if (gotNew) w.push(cat.id);
+          this.state.tpWedges[activeP.id] = w;
+          activeP.score += 200;
+          deltas[activeP.id] = 200;
+          const allDone = w.length >= this.state.tpTargetWedges;
+          headline = gotNew
+            ? `🧀 ¡QUESITO DE ${cat.short.toUpperCase()} PARA ${escapeHtml(activeP.name)}! (${w.length}/${this.state.tpTargetWedges})${allDone ? " · ⭐ ¡YA PUEDES IR AL CENTRO!" : " · ¡Vuelve a tirar!"}`
+            : `✅ ¡Correcto, ${escapeHtml(activeP.name)}! (+200 pts) · ¡Vuelve a tirar el dado!`;
+          nextStatus = allDone ? `⭐ ¡${activeP.name} tiene todos los quesitos! Llega al CENTRO para ganar.` : `🎲 ¡${activeP.name} acertó y vuelve a tirar!`;
+        } else {
+          activeP.score += 100;
+          deltas[activeP.id] = 100;
+          headline = `✅ ¡CORRECTO, ${escapeHtml(activeP.name)}! (+100 pts) · ¡Vuelve a tirar el dado!`;
+          nextStatus = `🎲 ¡${activeP.name} acertó y repite turno!`;
+        }
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(winnerId ? 85 : 46, 0.5, 0.38, [cat.color, "#ffd23f", "#10b981"]);
+      } else {
+        charStates[activeP.id] = "fail";
+        this.state.tpTurnIdx = (this.state.tpTurnIdx + 1) % players.length;
+        const nextP = players[this.state.tpTurnIdx];
+        headline = `❌ ¡Falló ${escapeHtml(activeP.name)}! Pasa el turno a ${escapeHtml(nextP.name)}`;
+        nextStatus = `🎲 Turno de ${nextP.name}: tira el dado`;
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
+      }
+
+      const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      const letters = ["A", "B", "C", "D"];
+      this.stageEl.innerHTML = `
+        <div class="game-card buzz-stage ${!isOk ? "stage-fail-shake" : ""}" style="border-color:${cat.color};">
+          <div class="result-headline ${isOk ? "ok" : "bad"}">${headline}</div>
+          <div class="buzz-options-grid">
+            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${letters[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+          </div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">
+              ${winnerId ? "🏆 ¡Ver Podio del Campeón!" : "🎲 Volver al Tablero ▶"}
+            </button>
+          </div>
+        </div>
+      `;
+      this._runRevealAnimations();
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-game-next").onclick = () => {
+        if (winnerId) this.showPodium(false, [winnerId]);
+        else this.showTPBoard(nextStatus);
       };
       window.PartyDPad.setScope("#screen-game", true);
     }

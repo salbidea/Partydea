@@ -329,7 +329,7 @@ html, body {
 .cn-m-cell.c-black { background: linear-gradient(180deg, #27272a, #09090b); border-color: #ef4444; color: #fca5a5; }
 .cn-m-cell.rev { opacity: 0.42; text-decoration: line-through; }
 
-/* Trivial Preguntados Mobile */
+/* Trivial Preguntados & Trivial Tablero Mobile */
 .triv-m-crowns { display: flex; justify-content: center; gap: 8px; margin: 4px 0 8px; }
 .triv-m-c {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px;
@@ -337,4 +337,32 @@ html, body {
 }
 .triv-m-c.owned { opacity: 1; filter: none; border-color: var(--gold); background: rgba(251, 191, 36, 0.25); box-shadow: 0 0 12px rgba(251, 191, 36, 0.55); }
 .triv-spin-btn { background: radial-gradient(circle at 35% 30%, #fde047, #f59e0b 65%, #b45309) !important; color: #071130 !important; }
+.tp-dice-btn { background: radial-gradient(circle at 35% 30%, #60a5fa, #2563eb 65%, #1e3a8a) !important; color: #fff !important; border-color: #fde047 !important; }
 .triv-m-cat-pill { display: inline-block; padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+
+.preg-sec-lbl { font-size: 12.5px; font-weight: 900; color: var(--gold); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+.preg-m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.preg-m-btn {
+  padding: 11px 8px; border-radius: 14px; border: 2px solid var(--gold); color: #fff;
+  font-size: 13px; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+}
+.preg-m-ico { font-size: 22px; }
+.preg-steal-stack { display: flex; flex-direction: column; gap: 7px; }
+.preg-steal-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 11px 12px; border-radius: 13px; border: 2px solid #f87171;
+  background: linear-gradient(135deg, rgba(185,28,28,0.6), rgba(15,33,86,0.9)); color: #fff;
+  font-size: 13.5px; font-weight: 800; cursor: pointer;
+}
+.preg-steal-tag { padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 900; color: #fff; }
+
+.tp-m-moves { display: flex; flex-direction: column; gap: 8px; }
+.tp-m-move-btn {
+  display: flex; align-items: center; gap: 10px; padding: 12px 13px; border-radius: 14px;
+  background: rgba(7,17,48,0.85); border: 2px solid var(--gold); color: #fff;
+  font-size: 14.5px; font-weight: 800; text-align: left; cursor: pointer;
+}
+.tp-m-let {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #071130;
+  display: grid; place-items: center; font-weight: 900; font-size: 15px; flex-shrink: 0;
+}

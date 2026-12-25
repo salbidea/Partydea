@@ -34,7 +34,7 @@
           <img src="/tv/assets/logo-square.jpg" alt="Partydea" class="brand-logo-sq" />
           <div>
             <div class="brand-name">¡PARTY<span>DEA!</span></div>
-            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v2.2.0</div>
+            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v2.3.0</div>
           </div>
         </div>
 
@@ -43,7 +43,7 @@
             <span class="menu-ico">🎮</span>
             <span class="menu-text">
               <strong>Jugar</strong>
-              <small>10 modos · Buzz · Trivial · Mente Vacuna · Código Secreto</small>
+              <small>11 modos · Buzz · Preguntados · Trivial Tablero y más</small>
             </span>
             <span class="menu-arrow">›</span>
           </button>
@@ -109,7 +109,7 @@
       <button class="tv-btn ghost focusable" id="btn-modes-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>🎮 Elige un Modo de Juego</h2>
-        <p class="muted">10 modos de fiesta: Buzz! PS2, Trivial Preguntados, Mente Vacuna, Código Secreto y más</p>
+        <p class="muted">11 modos de fiesta (hasta 24 jugadores): Buzz!, Preguntados, Trivial Tablero, Mente Vacuna y más</p>
       </div>
       <div class="header-players-pill" id="modes-players-pill">👥 0 conectados</div>
     </header>
@@ -158,13 +158,14 @@
           <button class="tv-btn secondary sm focusable" id="btn-lobby-config" data-steppable="true">◀ Concurso Completo ▶</button>
         </div>
 
-        <!-- Combinable Difficulty Checkboxes (Fácil / Normal / Difícil) -->
+        <!-- Combinable Difficulty Checkboxes (Fácil / Normal / Difícil / Difícil+) -->
         <div class="lobby-extra-bar hidden" id="lobby-diff-bar">
           <span class="extra-lbl">Dificultad:</span>
           <div class="extra-toggles">
             <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-1">✅ 🟢 Fácil</button>
             <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-2">✅ 🟡 Normal</button>
             <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-3">✅ 🔴 Difícil</button>
+            <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-4">✅ 💀 Difícil+</button>
           </div>
         </div>
 
@@ -345,7 +346,7 @@
       <button class="tv-btn ghost focusable" id="btn-settings-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>⚙️ Ajustes</h2>
-        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v2.2.0 · Muévete con ◀ ▶ por las pestañas</p>
+        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v2.3.0 · Muévete con ◀ ▶ por las pestañas</p>
       </div>
       <div class="editor-tabs">
         <button class="tv-btn primary sm focusable" id="stab-audio" data-autofocus="true">🔊 Audio y Estilo</button>
@@ -415,7 +416,7 @@
     <div id="spane-updates" class="settings-single-panel panel hidden">
       <div class="settings-1col">
         <div id="update-box" class="update-box">
-          <div id="update-status">Versión instalada: <strong>v2.2.0</strong></div>
+          <div id="update-status">Versión instalada: <strong>v2.3.0</strong></div>
           <div id="update-notes" class="small-muted">Pulsa "Buscar actualizaciones" para comprobar si hay una nueva versión disponible.</div>
           <div class="update-progress hidden" id="update-progress"><div class="update-progress-fill" id="update-progress-fill"></div></div>
           <div class="form-actions">
@@ -494,6 +495,7 @@
   <script src="/tv/js/questions_pack_mega_party.js"></script>
   <script src="/tv/js/questions_pack_v2.js"></script>
   <script src="/tv/js/questions_pack_trivial.js"></script>
+  <script src="/tv/js/questions_pack_hardplus.js"></script>
   <script src="/tv/js/content.js"></script>
   <script src="/tv/js/games.js"></script>
   <script src="/tv/js/app.js"></script>

@@ -136,17 +136,18 @@
       if (diff === 1) return "🟢 Fácil";
       if (diff === 2) return "🟡 Normal";
       if (diff === 3) return "🔴 Difícil";
+      if (diff === 4) return "💀 Difícil+";
       return "";
     }
 
     /**
      * Builds a fair, non-repeating deck where:
-     * 1. Items match selected difficulty combo (e.g. [1, 2], [2, 3], [1, 2, 3])
+     * 1. Items match selected difficulty combo (e.g. [1, 2], [3, 4], [4], [1, 2, 3, 4])
      * 2. Active generations have EQUAL probability (round-robin stratified sampling across active buckets!)
      * 3. Unseen items always come before previously played items (so repeats are practically zero!)
      */
-    getPool(gameKey, allowedDiffs = [1, 2, 3]) {
-      const diffs = Array.isArray(allowedDiffs) && allowedDiffs.length ? allowedDiffs : [1, 2, 3];
+    getPool(gameKey, allowedDiffs = [1, 2, 3, 4]) {
+      const diffs = Array.isArray(allowedDiffs) && allowedDiffs.length ? allowedDiffs : [1, 2, 3, 4];
       const baseAll = (window.PARTY_MEGA_PACK && window.PARTY_MEGA_PACK[gameKey]) || [];
       const extra = this.custom[gameKey] || [];
 

@@ -6,14 +6,17 @@
  */
 (function () {
   const AVATARS = ["char_0", "char_1", "char_2", "char_3", "char_4", "char_5", "char_6", "char_7", "char_8", "char_9", "char_10", "char_11"];
-  const COLORS = ["#ff3d71", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#3b82f6", "#f97316"];
+  const COLORS = [
+    "#ff3d71", "#06b6d4", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#3b82f6", "#f97316",
+    "#14b8a6", "#e11d48", "#84cc16", "#6366f1", "#eab308", "#a855f7", "#0ea5e9", "#fb7185",
+  ];
 
   const MAIN_PREVIEWS = {
     play: {
       emoji: "🎉",
-      pill: "✨ 10 MODOS DE PLATÓ PS2",
+      pill: "✨ 11 MODOS · HASTA 24 JUGADORES",
       title: "Convierte tu TV en un concurso real de PS2",
-      desc: "Buzz! 5 modos, Trivial Preguntados (6 categorías), Mente Vacuna, Código Secreto, Impostor, Pueblo Duerme, Pinturillo y Drink!",
+      desc: "Buzz!, Preguntados con Duelos, Trivial Tablero con dado, Mente Vacuna, Código Secreto, Impostor, Pueblo Duerme y más.",
     },
     editor: {
       emoji: "✏️",
@@ -52,7 +55,7 @@
       visual: "🦊",
       title: "Paso 3: Elige nombre y personaje",
       body: "En tu móvil escribe tu apodo y elige avatar. Al pulsar Entrar aparecerás automáticamente en la sala.",
-      tip: "💡 Pueden jugar desde 1 persona hasta 12 amigos a la vez.",
+      tip: "💡 Pueden jugar desde 1 persona hasta 24 amigos a la vez.",
     },
     {
       visual: "⏱️",
@@ -72,8 +75,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.2.0",
-        versionCode: 11,
+        version: "2.3.0",
+        versionCode: 12,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -88,7 +91,7 @@
       this.selectedGame = null;
       this.lobbyConfigIdx = 0;
       this.lobbyBuzzLenIdx = 0;
-      this.lobbyDiffs = { 1: true, 2: true, 3: true };
+      this.lobbyDiffs = { 1: true, 2: true, 3: true, 4: true };
       this.lobbyPuebloRoles = { medico: true, vidente: true, cazador: false, cupido: false };
       this.helpIdx = 0;
       this.latestRelease = null;
@@ -745,8 +748,8 @@
     }
 
     renderLobbyDiffButtons() {
-      const labels = { 1: "🟢 Fácil", 2: "🟡 Normal", 3: "🔴 Difícil" };
-      [1, 2, 3].forEach((d) => {
+      const labels = { 1: "🟢 Fácil", 2: "🟡 Normal", 3: "🔴 Difícil", 4: "💀 Difícil+" };
+      [1, 2, 3, 4].forEach((d) => {
         const btn = document.getElementById(`btn-diff-${d}`);
         if (!btn) return;
         const on = Boolean(this.lobbyDiffs[d]);
@@ -1010,7 +1013,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "2.2.0").replace(/^v/i, "");
+        const localVer = String(this.info.version || "2.3.0").replace(/^v/i, "");
         const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
 
         this.latestRelease = {
@@ -1096,11 +1099,11 @@
       cfgBtn.addEventListener("tvstep", (e) => cycleLobbyConfig(e.detail.delta));
 
       // Combinable difficulty toggles (always keep at least 1 active!)
-      [1, 2, 3].forEach((d) => {
+      [1, 2, 3, 4].forEach((d) => {
         const btn = document.getElementById(`btn-diff-${d}`);
         if (!btn) return;
         btn.onclick = () => {
-          const activeCount = [1, 2, 3].filter((x) => this.lobbyDiffs[x]).length;
+          const activeCount = [1, 2, 3, 4].filter((x) => this.lobbyDiffs[x]).length;
           if (this.lobbyDiffs[d] && activeCount <= 1) return;
           this.lobbyDiffs[d] = !this.lobbyDiffs[d];
           this.renderLobbyDiffButtons();
@@ -1147,11 +1150,11 @@
         const g = this.selectedGame || window.PARTY_GAMES[0];
         if (this.players.length === 0) this.addDemoBot();
         const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
-        const activeDiffs = [1, 2, 3].filter((d) => this.lobbyDiffs[d]);
+        const activeDiffs = [1, 2, 3, 4].filter((d) => this.lobbyDiffs[d]);
         const buzzLens = ["short", "medium", "long", "marathon"];
         this.goTo("game");
         this.runner.start(g.id, opt.value, {
-          difficulties: activeDiffs.length ? activeDiffs : [1, 2, 3],
+          difficulties: activeDiffs.length ? activeDiffs : [1, 2, 3, 4],
           puebloRoles: { ...this.lobbyPuebloRoles },
           buzzLength: buzzLens[this.lobbyBuzzLenIdx] || "short",
         });

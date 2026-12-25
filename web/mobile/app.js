@@ -11,7 +11,7 @@
 
   const ADD_GAMES = [
     { id: "buzz", label: "⚡ Buzz!", prompt: "Pregunta para Buzz!", placeholder: "Ej: ¿Cuál es la capital de Aragón?" },
-    { id: "trivial", label: "🎡 Trivial", prompt: "Pregunta para Trivial", placeholder: "Ej: ¿En qué año empezó la Segunda Guerra Mundial?" },
+    { id: "trivial", label: "🎡 Preguntados / Trivial", prompt: "Pregunta para Preguntados / Trivial", placeholder: "Ej: ¿En qué año empezó la Segunda Guerra Mundial?" },
     { id: "impostor", label: "🕵️ Impostor", prompt: "Palabra secreta (El Impostor)", placeholder: "Ej: Croqueta" },
     { id: "most_likely", label: "👉 Más Probable", prompt: "Frase (¿Quién es más probable...?)", placeholder: "Ej: ¿Quién es más probable que...?" },
     { id: "pinturillo", label: "🎨 Pinturillo", prompt: "Palabra a dibujar (Pinturillo)", placeholder: "Ej: Sagrada Familia" },
@@ -23,7 +23,8 @@
   const SUG_GAMES = [
     "✨ Idea general",
     "⚡ Buzz!",
-    "🎡 Trivial",
+    "🎡 Preguntados",
+    "🎲 Trivial Tablero",
     "🕵️ El Impostor",
     "👉 Más Probable",
     "🐺 Pueblo Duerme",
@@ -444,6 +445,120 @@
         vibrate(55);
         sendAction("triv_spin");
       }, { passive: false });
+      return;
+    }
+
+    if (view === "preg_crown_choice") {
+      const missing = st.missing || [];
+      const steals = st.steals || [];
+      stage.innerHTML = `
+        <div class="card preg-choice-card">
+          <h3>👑 ¡ELIGE TU JUGADA DE CORONA!</h3>
+          <p class="small">Gana una Corona respondiendo 1 pregunta o <strong>reta a un rival en un duelo de 3 preguntas</strong> para robarle una.</p>
+          <div class="preg-sec-lbl">👑 Ir a por Corona (1 pregunta)</div>
+          <div class="preg-m-grid">
+            ${missing.map((c) => `
+              <button class="preg-m-btn" data-pick-cat="${esc(c.id)}" style="background:linear-gradient(135deg,${esc(c.color)},#0f2156);border-color:${esc(c.color)};">
+                <span class="preg-m-ico">${c.icon}</span>
+                <span>${esc(c.name)}</span>
+              </button>
+            `).join("")}
+          </div>
+          ${steals.length ? `
+            <div class="preg-sec-lbl" style="margin-top:12px;color:#fca5a5;">⚔️ Retar a Duelo (Robar Corona)</div>
+            <div class="preg-steal-stack">
+              ${steals.map((s) => `
+                <button class="preg-steal-btn" data-target-id="${esc(s.targetId)}" data-cat-id="${esc(s.catId)}">
+                  <span>⚔️ Retar a <strong>${esc(s.targetName)}</strong></span>
+                  <span class="preg-steal-tag" style="background:${esc(s.catColor)};">${s.catIcon} ${esc(s.catName)}</span>
+                </button>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+      let sent = false;
+      stage.querySelectorAll("[data-pick-cat]").forEach((b) => {
+        b.onclick = () => {
+          if (sent) return;
+          sent = true;
+          playMobileSound("tap");
+          vibrate(45);
+          sendAction("preg_pick_crown", { catId: b.dataset.pickCat });
+        };
+      });
+      stage.querySelectorAll("[data-target-id]").forEach((b) => {
+        b.onclick = () => {
+          if (sent) return;
+          sent = true;
+          playMobileSound("buzz");
+          vibrate(65);
+          sendAction("preg_challenge", { targetId: b.dataset.targetId, catId: b.dataset.catId });
+        };
+      });
+      return;
+    }
+
+    if (view === "tp_roll") {
+      const catIcons = [
+        { id: "deportes", ico: "⚽" },
+        { id: "entretenimiento", ico: "🎬" },
+        { id: "historia_arte", ico: "🏛️" },
+        { id: "ciencia", ico: "🔬" },
+        { id: "geografia", ico: "🌍" },
+        { id: "cultura", ico: "🧠" },
+      ];
+      const owned = st.wedges || [];
+      stage.innerHTML = `
+        <div class="card buzzer-wrap">
+          <h3>${esc(st.title || "🎲 ¡Tu turno en el Trivial!")}</h3>
+          <p class="small">${esc(st.subtitle || "")}</p>
+          <div class="triv-m-crowns">
+            ${catIcons.map((c) => `<span class="triv-m-c ${owned.includes(c.id) ? "owned" : ""}">${c.ico}</span>`).join("")}
+          </div>
+          <button id="btn-tp-roll-m" class="giant-buzzer tp-dice-btn">🎲<br/>¡TIRAR!</button>
+        </div>
+      `;
+      const b = $("btn-tp-roll-m");
+      let rolled = false;
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (rolled) return;
+        rolled = true;
+        b.disabled = true;
+        playMobileSound("tap");
+        vibrate(55);
+        sendAction("tp_roll");
+      }, { passive: false });
+      return;
+    }
+
+    if (view === "tp_move") {
+      const moves = st.moves || [];
+      stage.innerHTML = `
+        <div class="card">
+          <h3>🎲 ¡Sacaste un ${esc(st.dice)}!</h3>
+          <p class="small">Mira las letras amarillas en el tablero de la TV y elige tu casilla:</p>
+          <div class="tp-m-moves">
+            ${moves.map((m) => `
+              <button class="tp-m-move-btn" data-nid="${m.nodeId}" style="border-color:${esc(m.color || "#fbbf24")};">
+                <span class="tp-m-let">${esc(m.letter)}</span>
+                <span class="tp-m-lbl">${esc(m.label)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      let moved = false;
+      stage.querySelectorAll(".tp-m-move-btn").forEach((b) => {
+        b.onclick = () => {
+          if (moved) return;
+          moved = true;
+          playMobileSound("tap");
+          vibrate(45);
+          sendAction("tp_move", { nodeId: Number(b.dataset.nid) });
+        };
+      });
       return;
     }
 
