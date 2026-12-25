@@ -749,6 +749,8 @@
       if (payload) {
         this.host.sendToPlayer(player, {
           type: "game_state",
+          stateKey: `${this.gameId || ""}|${this.phase || ""}|${this.round || 0}`,
+          phase: this.phase || "",
           score: player.score,
           wins: player.wins || 0,
           isAdmin: player.id === this.host.adminId,
@@ -4430,7 +4432,10 @@
             drawer.score += 35;
             this.state.roundGains[drawer.id] = (this.state.roundGains[drawer.id] || 0) + 35;
             scoredIds.push(drawer.id);
-            this.syncPlayer(drawer);
+            // Send lightweight score update only so we NEVER interrupt the drawer's canvas!
+            if (drawer.clientId) {
+              this.host.sendToPlayer(drawer, { type: "score_update", score: drawer.score, wins: drawer.wins || 0 });
+            }
           }
           if (window.PartyAudio) window.PartyAudio.playCorrect();
           if (window.PartyFX) window.PartyFX.burst(28, 0.82, 0.35);
@@ -4520,11 +4525,11 @@
       const pending = this.getHumanPlayers().filter((p) => !this.state.submissions[p.id] && p.connected && p.clientId);
       if (pending.length > 0) {
         pending.forEach((p) => {
-          this.host.sendToPlayer(p, { type: "game_state", view: "draw_submit", forceSubmit: true });
+          this.host.sendToPlayer(p, { type: "game_state", view: "draw_submit", forPhase: "GARTIC_DRAW", forceSubmit: true });
         });
         this.transitionTimer = setTimeout(() => {
           if (this.active && this.phase === "GARTIC_DRAW") this.advanceGarticToGuess();
-        }, 550);
+        }, 650);
       } else {
         this.advanceGarticToGuess();
       }
@@ -4562,12 +4567,16 @@
     }
 
     _onGarticAction(player, msg) {
+      // Strictly ignore stale actions from a previous Gartic phase!
+      if (msg.forPhase && msg.forPhase !== this.phase) return;
+
       if (msg.action === "gartic_draft" && this.phase === "GARTIC_DRAW") {
         if (!this.state.drafts) this.state.drafts = {};
         if (msg.value) this.state.drafts[player.id] = msg.value;
         return;
       }
       if (msg.action === "gartic_submit") {
+        if (this.state.submissions[player.id]) return; // Ignore duplicate submit
         this.state.submissions[player.id] = msg.value;
         if (!this.state.garticClosing) this.syncPlayer(player);
         const total = Object.keys(this.state.submissions).length;

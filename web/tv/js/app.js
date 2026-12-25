@@ -404,7 +404,9 @@
 
     broadcastAdminStates() {
       if (this.runner.active) {
-        this.runner.broadcastAllMobileStates();
+        // Only sync admin's control bar instead of forcing every active phone to re-render!
+        const admin = this.players.find((p) => p.id === this.adminId && p.connected && p.clientId);
+        if (admin) this.runner.syncPlayer(admin);
         return;
       }
       for (const p of this.players) {

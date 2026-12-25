@@ -50,6 +50,9 @@
   let selectedSugGame = "✨ Idea general";
   let audioCtx = null;
   let activeGarticAutoSubmit = null;
+  let activeDrawMouseUpHandler = null;
+  let lastRenderSig = "";
+  let currentGamePhase = "";
 
   const $ = (id) => document.getElementById(id);
 
@@ -285,9 +288,19 @@
       $("view-join").classList.remove("hidden");
       return;
     }
+    if (msg.type === "score_update") {
+      if (player) {
+        if (typeof msg.score === "number") player.score = msg.score;
+        if (typeof msg.wins === "number") player.wins = msg.wins;
+        $("pb-score").textContent = `🏆 ${player.wins || 0} · ${player.score || 0} pts`;
+      }
+      return;
+    }
     if (msg.type === "game_state") {
-      if (msg.forceSubmit && typeof activeGarticAutoSubmit === "function") {
-        activeGarticAutoSubmit();
+      if (msg.forceSubmit) {
+        if (typeof activeGarticAutoSubmit === "function" && (!msg.forPhase || msg.forPhase === currentGamePhase)) {
+          activeGarticAutoSubmit();
+        }
         return;
       }
       if (player) {
@@ -431,6 +444,23 @@
   function renderGameState(st) {
     const stage = $("controller-stage");
     const view = st.view || "lobby";
+    const preserveViews = ["draw", "draw_submit", "text_prompt", "guess_input", "guess_image", "cow_input"];
+    const sig = [
+      st.stateKey || "",
+      view,
+      st.title || "",
+      Boolean(st.disabled),
+      st.submitted || "",
+      st.prompt || "",
+    ].join("||");
+
+    // NEVER wipe an active drawing canvas or text input if the same round/phase re-syncs!
+    if (preserveViews.includes(view) && !st.disabled && !st.submitted && sig === lastRenderSig) {
+      return;
+    }
+    lastRenderSig = sig;
+    currentGamePhase = st.phase || "";
+
     if (view !== "draw_submit" || st.disabled) {
       activeGarticAutoSubmit = null;
     }
@@ -860,10 +890,10 @@
             </div>
           </div>
           <canvas id="m-draw-canvas" width="640" height="360"></canvas>
-          ${isSubmit ? `<button type="button" id="btn-gartic-draw-send" class="m-btn primary" ${st.disabled ? "disabled" : ""}>📤 Enviar dibujo</button>` : ""}
+          ${isSubmit ? `<button type="button" id="btn-gartic-draw-send" class="m-btn primary" style="margin-top:16px;" ${st.disabled ? "disabled" : ""}>📤 Enviar dibujo</button>` : ""}
         </div>
       `;
-      setupDrawCanvas(isSubmit, st.disabled);
+      setupDrawCanvas(isSubmit, st.disabled, st.phase || "GARTIC_DRAW");
       return;
     }
 
@@ -890,7 +920,7 @@
           sendAction("guess", { text: val });
           $("m-guess-input").value = "";
         } else {
-          sendAction("gartic_submit", { value: val });
+          sendAction("gartic_submit", { value: val, forPhase: st.phase || currentGamePhase });
         }
       };
       return;
@@ -1115,11 +1145,17 @@
   }
 
   /** iOS Safari + Android Chrome bulletproof touch/pointer drawing canvas */
-  function setupDrawCanvas(isSubmitOnly, disabled) {
+  function setupDrawCanvas(isSubmitOnly, disabled, forPhase = "GARTIC_DRAW") {
     const canvas = $("m-draw-canvas");
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Clean up any previous window mouseup handler so listeners never pile up
+    if (activeDrawMouseUpHandler) {
+      window.removeEventListener("mouseup", activeDrawMouseUpHandler);
+      activeDrawMouseUpHandler = null;
+    }
 
     document.querySelectorAll(".color-swatch").forEach((sw) => {
       sw.onclick = () => {
@@ -1145,10 +1181,10 @@
     const pushDraftIfNeeded = (force = false) => {
       if (!isSubmitOnly || disabled || sentFinal) return;
       const now = Date.now();
-      if (!force && now - lastDraftAt < 1200) return;
+      if (!force && now - lastDraftAt < 3000) return;
       lastDraftAt = now;
       try {
-        sendAction("gartic_draft", { value: canvas.toDataURL("image/jpeg", 0.65) });
+        sendAction("gartic_draft", { value: canvas.toDataURL("image/jpeg", 0.55), forPhase });
       } catch (_) {}
     };
 
@@ -1163,8 +1199,8 @@
       const sendBtn = $("btn-gartic-draw-send");
       if (sendBtn) sendBtn.disabled = true;
       try {
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.68);
-        sendAction("gartic_submit", { value: dataUrl });
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+        sendAction("gartic_submit", { value: dataUrl, forPhase });
       } catch (_) {}
     };
 
@@ -1242,7 +1278,8 @@
       drawSegment(last, cur);
       last = cur;
     });
-    window.addEventListener("mouseup", () => { if (drawing) pushDraftIfNeeded(); drawing = false; last = null; });
+    activeDrawMouseUpHandler = () => { if (drawing) pushDraftIfNeeded(); drawing = false; last = null; };
+    window.addEventListener("mouseup", activeDrawMouseUpHandler);
 
     if (isSubmitOnly) {
       const sendBtn = $("btn-gartic-draw-send");
