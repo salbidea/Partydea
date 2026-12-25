@@ -703,7 +703,7 @@
         else if (this.phase === "BUZZ_BOMB") this.resolveBuzzBombExplode();
         else if (this.phase === "ML_VOTE") this.resolveMostLikely();
         else if (this.phase === "COW_INPUT") this.revealCowRound();
-        else if (this.phase === "DRAW_ACTIVE") this.revealPinturilloRound();
+        else if (this.phase === "DRAW_ACTIVE") this.endPinturilloRound();
         else if (this.phase === "DRINK_SPEED") this.resolveDrinkSpeed();
         else if (this.phase === "DRINK_VOTE") this.resolveDrinkVote();
         else if (this.phase === "CN_GUESS") this._passCodenamesTurn();
@@ -3980,6 +3980,41 @@
     }
 
     // ==================== 5. PINTURILLO & GARTIC ====================
+    _renderPinturilloRanking(justScoredIds = []) {
+      const players = this.host.getActivePlayers().slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+      const medals = ["🥇", "🥈", "🥉"];
+      const gains = this.state.roundGains || {};
+      const guessed = this.state.guessedIds || [];
+      return players
+        .map((p, idx) => {
+          const isDrawer = p.id === this.state.drawerId;
+          const hasGuessed = guessed.includes(p.id);
+          const pop = justScoredIds.includes(p.id);
+          const status = isDrawer
+            ? `<span class="dr-tag draw">✏️${gains[p.id] ? ` +${gains[p.id]}` : ""}</span>`
+            : hasGuessed
+              ? `<span class="dr-tag ok">✅ +${gains[p.id] || ""}</span>`
+              : `<span class="dr-tag wait">⏳</span>`;
+          return `
+            <div class="draw-rank-row ${idx === 0 && p.score > 0 ? "leader" : ""} ${hasGuessed ? "guessed" : ""} ${pop ? "rank-pop" : ""}" style="--pcol:${p.color}">
+              <span class="dr-pos">${medals[idx] || `#${idx + 1}`}</span>
+              <span class="dr-av">${this.host.renderCharHtml ? this.host.renderCharHtml(p, "xs", pop ? "win" : isDrawer ? "react" : "idle") : p.avatar}</span>
+              <div class="dr-info">
+                <div class="dr-name">${escapeHtml(p.name)}</div>
+                <div class="dr-pts">${p.score || 0} pts</div>
+              </div>
+              ${status}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    _updatePinturilloRanking(justScoredIds = []) {
+      const listEl = document.getElementById("draw-rank-list");
+      if (listEl) listEl.innerHTML = this._renderPinturilloRanking(justScoredIds);
+    }
+
     nextPinturilloRound() {
       this.clearTimers();
       this.round++;
@@ -3990,6 +4025,7 @@
       this.state.word = this.state.deck.shift();
       window.PartyContent.markSeen("pinturillo", this.state.word);
       this.state.guessedIds = [];
+      this.state.roundGains = {};
       this.phase = "DRAW_ACTIVE";
       this.setRoundBadge(`Turno ${this.round} / ${this.maxRounds}`);
 
@@ -4000,8 +4036,16 @@
             <div class="word-mask" id="draw-mask">${this.state.word.word.replace(/[^\s]/g, "_ ")}</div>
             <button class="tv-btn secondary sm focusable" id="btn-draw-skip" data-autofocus="true">Revelar ▶</button>
           </div>
-          <div class="tv-canvas-wrap"><canvas id="tv-draw-canvas" width="960" height="540"></canvas></div>
-          <div class="draw-count" id="draw-guess-log">¡Dibuja en tu móvil! Los demás adivinan desde el suyo.</div>
+          <div class="draw-main-grid">
+            <div class="draw-left-col">
+              <div class="tv-canvas-wrap"><canvas id="tv-draw-canvas" width="960" height="540"></canvas></div>
+              <div class="draw-count" id="draw-guess-log">¡Dibuja en tu móvil! Los demás adivinan desde el suyo.</div>
+            </div>
+            <aside class="draw-rank-panel">
+              <div class="draw-rank-head">🏆 Ranking en directo</div>
+              <div class="draw-rank-list" id="draw-rank-list">${this._renderPinturilloRanking()}</div>
+            </aside>
+          </div>
         </div>
       `;
       const canvas = document.getElementById("tv-draw-canvas");
@@ -4034,10 +4078,19 @@
           this.state.guessedIds.push(player.id);
           const bonus = Math.max(80, 220 - (this.state.guessedIds.length - 1) * 40);
           player.score += bonus;
+          this.state.roundGains[player.id] = bonus;
+          const scoredIds = [player.id];
           const drawer = this.host.getPlayerById(this.state.drawerId);
-          if (drawer) drawer.score += 90;
+          if (drawer) {
+            drawer.score += 90;
+            this.state.roundGains[drawer.id] = (this.state.roundGains[drawer.id] || 0) + 90;
+            scoredIds.push(drawer.id);
+            this.syncPlayer(drawer);
+          }
           if (window.PartyAudio) window.PartyAudio.playCorrect();
-          if (logEl) logEl.textContent = `✅ ¡${player.name} acertó! (+${bonus} pts)`;
+          if (window.PartyFX) window.PartyFX.burst(28, 0.82, 0.35);
+          if (logEl) logEl.textContent = `✅ ¡${player.name} acertó! (+${bonus} pts · 🎨 +90 al dibujante)`;
+          this._updatePinturilloRanking(scoredIds);
           this.syncPlayer(player);
           const nonDrawers = this.getHumanPlayers().filter((p) => p.id !== this.state.drawerId);
           if (nonDrawers.length > 0 && this.state.guessedIds.length >= nonDrawers.length) this.endPinturilloRound();
@@ -4052,6 +4105,7 @@
       this.phase = "DRAW_REVEAL";
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      this._updatePinturilloRanking();
       const mask = document.getElementById("draw-mask");
       if (mask) mask.textContent = `Era: ${this.state.word.word}`;
       const skip = document.getElementById("btn-draw-skip");
