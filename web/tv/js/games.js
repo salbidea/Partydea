@@ -908,9 +908,21 @@
       }
 
       if (effMode === "trivial_tablero") {
+        const allP = this.host.getActivePlayers();
         const myWedges = (this.state.tpWedges && this.state.tpWedges[player.id]) || [];
-        const activeP = this.host.getActivePlayers()[this.state.tpTurnIdx || 0];
+        const activeP = allP[(this.state.tpTurnIdx || 0) % Math.max(1, allP.length)];
         const isMyTurn = activeP && activeP.id === player.id;
+        const tpStandings = allP
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            color: p.color,
+            score: p.score || 0,
+            wedges: (this.state.tpWedges && this.state.tpWedges[p.id]) || [],
+            isTurn: Boolean(activeP && activeP.id === p.id),
+          }))
+          .sort((a, b) => b.wedges.length - a.wedges.length || b.score - a.score);
+        const tpMeta = { tpStandings, tpTargetWedges: this.state.tpTargetWedges || 6 };
 
         if (this.phase === "TP_ROLL") {
           if (isMyTurn && !this.state.tpRolling) {
@@ -921,23 +933,26 @@
                 ? "¡Tienes todos los quesitos! Llega al ⭐ CENTRO para ganar"
                 : `Tienes ${myWedges.length} / ${this.state.tpTargetWedges} quesitos`,
               wedges: myWedges,
+              ...tpMeta,
             };
           }
           return {
             view: "waiting",
             title: this.state.tpRolling ? "🎲 Tirando el dado..." : `🎲 Turno de ${activeP ? activeP.name : "..."}`,
             subtitle: "Mira el tablero en la TV",
+            ...tpMeta,
           };
         }
 
         if (this.phase === "TP_MOVE") {
           if (!isMyTurn) {
-            return { view: "waiting", title: `🎲 ${activeP ? activeP.name : "..."} sacó un ${this.state.tpDice}`, subtitle: "Eligiendo casilla en el tablero..." };
+            return { view: "waiting", title: `🎲 ${activeP ? activeP.name : "..."} sacó un ${this.state.tpDice}`, subtitle: "Eligiendo casilla en el tablero...", ...tpMeta };
           }
           return {
             view: "tp_move",
             dice: this.state.tpDice,
             moves: this.state.tpValidMoves || [],
+            ...tpMeta,
           };
         }
 
@@ -949,6 +964,7 @@
               view: "waiting",
               title: `${cat.icon} Responde ${activeP ? activeP.name : "..."}`,
               subtitle: this.state.tpIsFinal ? "⭐ ¡PREGUNTA FINAL DEL TRIVIAL!" : this.state.tpIsHQ ? `🧀 ¡JUGANDO POR QUESITO DE ${cat.short.toUpperCase()}!` : cat.name,
+              ...tpMeta,
             };
           }
           return {
@@ -962,7 +978,7 @@
           };
         }
 
-        return { view: "waiting", title: "🎲 Trivial Tablero", subtitle: "Mira el tablero en la TV" };
+        return { view: "waiting", title: "🎲 Trivial Tablero", subtitle: "Mira el tablero en la TV", ...tpMeta };
       }
 
       if (effMode === "impostor") {
@@ -2664,52 +2680,54 @@
       window.PartyDPad.setScope("#screen-game", true);
     }
 
-    // ==================== 1C. TRIVIAL TABLERO (TABLERO CIRCULAR REAL + DADO + 6 QUESITOS + CENTRO) ====================
+    // ==================== 1C. TRIVIAL TABLERO (GRAN TABLERO CIRCULAR CON ICONOS + DADO + QUESITOS) ====================
     _buildTPBoardGraph() {
-      // Classic Trivial Pursuit topology:
-      // Node 0: Center Hub (200, 200)
+      // Classic Trivial Pursuit topology on a spacious 560x560 canvas (center 280,280):
+      // Node 0: Center Hub (280, 280)
       // Nodes 1..30: 6 spokes x 5 spaces (s=0..5, k=0..4 -> id = 1 + s*5 + k)
       // Nodes 31..72: 42 outer ring spaces (i=0..41 -> id = 31 + i), HQ at i%7===0, RollAgain at i%7===2 or 5
+      const CX = 280;
+      const CY = 280;
       const nodes = {};
-      const addNode = (id, x, y, type, catId = null, label = "") => {
-        nodes[id] = { id, x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), type, catId, label, neighbors: [] };
+      const addNode = (id, x, y, type, catId = null, label = "", ang = 0) => {
+        nodes[id] = { id, x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), type, catId, label, ang, neighbors: [] };
       };
       const connect = (a, b) => {
         if (!nodes[a].neighbors.includes(b)) nodes[a].neighbors.push(b);
         if (!nodes[b].neighbors.includes(a)) nodes[b].neighbors.push(a);
       };
 
-      addNode(0, 200, 200, "center", null, "⭐ CENTRO");
+      addNode(0, CX, CY, "center", null, "⭐ CENTRO", 0);
 
-      const spokeRadii = [50, 76, 102, 128, 153];
+      const spokeRadii = [72, 108, 144, 180, 212];
       for (let s = 0; s < 6; s++) {
         const ang = ((s * 60 - 90) * Math.PI) / 180;
         for (let k = 0; k < 5; k++) {
           const id = 1 + s * 5 + k;
           const r = spokeRadii[k];
           const cat = TRIVIAL_CATS[(s + k + 1) % 6];
-          addNode(id, 200 + r * Math.cos(ang), 200 + r * Math.sin(ang), "cat", cat.id, `${cat.icon} ${cat.short}`);
+          addNode(id, CX + r * Math.cos(ang), CY + r * Math.sin(ang), "cat", cat.id, `${cat.icon} ${cat.short}`, ang);
           if (k === 0) connect(0, id);
           else connect(id - 1, id);
         }
       }
 
-      const ringR = 178;
+      const ringR = 244;
       for (let i = 0; i < 42; i++) {
         const id = 31 + i;
         const ang = ((i * (360 / 42) - 90) * Math.PI) / 180;
-        const x = 200 + ringR * Math.cos(ang);
-        const y = 200 + ringR * Math.sin(ang);
+        const x = CX + ringR * Math.cos(ang);
+        const y = CY + ringR * Math.sin(ang);
         const rem = i % 7;
         if (rem === 0) {
           const s = i / 7;
           const cat = TRIVIAL_CATS[s];
-          addNode(id, x, y, "hq", cat.id, `🧀 QUESITO ${cat.short}`);
+          addNode(id, x, y, "hq", cat.id, `🧀 QUESITO ${cat.short}`, ang);
         } else if (rem === 2 || rem === 5) {
-          addNode(id, x, y, "roll", null, "🎲 Volver a tirar");
+          addNode(id, x, y, "roll", null, "🎲 Volver a tirar", ang);
         } else {
           const cat = TRIVIAL_CATS[(i + Math.floor(i / 7)) % 6];
-          addNode(id, x, y, "cat", cat.id, `${cat.icon} ${cat.short}`);
+          addNode(id, x, y, "cat", cat.id, `${cat.icon} ${cat.short}`, ang);
         }
       }
 
@@ -2751,67 +2769,101 @@
       this.state.tpRolling = false;
       this.state.tpDice = null;
       this.state.tpValidMoves = [];
+      this.state.tpShowRankOverlay = false;
       this.host.getActivePlayers().forEach((p) => {
         this.state.tpPos[p.id] = 0; // Everyone starts in the Center Hub!
         this.state.tpWedges[p.id] = [];
       });
-      this.showTPBoard("¡Todos empiezan en el ⭐ CENTRO! Tira el dado para moverte.");
+      this.showTPBoard("¡Todos empiezan en ⭐ CENTRO! Tira el dado para salir por cualquier radio.");
     }
 
     _renderTPBoardSvg(highlightMoves = []) {
+      const CX = 280;
+      const CY = 280;
       const g = this.state.tpBoard;
       const players = this.host.getActivePlayers();
       const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+      const activeNode = g[this.state.tpPos[activeP.id] || 0] || g[0];
       const catColor = (cid) => (TRIVIAL_CATS.find((c) => c.id === cid) || { color: "#94a3b8" }).color;
       const catIcon = (cid) => (TRIVIAL_CATS.find((c) => c.id === cid) || { icon: "★" }).icon;
 
-      // Spoke lines + outer ring track
-      let linesSvg = `<circle cx="200" cy="200" r="178" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="18"/>`;
+      // Wheel frame: bold outer ring track + 6 crisp spokes
+      let linesSvg = `
+        <circle cx="${CX}" cy="${CY}" r="244" fill="none" stroke="rgba(251,191,36,0.22)" stroke-width="34"/>
+        <circle cx="${CX}" cy="${CY}" r="244" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" stroke-dasharray="6 6"/>
+      `;
       for (let s = 0; s < 6; s++) {
         const ang = ((s * 60 - 90) * Math.PI) / 180;
-        const x2 = (200 + 178 * Math.cos(ang)).toFixed(1);
-        const y2 = (200 + 178 * Math.sin(ang)).toFixed(1);
-        linesSvg += `<line x1="200" y1="200" x2="${x2}" y2="${y2}" stroke="rgba(251,191,36,0.22)" stroke-width="14"/>`;
+        const x2 = (CX + 244 * Math.cos(ang)).toFixed(1);
+        const y2 = (CY + 244 * Math.sin(ang)).toFixed(1);
+        linesSvg += `<line x1="${CX}" y1="${CY}" x2="${x2}" y2="${y2}" stroke="rgba(251,191,36,0.2)" stroke-width="26" stroke-linecap="round"/>`;
       }
 
-      // Draw all 73 spaces
+      // Draw all 73 spaces — EVERY SINGLE SPACE HAS ITS CLEAR CATEGORY LOGO!
       let nodesSvg = "";
       Object.values(g).forEach((n) => {
         if (n.type === "center") {
+          // 6-color ring around Center Hub
+          const rimSlices = TRIVIAL_CATS.map((c, idx) => {
+            const a0 = ((idx * 60 - 90) * Math.PI) / 180;
+            const a1 = (((idx + 1) * 60 - 90) * Math.PI) / 180;
+            const x0 = (CX + 41 * Math.cos(a0)).toFixed(1);
+            const y0 = (CY + 41 * Math.sin(a0)).toFixed(1);
+            const x1 = (CX + 41 * Math.cos(a1)).toFixed(1);
+            const y1 = (CY + 41 * Math.sin(a1)).toFixed(1);
+            return `<path d="M${CX},${CY} L${x0},${y0} A41,41 0 0,1 ${x1},${y1} Z" fill="${c.color}" opacity="0.88"/>`;
+          }).join("");
           nodesSvg += `
-            <circle cx="200" cy="200" r="24" fill="#1e1b4b" stroke="#fbbf24" stroke-width="3.5"/>
-            <text x="200" y="207" text-anchor="middle" font-size="20">⭐</text>
+            ${rimSlices}
+            <circle cx="${CX}" cy="${CY}" r="33" fill="#0d1740" stroke="#ffd23f" stroke-width="3.5"/>
+            <text x="${CX}" y="${CY + 4}" text-anchor="middle" font-size="24">⭐</text>
+            <text x="${CX}" y="${CY + 21}" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="900" letter-spacing="0.8">CENTRO</text>
           `;
         } else if (n.type === "hq") {
+          // Big Quesito HQ Medallion + floating 🧀 badge on outer edge!
+          const bx = (CX + 271 * Math.cos(n.ang)).toFixed(1);
+          const by = (CY + 271 * Math.sin(n.ang)).toFixed(1);
           nodesSvg += `
-            <circle cx="${n.x}" cy="${n.y}" r="14.5" fill="${catColor(n.catId)}" stroke="#ffffff" stroke-width="2.6"/>
-            <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" font-size="11">${catIcon(n.catId)}</text>
+            <circle cx="${n.x}" cy="${n.y}" r="23.5" fill="${catColor(n.catId)}" stroke="#ffd23f" stroke-width="4"/>
+            <circle cx="${n.x}" cy="${n.y}" r="19" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.9"/>
+            <text x="${n.x}" y="${n.y + 7.5}" text-anchor="middle" font-size="21">${catIcon(n.catId)}</text>
+            <circle cx="${bx}" cy="${by}" r="10.5" fill="#071130" stroke="#ffd23f" stroke-width="2"/>
+            <text x="${bx}" y="${Number(by) + 4}" text-anchor="middle" font-size="11">🧀</text>
           `;
         } else if (n.type === "roll") {
           nodesSvg += `
-            <circle cx="${n.x}" cy="${n.y}" r="8.5" fill="#fef08a" stroke="#b45309" stroke-width="1.8"/>
-            <text x="${n.x}" y="${n.y + 3.2}" text-anchor="middle" font-size="8.5">🎲</text>
+            <circle cx="${n.x}" cy="${n.y}" r="14.5" fill="#fef08a" stroke="#b45309" stroke-width="2.6"/>
+            <text x="${n.x}" y="${n.y + 5.5}" text-anchor="middle" font-size="15">🎲</text>
           `;
         } else {
-          nodesSvg += `<circle cx="${n.x}" cy="${n.y}" r="7.8" fill="${catColor(n.catId)}" stroke="#071130" stroke-width="1.5"/>`;
+          nodesSvg += `
+            <circle cx="${n.x}" cy="${n.y}" r="14.5" fill="${catColor(n.catId)}" stroke="#071130" stroke-width="2.2"/>
+            <text x="${n.x}" y="${n.y + 5.5}" text-anchor="middle" font-size="14">${catIcon(n.catId)}</text>
+          `;
         }
       });
 
-      // Highlight valid move destinations with pulsing letters A, B, C...
+      // Faint dashed guide lines + big glowing A, B, C... destination markers!
+      let guidesSvg = "";
       let movesSvg = "";
       highlightMoves.forEach((m) => {
         const n = g[m.nodeId];
         if (!n) return;
+        guidesSvg += `<line x1="${activeNode.x}" y1="${activeNode.y}" x2="${n.x}" y2="${n.y}" stroke="#ffd23f" stroke-width="2.6" stroke-dasharray="6 5" opacity="0.55"/>`;
+        const lx = n.id === 0 ? CX : (n.x + 22 * Math.cos(n.ang || -Math.PI / 2)).toFixed(1);
+        const ly = n.id === 0 ? CY - 34 : (n.y + 22 * Math.sin(n.ang || -Math.PI / 2)).toFixed(1);
+        const targetR = n.type === "hq" ? 27 : n.type === "center" ? 44 : 19.5;
         movesSvg += `
           <g class="tp-dest-g">
-            <circle cx="${n.x}" cy="${n.y}" r="15.5" fill="rgba(255,210,63,0.28)" stroke="#ffd23f" stroke-width="3" class="tp-dest-pulse"/>
-            <circle cx="${n.x}" cy="${n.y - 14}" r="9" fill="#071130" stroke="#ffd23f" stroke-width="2"/>
-            <text x="${n.x}" y="${n.y - 10.5}" text-anchor="middle" fill="#ffd23f" font-size="10.5" font-weight="900">${m.letter}</text>
+            <circle cx="${n.x}" cy="${n.y}" r="${targetR}" fill="rgba(255,210,63,0.22)" stroke="#ffffff" stroke-width="4" class="tp-dest-pulse"/>
+            <circle cx="${n.x}" cy="${n.y}" r="${targetR + 3}" fill="none" stroke="#ffd23f" stroke-width="2.5" class="tp-dest-pulse"/>
+            <circle cx="${lx}" cy="${ly}" r="14" fill="#ffd23f" stroke="#071130" stroke-width="3"/>
+            <text x="${lx}" y="${Number(ly) + 5.2}" text-anchor="middle" fill="#071130" font-size="15" font-weight="900">${m.letter}</text>
           </g>
         `;
       });
 
-      // Draw player pawns (cluster neatly if multiple on same node)
+      // Draw player pawns cleanly around space edge so logos stay legible!
       const byNode = {};
       players.forEach((p) => {
         const nid = this.state.tpPos[p.id] || 0;
@@ -2823,23 +2875,30 @@
         const n = g[nid];
         if (!n) return;
         list.forEach((p, idx) => {
-          const spread = list.length > 1 ? 8.5 : 0;
-          const a = (idx / list.length) * Math.PI * 2;
+          const isAct = activeP && p.id === activeP.id;
+          const spread = list.length > 1 ? 14 : 0;
+          const a = (idx / list.length) * Math.PI * 2 - Math.PI / 2;
           const px = (n.x + spread * Math.cos(a)).toFixed(1);
           const py = (n.y + spread * Math.sin(a)).toFixed(1);
-          const isAct = activeP && p.id === activeP.id;
           pawnsSvg += `
-            <circle cx="${px}" cy="${py}" r="${isAct ? 9.2 : 6.8}" fill="${p.color}" stroke="${isAct ? "#ffd23f" : "#ffffff"}" stroke-width="${isAct ? 2.8 : 1.8}"/>
-            <text x="${px}" y="${Number(py) + 3.5}" text-anchor="middle" fill="#fff" font-size="${isAct ? 8.5 : 7}" font-weight="900">${escapeHtml((p.name || "P")[0].toUpperCase())}</text>
+            ${isAct ? `<circle cx="${px}" cy="${py}" r="17.5" fill="none" stroke="#ffd23f" stroke-width="3.5" class="tp-dest-pulse"/>` : ""}
+            <circle cx="${px}" cy="${py}" r="${isAct ? 13 : 10}" fill="${p.color}" stroke="#ffffff" stroke-width="${isAct ? 3.2 : 2.2}"/>
+            <text x="${px}" y="${Number(py) + 4.5}" text-anchor="middle" fill="#fff" font-size="${isAct ? 12.5 : 10}" font-weight="900">${escapeHtml((p.name || "P")[0].toUpperCase())}</text>
           `;
         });
       });
 
       return `
-        <svg class="tp-board-svg" viewBox="0 0 400 400">
-          <circle cx="200" cy="200" r="196" fill="radial-gradient(#0f235c,#071130)" stroke="rgba(251,191,36,0.45)" stroke-width="2"/>
-          <circle cx="200" cy="200" r="194" fill="#091844"/>
+        <svg class="tp-board-svg" viewBox="-16 -16 592 592">
+          <defs>
+            <radialGradient id="tpBgGrad" cx="50%" cy="50%" r="52%">
+              <stop offset="0%" stop-color="#172d6e"/>
+              <stop offset="100%" stop-color="#071130"/>
+            </radialGradient>
+          </defs>
+          <circle cx="${CX}" cy="${CY}" r="276" fill="url(#tpBgGrad)" stroke="#fbbf24" stroke-width="4" opacity="0.96"/>
           ${linesSvg}
+          ${guidesSvg}
           ${nodesSvg}
           ${pawnsSvg}
           ${movesSvg}
@@ -2847,22 +2906,53 @@
       `;
     }
 
-    _renderTPPlayersStrip() {
-      const players = this.host.getActivePlayers();
-      const activeP = players[this.state.tpTurnIdx % players.length] || players[0];
+    _renderTPActivePlayerCompact(activeP) {
+      const wedges = (this.state.tpWedges && this.state.tpWedges[activeP.id]) || [];
+      const readyFinal = wedges.length >= this.state.tpTargetWedges;
       return `
-        <div class="triv-players-col tp-players-col">
-          ${players.map((p) => {
+        <div class="tp-active-mini" style="--pcol:${activeP.color}">
+          <div class="tp-active-head">
+            <span class="tp-pawn-dot" style="background:${activeP.color};">${escapeHtml((activeP.name || "P")[0].toUpperCase())}</span>
+            <strong class="tp-active-name">${escapeHtml(activeP.name)}</strong>
+            <span class="tp-active-cnt">${readyFinal ? "⭐ ¡AL CENTRO!" : `🧀 ${wedges.length}/${this.state.tpTargetWedges}`}</span>
+          </div>
+          <div class="triv-crown-dots tp-mini-dots">
+            ${TRIVIAL_CATS.map((c) => `<span class="triv-c-dot ${wedges.includes(c.id) ? "owned" : ""}" style="--ccol:${c.color}" title="${c.name}">${c.icon}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    _renderTPMiniLegend() {
+      return `
+        <div class="tp-mini-legend">
+          ${TRIVIAL_CATS.map((c) => `<span class="tp-leg-tag" style="--ccol:${c.color}">${c.icon} ${c.short}</span>`).join("")}
+          <span class="tp-leg-tag" style="--ccol:#d97706">🧀 Sede</span>
+          <span class="tp-leg-tag" style="--ccol:#ca8a04">🎲 Repetir</span>
+        </div>
+      `;
+    }
+
+    _renderTPPlayersStrip() {
+      const players = this.host.getActivePlayers().slice().sort((a, b) => {
+        const wa = ((this.state.tpWedges && this.state.tpWedges[a.id]) || []).length;
+        const wb = ((this.state.tpWedges && this.state.tpWedges[b.id]) || []).length;
+        return wb - wa || (b.score || 0) - (a.score || 0);
+      });
+      const activeP = this.host.getActivePlayers()[this.state.tpTurnIdx % Math.max(1, players.length)];
+      return `
+        <div class="triv-players-col tp-rank-list">
+          ${players.map((p, rank) => {
             const wedges = (this.state.tpWedges && this.state.tpWedges[p.id]) || [];
             const isTurn = activeP && activeP.id === p.id;
             const readyFinal = wedges.length >= this.state.tpTargetWedges;
             return `
               <div class="triv-p-row ${isTurn ? "active-turn" : ""}" style="--pcol:${p.color}">
-                <span class="tp-pawn-dot" style="background:${p.color};">${escapeHtml((p.name || "P")[0].toUpperCase())}</span>
+                <span class="tp-pawn-dot" style="background:${p.color};">${rank + 1}</span>
                 <div class="triv-p-info">
                   <div class="triv-p-name">
                     <span>${isTurn ? "▶ " : ""}${escapeHtml(p.name)}</span>
-                    <span class="triv-p-pts">${readyFinal ? "⭐ ¡AL CENTRO!" : `🧀 ${wedges.length}/${this.state.tpTargetWedges}`}</span>
+                    <span class="triv-p-pts">${readyFinal ? "⭐ ¡AL CENTRO!" : `🧀 ${wedges.length}/${this.state.tpTargetWedges}`} · ${p.score} pts</span>
                   </div>
                   <div class="triv-crown-dots">
                     ${TRIVIAL_CATS.map((c) => `<span class="triv-c-dot ${wedges.includes(c.id) ? "owned" : ""}" style="--ccol:${c.color}">${c.icon}</span>`).join("")}
@@ -2873,6 +2963,16 @@
           }).join("")}
         </div>
       `;
+    }
+
+    _bindTPRankToggle() {
+      const btn = document.getElementById("btn-tp-rank-toggle");
+      const box = document.getElementById("tp-rank-drawer");
+      if (!btn || !box) return;
+      btn.onclick = () => {
+        const open = box.classList.toggle("hidden");
+        btn.textContent = open ? "📊 Ranking y Quesitos" : "✖ Cerrar Ranking";
+      };
     }
 
     showTPBoard(statusMsg = "") {
@@ -2894,7 +2994,7 @@
             ${this._renderTPBoardSvg([])}
           </div>
           <div class="tp-board-right">
-            <div class="pill-badge">🎲 TURNO DE ${escapeHtml(activeP.name).toUpperCase()}</div>
+            ${this._renderTPActivePlayerCompact(activeP)}
             <div class="tp-dice-row">
               <div class="tp-dice-box" id="tp-dice-box">${this.state.tpDice || "🎲"}</div>
               <div class="tp-dice-info">
@@ -2902,13 +3002,16 @@
                 <button class="tv-btn primary focusable" id="btn-tp-roll" data-autofocus="true">🎲 ¡Tirar Dado!</button>
               </div>
             </div>
-            ${this._renderTPPlayersStrip()}
+            ${this._renderTPMiniLegend()}
+            <button class="tv-btn ghost sm focusable" id="btn-tp-rank-toggle">📊 Ranking y Quesitos</button>
+            <div class="tp-rank-drawer hidden" id="tp-rank-drawer">${this._renderTPPlayersStrip()}</div>
           </div>
         </div>
       `;
 
       this.broadcastAllMobileStates();
       document.getElementById("btn-tp-roll").onclick = () => this.rollTrivialDice();
+      this._bindTPRankToggle();
       window.PartyDPad.setScope("#screen-game", true);
 
       if (activeP && activeP.bot) {
@@ -2964,8 +3067,8 @@
         const cat = n.catId ? TRIVIAL_CATS.find((c) => c.id === n.catId) : null;
         let label = n.label;
         let color = cat ? cat.color : n.type === "roll" ? "#f59e0b" : "#fbbf24";
-        if (n.type === "center") label = hasAllWedges ? "⭐ CENTRO (¡PREGUNTA FINAL!)" : "⭐ CENTRO (Categoría aleatoria)";
-        else if (n.type === "hq" && myWedges.includes(n.catId)) label = `${cat.icon} Sede ${cat.short} (ya tienes quesito)`;
+        if (n.type === "center") label = hasAllWedges ? "⭐ CENTRO (¡FINAL!)" : "⭐ CENTRO (Aleatoria)";
+        else if (n.type === "hq" && myWedges.includes(n.catId)) label = `${cat.icon} Sede ${cat.short} (ya tienes)`;
         return { letter: letters[i], nodeId: nid, label, type: n.type, catId: n.catId, color };
       });
       this.state.tpValidMoves = moves;
@@ -2976,7 +3079,8 @@
             ${this._renderTPBoardSvg(moves)}
           </div>
           <div class="tp-board-right">
-            <div class="pill-badge">🎲 ${escapeHtml(activeP.name)} SACÓ UN ${die} · ELIGE DESTINO</div>
+            ${this._renderTPActivePlayerCompact(activeP)}
+            <div class="pill-badge" style="text-align:center;margin:0;">🎲 SACASTE UN ${die} · ELIGE CASILLA</div>
             <div class="tp-moves-grid">
               ${moves.map((m, i) => `
                 <button class="tv-btn focusable tp-move-btn" data-move-nid="${m.nodeId}" ${i === 0 ? 'data-autofocus="true"' : ""} style="border-color:${m.color};">
@@ -2984,7 +3088,8 @@
                 </button>
               `).join("")}
             </div>
-            ${this._renderTPPlayersStrip()}
+            <button class="tv-btn ghost sm focusable" id="btn-tp-rank-toggle">📊 Ranking y Quesitos</button>
+            <div class="tp-rank-drawer hidden" id="tp-rank-drawer">${this._renderTPPlayersStrip()}</div>
           </div>
         </div>
       `;
@@ -2993,12 +3098,12 @@
       this.stageEl.querySelectorAll("[data-move-nid]").forEach((b) => {
         b.onclick = () => this.moveTPPlayer(Number(b.dataset.moveNid));
       });
+      this._bindTPRankToggle();
       window.PartyDPad.setScope("#screen-game", true);
 
       if (activeP && activeP.bot) {
         this.scheduleBot(1700, () => {
           if (this.phase !== "TP_MOVE") return;
-          // Smart Bot: Center if ready > missing HQ > Roll Again > random
           let pick = hasAllWedges ? moves.find((m) => m.type === "center") : null;
           if (!pick) pick = moves.find((m) => m.type === "hq" && !myWedges.includes(m.catId));
           if (!pick) pick = moves.find((m) => m.type === "roll");

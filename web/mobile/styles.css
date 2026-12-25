@@ -366,3 +366,19 @@ html, body {
   width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #071130;
   display: grid; place-items: center; font-weight: 900; font-size: 15px; flex-shrink: 0;
 }
+.tp-m-rank-wrap { width: 100%; margin-top: 10px; text-align: left; }
+.tp-m-rank-btn { padding: 10px 12px; font-size: 14px; margin-top: 4px; }
+.tp-m-rank-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.tp-m-rrow {
+  padding: 8px 10px; border-radius: 12px; background: rgba(7, 17, 48, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+}
+.tp-m-rrow.active { background: rgba(251, 191, 36, 0.16); border-color: var(--gold); }
+.tp-m-rtop { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 5px; }
+.tp-m-rtop span { color: var(--gold); font-weight: 800; font-size: 12px; }
+.tp-m-rwedges { display: flex; gap: 6px; }
+.tp-m-rw {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px;
+  background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.16); opacity: 0.28; filter: grayscale(0.85);
+}
+.tp-m-rw.on { opacity: 1; filter: none; border-color: var(--gold); background: rgba(251,191,36,0.25); }

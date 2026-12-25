@@ -318,6 +318,48 @@
     });
   }
 
+  function renderTPStandingsWidget(st) {
+    if (!Array.isArray(st.tpStandings) || st.tpStandings.length === 0) return "";
+    const catIcons = [
+      { id: "deportes", ico: "⚽" },
+      { id: "entretenimiento", ico: "🎬" },
+      { id: "historia_arte", ico: "🏛️" },
+      { id: "ciencia", ico: "🔬" },
+      { id: "geografia", ico: "🌍" },
+      { id: "cultura", ico: "🧠" },
+    ];
+    const target = st.tpTargetWedges || 6;
+    return `
+      <div class="tp-m-rank-wrap">
+        <button type="button" class="m-btn secondary tp-m-rank-btn" id="btn-m-tp-rank">📊 Ver Ranking y Quesitos (${st.tpStandings.length})</button>
+        <div class="tp-m-rank-list hidden" id="m-tp-rank-list">
+          ${st.tpStandings.map((p, idx) => `
+            <div class="tp-m-rrow ${p.isTurn ? "active" : ""}" style="border-left:4px solid ${esc(p.color || "#fbbf24")};">
+              <div class="tp-m-rtop">
+                <strong>#${idx + 1} ${p.isTurn ? "▶ " : ""}${esc(p.name)}</strong>
+                <span>🧀 ${(p.wedges || []).length}/${target} · ${p.score} pts</span>
+              </div>
+              <div class="tp-m-rwedges">
+                ${catIcons.map((c) => `<span class="tp-m-rw ${(p.wedges || []).includes(c.id) ? "on" : ""}">${c.ico}</span>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindTPStandingsToggle() {
+    const b = $("btn-m-tp-rank");
+    const l = $("m-tp-rank-list");
+    if (!b || !l) return;
+    b.onclick = () => {
+      const hidden = l.classList.toggle("hidden");
+      b.textContent = hidden ? b.dataset.openLbl || "📊 Ver Ranking y Quesitos" : "✖ Ocultar Ranking";
+    };
+    b.dataset.openLbl = b.textContent;
+  }
+
   // ==================== GAME CONTROLLER VIEWS ====================
   function renderGameState(st) {
     const stage = $("controller-stage");
@@ -340,12 +382,14 @@
 
     if (view === "waiting") {
       stage.innerHTML = `
-        <div class="card" style="text-align:center; padding: 32px 16px;">
+        <div class="card" style="text-align:center; padding: 26px 16px;">
           <div style="font-size:48px; margin-bottom:8px;">📺</div>
           <h2>${esc(st.title || "Mira la TV")}</h2>
           <p class="small">${esc(st.subtitle || "")}</p>
+          ${renderTPStandingsWidget(st)}
         </div>
       `;
+      bindTPStandingsToggle();
       return;
     }
 
@@ -517,8 +561,10 @@
             ${catIcons.map((c) => `<span class="triv-m-c ${owned.includes(c.id) ? "owned" : ""}">${c.ico}</span>`).join("")}
           </div>
           <button id="btn-tp-roll-m" class="giant-buzzer tp-dice-btn">🎲<br/>¡TIRAR!</button>
+          ${renderTPStandingsWidget(st)}
         </div>
       `;
+      bindTPStandingsToggle();
       const b = $("btn-tp-roll-m");
       let rolled = false;
       b.addEventListener("pointerdown", (e) => {
@@ -547,8 +593,10 @@
               </button>
             `).join("")}
           </div>
+          ${renderTPStandingsWidget(st)}
         </div>
       `;
+      bindTPStandingsToggle();
       let moved = false;
       stage.querySelectorAll(".tp-m-move-btn").forEach((b) => {
         b.onclick = () => {
