@@ -1130,8 +1130,8 @@
           return {
             view: "secret_card",
             title: isImp ? "🕵️ ERES IMPOSTOR" : "🤫 PALABRA SECRETA",
-            secret: isImp ? `Pista: ${this.state.card.hint}` : this.state.card.word,
-            badge: isImp ? "Finge que sabes la palabra y sobrevive" : `Categoría: ${this.state.card.cat}`,
+            secret: isImp ? `Pista sutil: ${this.state.card.hint}` : this.state.card.word,
+            badge: isImp ? "Escucha a los demás, improvisa y sobrevive" : `Categoría: ${this.state.card.cat}`,
             danger: isImp,
           };
         }
@@ -3669,7 +3669,7 @@
         <div class="game-card center-stage">
           <div class="pill-badge">🕵️ RONDA ${this.round} · ${aliveInn} Inocentes vivos vs ${aliveImp} Impostor${aliveImp > 1 ? "es" : ""}</div>
           <h2 class="stage-title">${this.round === 1 ? "¡Mirad vuestros móviles y dad una pista!" : "¡Nueva ronda de pistas entre supervivientes!"}</h2>
-          <p class="stage-sub">Categoría: <strong>${escapeHtml(this.state.card.cat)}</strong> · Los Impostores ganan si igualan a los inocentes.</p>
+          <p class="stage-sub">Dad una pista sin regalar la palabra · Los Impostores ganan si igualan a los inocentes.</p>
           <div class="turn-chips">
             ${this.state.turnOrder.map((p, i) => `<div class="turn-chip" style="--pcol:${p.color}"><span>${i + 1}.</span> ${p.avatar} ${escapeHtml(p.name)}</div>`).join("")}
           </div>
