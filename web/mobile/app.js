@@ -885,8 +885,9 @@
               ${DRAW_COLORS.map((c) => `<button type="button" class="color-swatch ${c === currentDrawColor ? "active" : ""}" style="background:${c}" data-col="${c}"></button>`).join("")}
             </div>
             <div style="display:flex;gap:6px;">
+              <button type="button" id="btn-draw-undo" class="icon-btn" title="Deshacer paso" disabled>↩️</button>
               <button type="button" id="btn-draw-size" class="icon-btn" title="Grosor">●</button>
-              <button type="button" id="btn-draw-clear" class="icon-btn" title="Borrar">🗑️</button>
+              <button type="button" id="btn-draw-clear" class="icon-btn" title="Borrar todo">🗑️</button>
             </div>
           </div>
           <canvas id="m-draw-canvas" width="640" height="360"></canvas>
@@ -1177,6 +1178,21 @@
     let last = null;
     let lastDraftAt = 0;
     let sentFinal = false;
+    const undoStack = [];
+    const MAX_UNDO = 25;
+    const undoBtn = $("btn-draw-undo");
+
+    const updateUndoBtn = () => {
+      if (undoBtn) undoBtn.disabled = disabled || undoStack.length === 0;
+    };
+
+    const saveUndoPoint = () => {
+      try {
+        undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        updateUndoBtn();
+      } catch (_) {}
+    };
 
     const pushDraftIfNeeded = (force = false) => {
       if (!isSubmitOnly || disabled || sentFinal) return;
@@ -1208,7 +1224,27 @@
       activeGarticAutoSubmit = () => submitGarticFinal(false);
     }
 
+    if (undoBtn) {
+      undoBtn.onclick = () => {
+        if (disabled || undoStack.length === 0) return;
+        const prev = undoStack.pop();
+        ctx.putImageData(prev, 0, 0);
+        updateUndoBtn();
+        playMobileSound("tap");
+        vibrate(25);
+        if (!isSubmitOnly) {
+          try {
+            sendAction("draw_stroke", { snapshot: canvas.toDataURL("image/png") });
+          } catch (_) {}
+        } else {
+          pushDraftIfNeeded(true);
+        }
+      };
+    }
+
     $("btn-draw-clear").onclick = () => {
+      if (disabled) return;
+      saveUndoPoint();
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (!isSubmitOnly) sendAction("draw_stroke", { clear: true });
@@ -1249,6 +1285,7 @@
     canvas.addEventListener("touchstart", (e) => {
       if (disabled) return;
       e.preventDefault();
+      saveUndoPoint();
       const t = e.touches[0];
       drawing = true;
       last = getPos(t.clientX, t.clientY);
@@ -1269,6 +1306,7 @@
     // Mouse fallback for desktop testing
     canvas.addEventListener("mousedown", (e) => {
       if (disabled) return;
+      saveUndoPoint();
       drawing = true;
       last = getPos(e.clientX, e.clientY);
     });

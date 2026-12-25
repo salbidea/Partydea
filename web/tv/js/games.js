@@ -4413,6 +4413,18 @@
       if (player.id === this.state.drawerId && msg.action === "draw_stroke" && this.state.drawCtx) {
         const ctx = this.state.drawCtx, w = this.state.drawCanvas.width, h = this.state.drawCanvas.height;
         if (msg.clear) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); return; }
+        if (msg.snapshot) {
+          const img = new Image();
+          img.onload = () => {
+            if (this.state.drawCtx) {
+              this.state.drawCtx.fillStyle = "#ffffff";
+              this.state.drawCtx.fillRect(0, 0, w, h);
+              this.state.drawCtx.drawImage(img, 0, 0, w, h);
+            }
+          };
+          img.src = msg.snapshot;
+          return;
+        }
         ctx.strokeStyle = msg.color || "#111827";
         ctx.lineWidth = (msg.size || 6) * 1.4;
         ctx.lineCap = "round"; ctx.lineJoin = "round";
