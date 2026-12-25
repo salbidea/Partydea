@@ -49,7 +49,7 @@ html, body {
 .ping-pill.offline { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
 .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 16px; cursor: pointer; }
 
-.m-main { max-width: 520px; margin: 0 auto; padding: 13px; display: flex; flex-direction: column; gap: 11px; }
+.m-main { max-width: 520px; margin: 0 auto; padding: 9px 11px; display: flex; flex-direction: column; gap: 8px; }
 .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 15px; box-shadow: 0 10px 26px rgba(0,0,0,0.35); }
 .card.urgent-bomb { border: 2px solid #ef4444; box-shadow: 0 0 28px rgba(239, 68, 68, 0.55); background: linear-gradient(155deg, rgba(127, 29, 29, 0.6), var(--surface)); }
 .card h2, .card h3 { margin: 0 0 8px; color: var(--gold); }
@@ -88,7 +88,7 @@ html, body {
 
 .player-bar {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 14px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--border);
+  padding: 7px 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--border);
 }
 .pb-left { display: flex; align-items: center; gap: 11px; }
 .pb-av { font-size: 28px; }
@@ -97,45 +97,53 @@ html, body {
 .pb-score { font-weight: 900; color: var(--gold); font-size: 18px; }
 .controller-stage { display: flex; flex-direction: column; gap: 12px; }
 
-/* ==================== AUTHENTIC PS2 BUZZ! HANDSET CONTROLLER ==================== */
+/* ==================== AUTHENTIC PS2 BUZZ! HANDSET CONTROLLER (NO-SCROLL FIT) ==================== */
 .ps2-buzz-shell {
-  max-width: 340px;
+  max-width: 360px;
   width: 100%;
   margin: 0 auto;
-  padding: 16px 14px 18px;
-  border-radius: 34px;
+  padding: 10px 12px 12px;
+  border-radius: 26px;
   background: linear-gradient(180deg, #1e2433, #0e121d 55%, #171c2b);
-  border: 3px solid rgba(251, 191, 36, 0.5);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.14);
+  border: 2.5px solid rgba(251, 191, 36, 0.5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
 }
 .ps2-buzz-shell.urgent-bomb {
   border-color: #ef4444;
   box-shadow: 0 0 34px rgba(239, 68, 68, 0.7), inset 0 0 18px rgba(239, 68, 68, 0.25);
 }
 .ps2-buzz-head { text-align: center; width: 100%; }
-.ps2-buzz-head h3 { margin: 0 0 4px; font-size: 15px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; }
-.ps2-buzz-head p { margin: 0; font-size: 13px; color: #dbeafe; line-height: 1.3; }
+.ps2-buzz-head h3 { margin: 0 0 2px; font-size: 14px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; }
+.ps2-buzz-head p { margin: 0; font-size: 12px; color: #dbeafe; line-height: 1.25; }
 
-/* Top Big Glossy Red PS2 Buzzer Dome */
+/* Top Big Glossy Red PS2 Buzzer Dome (auto-compacts during color-picking so all 4 colors ALWAYS fit!) */
 .ps2-red-dome {
-  width: 136px;
-  height: 136px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
-  border: 6px solid #475569;
+  border: 5px solid #475569;
   background: radial-gradient(circle at 35% 28%, #ff7b8a, #e6192e 55%, #8b0014);
   color: #fff;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 900;
   letter-spacing: 1px;
   text-shadow: 0 2px 4px rgba(0,0,0,0.45);
-  box-shadow: 0 10px 26px rgba(230, 25, 46, 0.65), inset 0 -8px 16px rgba(0,0,0,0.35), inset 0 6px 12px rgba(255,255,255,0.35);
+  box-shadow: 0 8px 22px rgba(230, 25, 46, 0.65), inset 0 -6px 14px rgba(0,0,0,0.35), inset 0 5px 10px rgba(255,255,255,0.35);
   cursor: pointer;
-  margin: 4px 0 6px;
+  margin: 2px 0;
   transition: transform 0.06s ease, opacity 0.15s ease;
+}
+.ps2-red-dome.compact-dome {
+  width: 118px;
+  height: 32px;
+  border-radius: 99px;
+  border-width: 2px;
+  font-size: 12px;
+  margin: 0;
 }
 .ps2-red-dome.pulse-ready { animation: buzzGlow 1s ease-in-out infinite alternate; }
 @keyframes buzzGlow {
@@ -146,23 +154,23 @@ html, body {
 .ps2-red-dome:disabled { opacity: 0.36; filter: saturate(0.45); animation: none; cursor: default; }
 
 /* Vertical 4 PS2 Buzz Colored Bars (Blue, Orange, Green, Yellow) */
-.ps2-color-stack { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+.ps2-color-stack { width: 100%; display: flex; flex-direction: column; gap: 7px; }
 .ps2-color-btn {
   width: 100%;
-  min-height: 56px;
-  padding: 11px 14px;
-  border-radius: 16px;
-  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
   color: #fff;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 900;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 5px 0 rgba(0,0,0,0.35), inset 0 2px 2px rgba(255,255,255,0.3);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.35), inset 0 2px 2px rgba(255,255,255,0.3);
   transition: transform 0.05s ease, opacity 0.15s ease;
 }
 .ps2-color-btn:active:not(:disabled) { transform: translateY(3px) scale(0.98); box-shadow: 0 2px 0 rgba(0,0,0,0.35); }
@@ -172,14 +180,14 @@ html, body {
 .ps2-c2 { background: linear-gradient(180deg, #10b981, #047857); border-color: #6ee7b7; } /* VERDE */
 .ps2-c3 { background: linear-gradient(180deg, #facc15, #b45309); border-color: #fef08a; } /* AMARILLO */
 .ps2-c-badge {
-  font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 99px;
+  font-size: 11px; font-weight: 900; padding: 3px 7px; border-radius: 99px;
   background: rgba(0, 0, 0, 0.32); letter-spacing: 0.4px; flex-shrink: 0;
 }
 .ps2-color-btn.pure-color {
   justify-content: center;
-  font-size: 19px;
+  font-size: 17px;
   letter-spacing: 1.2px;
-  min-height: 60px;
+  min-height: 50px;
 }
 
 /* GIANT SINGLE BUZZER (Drink / Tap Frenzy) */
@@ -235,30 +243,30 @@ html, body {
 /* ==================== ADMIN REMOTE BAR ==================== */
 .admin-bar {
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(15, 33, 86, 0.95));
-  border: 2px solid var(--gold);
-  border-radius: 16px;
-  padding: 10px 12px;
-  box-shadow: 0 8px 22px rgba(251, 191, 36, 0.18);
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  padding: 7px 10px;
+  box-shadow: 0 6px 18px rgba(251, 191, 36, 0.16);
 }
 .admin-bar-head {
   display: flex; align-items: center; justify-content: space-between;
-  font-size: 12px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; margin-bottom: 8px;
+  font-size: 11px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; margin-bottom: 5px;
 }
 .admin-bar-head small { color: #dbeafe; font-weight: 700; }
-.admin-bar-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.admin-bar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .admin-btn {
-  flex: 1 1 auto; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
-  background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+  flex: 1 1 auto; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer;
 }
 .admin-btn.primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #071130; border-color: #fef08a; }
 
 /* Buzz Mobile Question + Answers mode */
 .ps2-mobile-q {
-  margin-top: 6px; padding: 9px 11px; border-radius: 12px;
+  margin-top: 4px; padding: 6px 9px; border-radius: 10px;
   background: rgba(7, 17, 48, 0.72); border: 1px solid rgba(251, 191, 36, 0.35);
-  color: #fff; font-size: 14px; font-weight: 800; line-height: 1.28;
+  color: #fff; font-size: 13px; font-weight: 800; line-height: 1.22;
 }
-.ps2-color-btn.with-text { justify-content: flex-start; font-size: 14px; min-height: 54px; padding: 10px 12px; }
+.ps2-color-btn.with-text { justify-content: flex-start; font-size: 13.5px; min-height: 44px; padding: 7px 10px; }
 .ps2-c-txt { flex: 1; line-height: 1.2; }
 
 /* Mente Vacuna */

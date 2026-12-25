@@ -330,14 +330,14 @@
       const colorsEnabled = mode === "colors" && !st.disabled;
 
       stage.innerHTML = `
-        <div class="ps2-buzz-shell ${st.urgent ? "urgent-bomb" : ""}">
+        <div class="ps2-buzz-shell mode-${mode} ${st.urgent ? "urgent-bomb" : ""}">
           <div class="ps2-buzz-head">
             <h3>${esc(st.title || "BUZZ!")}</h3>
             ${showQA && st.question
               ? `<div class="ps2-mobile-q">${esc(st.question)}</div>`
-              : `<p>${mode === "buzz" ? (st.disabled ? "Espera a la siguiente ronda" : "¡Mira la TV y pulsa BUZZ!") : "¡Mira la TV y pulsa el color correcto!"}</p>`}
+              : `<p>${mode === "buzz" ? (st.disabled ? "Espera a la siguiente ronda" : "¡Mira la TV y pulsa BUZZ!") : "¡Pulsa el color correcto!"}</p>`}
           </div>
-          <button id="btn-ps2-red" class="ps2-red-dome ${redEnabled ? "pulse-ready" : ""}" ${redEnabled ? "" : "disabled"}>
+          <button id="btn-ps2-red" class="ps2-red-dome ${redEnabled ? "pulse-ready" : ""} ${mode === "colors" ? "compact-dome" : ""}" ${redEnabled ? "" : "disabled"}>
             BUZZ!
           </button>
           <div class="ps2-color-stack">
@@ -574,7 +574,7 @@
       stage.innerHTML = `
         <div class="card cow-card">
           <h3>🐄 Mente Vacuna</h3>
-          ${st.hasPinkCow ? `<div class="pink-cow-banner">🩷 ¡Tienes la Vaca Rosa! No puedes ganar hasta que otro se quede solo.</div>` : ""}
+          ${st.hasPinkCow ? `<div class="pink-cow-banner">🩷 ¡Vaca Rosa en la ronda anterior (-1 pt)! ¡Intenta coincidir con la mayoría!</div>` : ""}
           <p style="font-size:16px;font-weight:800;color:#fff;margin:8px 0 12px;">${esc(st.prompt || "")}</p>
           ${st.submitted
             ? `<div class="cow-sent">✅ Respuesta enviada: <strong>"${esc(st.submitted)}"</strong><br/><span class="small">Esperando al resto del rebaño...</span></div>`

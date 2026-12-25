@@ -589,6 +589,34 @@ html, body {
 .cow-count { padding: 0.14rem 0.5rem; border-radius: 99px; background: rgba(0,0,0,0.35); font-weight: 900; font-size: 0.8rem; color: var(--gold); }
 .cow-cluster-players { display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: 0.78rem; color: #e2e8f0; }
 
+/* Color-coded per-player reveal cards for Mente Vacuna */
+.cow-player-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.58rem; width: 100%; max-width: 56rem; margin: 0.45rem auto 0.75rem;
+}
+.cow-pcard {
+  padding: 0.6rem 0.78rem; border-radius: 0.9rem; border: 2.5px solid var(--border);
+  text-align: left; display: flex; flex-direction: column; gap: 0.25rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.cow-pcard-top { display: flex; align-items: center; gap: 0.38rem; font-size: 0.82rem; font-weight: 800; }
+.cow-pav { font-size: 1.15rem; }
+.cow-pname { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+.cow-pdelta { padding: 0.1rem 0.44rem; border-radius: 99px; background: rgba(0,0,0,0.38); font-size: 0.72rem; font-weight: 900; color: #fff; }
+.cow-panswer { font-size: 1.02rem; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.4); line-height: 1.2; }
+.cow-pscore { font-size: 0.68rem; color: rgba(255,255,255,0.82); font-weight: 700; }
+
+.cow-pcard.cow-g-maj { background: linear-gradient(150deg, #059669, #065f46); border-color: #6ee7b7; box-shadow: 0 0 22px rgba(16, 185, 129, 0.42); }
+.cow-pcard.cow-g-maj .cow-pdelta { background: #fde047; color: #052e16; }
+.cow-pcard.cow-g-1 { background: linear-gradient(150deg, #0284c7, #075985); border-color: #7dd3fc; }
+.cow-pcard.cow-g-2 { background: linear-gradient(150deg, #d97706, #92400e); border-color: #fcd34d; }
+.cow-pcard.cow-g-3 { background: linear-gradient(150deg, #7c3aed, #4c1d95); border-color: #c4b5fd; }
+.cow-pcard.cow-g-4 { background: linear-gradient(150deg, #ea580c, #9a3412); border-color: #fdba74; }
+.cow-pcard.cow-g-pink { background: linear-gradient(150deg, #db2777, #831843); border-color: #f9a8d4; box-shadow: 0 0 22px rgba(236, 72, 153, 0.48); }
+.cow-pcard.cow-g-pink .cow-pdelta { background: #fbcfe8; color: #831843; }
+.cow-pcard.cow-g-solo { background: rgba(71, 85, 105, 0.55); border-color: rgba(148, 163, 184, 0.6); }
+.cow-pcard.cow-g-none { background: rgba(30, 41, 59, 0.55); border-color: rgba(100, 116, 139, 0.4); opacity: 0.65; }
+
 /* ==================== 9. CÓDIGO SECRETO (5×5 BOARD) ==================== */
 .cn-setup-card { display: flex; flex-direction: column; gap: 0.7rem; max-width: 52rem; margin: 0 auto; width: 100%; }
 .cn-teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }

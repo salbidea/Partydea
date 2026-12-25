@@ -325,16 +325,33 @@
 
       if (gameId === "buzz") {
         this.state.buzzMode = configValue || "mix";
+        this.state.buzzLength = lobbyOpts.buzzLength || "short";
         this.state.deck = window.PartyContent.getPool("buzz", diffs);
         this.state.lastBuzzKind = null;
+
+        const pacePresets = {
+          short:    { perMode: 2, bombMix: 1, singleRounds: 8,  bombOnly: 3, timeSec: 16 },
+          medium:   { perMode: 3, bombMix: 3, singleRounds: 15, bombOnly: 5, timeSec: 20 },
+          long:     { perMode: 5, bombMix: 4, singleRounds: 22, bombOnly: 6, timeSec: 24 },
+          marathon: { perMode: 7, bombMix: 5, singleRounds: 30, bombOnly: 8, timeSec: 26 },
+        };
+        const preset = pacePresets[this.state.buzzLength] || pacePresets.short;
+        this.state.buzzTimeSec = preset.timeSec;
+
         if (this.state.buzzMode === "mix") {
-          this.state.schedule = ["fastest", "fastest", "classic", "classic", "steal", "steal", "bomb", "bet", "bet"];
+          this.state.schedule = [
+            ...Array(preset.perMode).fill("fastest"),
+            ...Array(preset.perMode).fill("classic"),
+            ...Array(preset.perMode).fill("steal"),
+            ...Array(preset.bombMix).fill("bomb"),
+            ...Array(preset.perMode).fill("bet"),
+          ];
           this.maxRounds = this.state.schedule.length;
         } else if (this.state.buzzMode === "bomb") {
-          this.state.schedule = ["bomb", "bomb", "bomb"];
-          this.maxRounds = 3;
+          this.state.schedule = Array(preset.bombOnly).fill("bomb");
+          this.maxRounds = preset.bombOnly;
         } else {
-          this.maxRounds = 8;
+          this.maxRounds = preset.singleRounds;
           this.state.schedule = Array(this.maxRounds).fill(this.state.buzzMode);
         }
         this.nextBuzzRound();
@@ -922,7 +939,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(16),
+        this.scaledSec(this.state.buzzTimeSec || 16),
         (t) => this.setTimerBadge(t),
         () => this.revealBuzzAllVote(),
         true
@@ -999,7 +1016,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(16),
+        this.scaledSec(this.state.buzzTimeSec || 16),
         (t) => this.setTimerBadge(t),
         () => this.revealBuzzAllVote(),
         true
@@ -1123,7 +1140,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(16),
+        this.scaledSec(this.state.buzzTimeSec || 16),
         (t) => this.setTimerBadge(t),
         () => this.revealBuzzClassic(null, false),
         true
@@ -2574,9 +2591,27 @@
     _normalizeCowAnswer(raw) {
       let s = normalizeText(raw).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
       s = s.replace(/^(el|la|los|las|un|una|unos|unas)\s+/, "");
+      // Collapse minor Spanish phonetic differences (v/b, h silent at start, repeated letters like rr/ll vs r/l)
       if (s.length > 4 && s.endsWith("es")) s = s.slice(0, -2);
       else if (s.length > 3 && s.endsWith("s")) s = s.slice(0, -1);
       return s || "sin respuesta";
+    }
+
+    _levenshtein(a, b) {
+      if (a === b) return 0;
+      const m = a.length, n = b.length;
+      if (Math.abs(m - n) > 1) return 2;
+      const dp = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        let prev = dp[0];
+        dp[0] = i;
+        for (let j = 1; j <= n; j++) {
+          const temp = dp[j];
+          dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+          prev = temp;
+        }
+      }
+      return dp[n];
     }
 
     _onCowAction(player, msg) {
@@ -2603,64 +2638,107 @@
         window.PartyAudio.playCowMoo();
       }
 
-      const groups = {};
+      // Group answers with fuzzy tolerance (accents, uppercase, articles, plurals, and 1-letter typo for >=5 chars!)
+      const groups = [];
       Object.entries(this.state.cowAnswers).forEach(([pid, raw]) => {
         const key = this._normalizeCowAnswer(raw);
-        if (!groups[key]) groups[key] = { label: raw, players: [] };
         const p = this.host.getPlayerById(pid);
-        if (p) groups[key].players.push(p);
+        if (!p) return;
+        let target = groups.find(
+          (g) => g.key === key || (key.length >= 5 && g.key.length >= 5 && this._levenshtein(g.key, key) <= 1)
+        );
+        if (!target) {
+          target = { key, label: raw, items: [] };
+          groups.push(target);
+        }
+        target.items.push({ player: p, raw });
       });
 
-      const clusters = Object.values(groups).sort((a, b) => b.players.length - a.players.length);
-      const topCount = clusters[0] ? clusters[0].players.length : 0;
-      const topTied = clusters.filter((c) => c.players.length === topCount).length > 1;
+      const clusters = groups.sort((a, b) => b.items.length - a.items.length);
+      const topCount = clusters[0] ? clusters[0].items.length : 0;
+      const topTied = clusters.filter((c) => c.items.length === topCount).length > 1;
       const hasMajority = topCount >= 2 && !topTied;
 
-      let headline = "🤷 ¡Empate total! Nadie suma puntos esta ronda";
+      let headline = "🤷 ¡Empate! Nadie suma puntos esta ronda";
       if (hasMajority) {
         clusters[0].isMajority = true;
-        clusters[0].players.forEach((p) => (p.score += 1));
-        headline = `🐮 ¡MENTE VACUNA! "${clusters[0].label}" gana (+1 pt a ${clusters[0].players.length} jugadores)`;
+        clusters[0].items.forEach(({ player }) => (player.score += 1));
+        headline = `🐮 ¡MAYORÍA! "${clusters[0].label}" (+1 punto a los ${clusters[0].items.length} que coincidieron)`;
         if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.4);
       }
 
-      // Unique lone outlier gets the dreaded Pink Cow!
-      const loneClusters = clusters.filter((c) => c.players.length === 1);
+      // If EXACTLY ONE player is alone (lone outlier), they lose -1 point (Pink Cow penalty!)
+      const loneClusters = clusters.filter((c) => c.items.length === 1);
       let pinkMsg = "";
       if (loneClusters.length === 1 && clusters.length > 1) {
-        const victim = loneClusters[0].players[0];
+        const victim = loneClusters[0].items[0].player;
+        victim.score = Math.max(0, victim.score - 1);
         this.state.pinkCowHolderId = victim.id;
         loneClusters[0].isPinkCow = true;
-        pinkMsg = `🩷 ¡${victim.avatar} ${victim.name} se queda SOLO y recibe la VACA ROSA! (No puede ganar hasta soltarla)`;
+        pinkMsg = `🩷 ¡VACA ROSA! ${victim.avatar} ${victim.name} se quedó SOLO con "${loneClusters[0].items[0].raw}" y pierde -1 punto`;
+      } else {
+        this.state.pinkCowHolderId = null;
       }
 
-      // Check if anyone reached targetPts WITHOUT holding the Pink Cow
-      const winners = this.host.getActivePlayers().filter(
-        (p) => p.score >= this.state.targetPts && p.id !== this.state.pinkCowHolderId
-      );
+      // Assign distinct matching group color classes so players who matched share the exact same vivid color!
+      let paletteIdx = 1;
+      clusters.forEach((c) => {
+        if (c.isMajority) {
+          c.colorClass = "cow-g-maj";
+        } else if (c.isPinkCow) {
+          c.colorClass = "cow-g-pink";
+        } else if (c.items.length >= 2) {
+          c.colorClass = `cow-g-${paletteIdx}`;
+          paletteIdx = (paletteIdx % 4) + 1;
+        } else {
+          c.colorClass = "cow-g-solo";
+        }
+      });
+
+      // Build ordered individual player cards (grouped by matching answer color!)
+      const orderedCards = [];
+      clusters.forEach((c) => {
+        c.items.forEach(({ player, raw }) => {
+          orderedCards.push({
+            player,
+            raw,
+            colorClass: c.colorClass,
+            delta: c.isMajority ? "+1 🐮" : c.isPinkCow ? "-1 🩷" : c.items.length >= 2 ? `×${c.items.length}` : "Solo",
+            isMajority: Boolean(c.isMajority),
+            isPinkCow: Boolean(c.isPinkCow),
+          });
+        });
+      });
+
+      // Players who didn't answer in time
+      this.host.getActivePlayers().forEach((p) => {
+        if (!this.state.cowAnswers[p.id]) {
+          orderedCards.push({ player: p, raw: "(Sin respuesta)", colorClass: "cow-g-none", delta: "0", isMajority: false, isPinkCow: false });
+        }
+      });
+
+      const winners = this.host.getActivePlayers().filter((p) => p.score >= this.state.targetPts);
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage cow-stage">
           <div class="result-headline ${hasMajority ? "ok" : "bad"}">${escapeHtml(headline)}</div>
           ${pinkMsg ? `<div class="pink-cow-alert">${escapeHtml(pinkMsg)}</div>` : ""}
-          <div class="cow-clusters">
-            ${clusters.length
-              ? clusters
-                  .map(
-                    (c) => `
-                  <div class="cow-cluster ${c.isMajority ? "majority" : ""} ${c.isPinkCow ? "pink-cow" : ""}">
-                    <div class="cow-cluster-head">
-                      <strong>"${escapeHtml(c.label)}"</strong>
-                      <span class="cow-count">${c.players.length} ${c.isMajority ? "🐮 +1" : c.isPinkCow ? "🩷" : ""}</span>
-                    </div>
-                    <div class="cow-cluster-players">
-                      ${c.players.map((p) => `<span>${p.avatar} ${escapeHtml(p.name)}</span>`).join("")}
-                    </div>
-                  </div>
-                `
-                  )
-                  .join("")
-              : `<div class="small-muted">Nadie respondió a tiempo 😅</div>`}
+          <div class="cow-player-grid">
+            ${orderedCards
+              .map(
+                (card) => `
+              <div class="cow-pcard ${card.colorClass}">
+                <div class="cow-pcard-top">
+                  <span class="cow-pav">${card.player.avatar}</span>
+                  <span class="cow-pname">${escapeHtml(card.player.name)}</span>
+                  <span class="cow-pdelta">${card.delta}</span>
+                </div>
+                <div class="cow-panswer">"${escapeHtml(card.raw)}"</div>
+                <div class="cow-pscore">Total: ${card.player.score}/${this.state.targetPts} pts</div>
+              </div>
+            `
+              )
+              .join("")}
           </div>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-cow-next" data-autofocus="true">

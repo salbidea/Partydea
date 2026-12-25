@@ -72,8 +72,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.0.0",
-        versionCode: 8,
+        version: "2.1.0",
+        versionCode: 9,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -86,6 +86,7 @@
       this.nextSlot = 1;
       this.selectedGame = null;
       this.lobbyConfigIdx = 0;
+      this.lobbyBuzzLenIdx = 0;
       this.lobbyDiffs = { 1: true, 2: true, 3: true };
       this.lobbyPuebloRoles = { medico: true, vidente: true, cazador: false, cupido: false };
       this.helpIdx = 0;
@@ -670,12 +671,17 @@
       diffBar.classList.toggle("hidden", !g.supportsDifficulty);
       if (g.supportsDifficulty) this.renderLobbyDiffButtons();
 
-      // Show Buzz! mobile Q&A toggle for Buzz! and Popurrí
+      // Show Buzz! pace/length + mobile Q&A toggles for Buzz! and Popurrí
       const qaBar = document.getElementById("lobby-buzz-qa-bar");
       if (qaBar) {
         const showBuzzOpt = g.id === "buzz" || g.id === "popurri";
         qaBar.classList.toggle("hidden", !showBuzzOpt);
-        if (showBuzzOpt) this.renderLobbyMobileQAButton();
+        const lenBtn = document.getElementById("btn-lobby-buzz-len");
+        if (lenBtn) lenBtn.classList.toggle("hidden", g.id !== "buzz");
+        if (showBuzzOpt) {
+          this.renderLobbyMobileQAButton();
+          this.renderLobbyBuzzLenButton();
+        }
       }
 
       // Show Pueblo Duerme configurable roles + descriptions
@@ -704,8 +710,21 @@
       const btn = document.getElementById("btn-lobby-mobile-qa");
       if (!btn) return;
       const on = Boolean(window.PartyContent.settings.mobileShowQA);
-      btn.textContent = on ? "✅ 📱 Ver pregunta y respuestas en móvil" : "🎨 Solo colores PS2 en móvil";
+      btn.textContent = on ? "✅ 📱 Texto en móvil" : "🎨 Solo colores PS2";
       btn.classList.toggle("diff-on", on);
+    }
+
+    renderLobbyBuzzLenButton() {
+      const btn = document.getElementById("btn-lobby-buzz-len");
+      if (!btn) return;
+      const opts = [
+        { val: "short", label: "⚡ Dinámica (9 preg · 2/modo)" },
+        { val: "medium", label: "🎯 Estándar (15 preg · 3/modo)" },
+        { val: "long", label: "🛋️ Larga pausada (25 preg · 5/modo)" },
+        { val: "marathon", label: "🏆 Maratón PS2 (35 preg · 7/modo)" },
+      ];
+      const cur = opts[this.lobbyBuzzLenIdx] || opts[0];
+      btn.textContent = `◀ ${cur.label} ▶`;
     }
 
     renderLobbyPuebloButtons() {
@@ -925,7 +944,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "2.0.0").replace(/^v/i, "");
+        const localVer = String(this.info.version || "2.1.0").replace(/^v/i, "");
         const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
 
         this.latestRelease = {
@@ -1031,6 +1050,16 @@
         };
       }
 
+      const btnBuzzLen = document.getElementById("btn-lobby-buzz-len");
+      if (btnBuzzLen) {
+        const stepLen = (delta) => {
+          this.lobbyBuzzLenIdx = (this.lobbyBuzzLenIdx + delta + 4) % 4;
+          this.renderLobbyBuzzLenButton();
+        };
+        btnBuzzLen.onclick = () => stepLen(1);
+        btnBuzzLen.addEventListener("tvstep", (e) => stepLen(e.detail.delta));
+      }
+
       // Pueblo Duerme role toggles + live 1-line description on focus/click
       ["medico", "vidente", "cazador", "cupido"].forEach((rk) => {
         const btn = document.getElementById(`btn-role-${rk}`);
@@ -1053,10 +1082,12 @@
         if (this.players.length === 0) this.addDemoBot();
         const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
         const activeDiffs = [1, 2, 3].filter((d) => this.lobbyDiffs[d]);
+        const buzzLens = ["short", "medium", "long", "marathon"];
         this.goTo("game");
         this.runner.start(g.id, opt.value, {
           difficulties: activeDiffs.length ? activeDiffs : [1, 2, 3],
           puebloRoles: { ...this.lobbyPuebloRoles },
+          buzzLength: buzzLens[this.lobbyBuzzLenIdx] || "short",
         });
       };
 
