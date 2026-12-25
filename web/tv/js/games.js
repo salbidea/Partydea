@@ -106,6 +106,41 @@
       ],
     },
     {
+      id: "mente_vacuna",
+      name: "Mente Vacuna",
+      icon: "🐄",
+      accent: "#ec4899",
+      tag: "Mayoría · Vaca Rosa",
+      supportsDifficulty: false,
+      minPlayers: 3,
+      playersLabel: "3–12 jugadores",
+      duration: "6–12 min",
+      desc: "¡Piensa como el rebaño! Responde lo mismo que la mayoría para puntuar y evita quedarte solo con la Vaca Rosa.",
+      configLabel: "Objetivo",
+      configOptions: [
+        { value: 5, label: "🐄 A 5 puntos (Rápida)" },
+        { value: 8, label: "🐄 A 8 puntos (Clásica)" },
+        { value: 10, label: "🐄 A 10 puntos (Larga)" },
+      ],
+    },
+    {
+      id: "codigo_secreto",
+      name: "Código Secreto",
+      icon: "🕵️‍♂️",
+      accent: "#06b6d4",
+      tag: "Equipos · Tablero 5×5",
+      supportsDifficulty: false,
+      minPlayers: 4,
+      playersLabel: "4–12 jugadores",
+      duration: "10–20 min",
+      desc: "Tablero de 25 palabras (9 vs 8 + 1 negra 💀). Cada Jefe de Espías ve los colores en su móvil y da pistas.",
+      configLabel: "Equipos",
+      configOptions: [
+        { value: "setup", label: "👥 Elegir equipos y jefes en móvil" },
+        { value: "auto", label: "🎲 Reparto aleatorio automático" },
+      ],
+    },
+    {
       id: "popurri",
       name: "Popurrí",
       icon: "🎰",
@@ -266,18 +301,22 @@
 
     start(gameId, configValue, lobbyOpts = {}) {
       this.stop(false);
+      this.host.resetScores();
       this.active = true;
       this.gameId = gameId;
       this.configValue = configValue;
       this.lobbyOpts = lobbyOpts || {};
       const diffs = lobbyOpts.difficulties || [1, 2, 3];
       this.round = 0;
-      this.state = { diffs };
+      this.state = { diffs, winsAwarded: false };
       this.stageEl = document.getElementById("game-stage");
+      if (window.PartyFX) window.PartyFX.stopShower();
 
       this.host.players.forEach((p) => {
-        p.sips = p.sips || 0;
+        p.score = 0;
+        p.sips = 0;
         p.alive = true;
+        p.pinkCow = false;
       });
 
       const meta = GAME_CATALOG.find((g) => g.id === gameId);
@@ -317,6 +356,10 @@
           this.maxRounds = Math.max(3, this.getHumanPlayers().length * 2);
           this.nextPinturilloRound();
         }
+      } else if (gameId === "mente_vacuna") {
+        this.startMenteVacuna(Number(configValue) || 8);
+      } else if (gameId === "codigo_secreto") {
+        this.startCodigoSecreto(configValue || "setup");
       } else if (gameId === "popurri") {
         this.maxRounds = Number(configValue) || 6;
         this.state.buzzDeck = window.PartyContent.getPool("buzz", diffs);
@@ -359,7 +402,66 @@
     syncPlayer(player) {
       if (!this.active || !player || !player.clientId) return;
       const payload = this._buildMobilePayloadFor(player);
-      if (payload) this.host.sendToPlayer(player, { type: "game_state", score: player.score, ...payload });
+      if (payload) {
+        this.host.sendToPlayer(player, {
+          type: "game_state",
+          score: player.score,
+          wins: player.wins || 0,
+          isAdmin: player.id === this.host.adminId,
+          adminControls: player.id === this.host.adminId ? this.getAdminControls() : null,
+          ...payload,
+        });
+      }
+    }
+
+    getAdminControls() {
+      const actions = [];
+      const stage = this.stageEl || document.getElementById("game-stage");
+      const primaryBtn = stage ? stage.querySelector("button[data-autofocus='true'], .stage-actions .tv-btn.primary, .stage-actions .tv-btn.secondary") : null;
+
+      if (this.phase === "PODIUM") {
+        actions.push({ id: "play_again", label: "🔄 Jugar otra vez", primary: true });
+        actions.push({ id: "exit_to_modes", label: "🎮 Elegir otro juego" });
+        return { context: "Podio final", actions };
+      }
+
+      if (primaryBtn && !primaryBtn.disabled) {
+        actions.push({ id: "next", label: primaryBtn.textContent.trim().slice(0, 28) || "▶ Continuar", primary: true });
+      } else if (this.timer) {
+        actions.push({ id: "skip", label: "⏭️ Terminar tiempo / Revelar", primary: true });
+      }
+
+      actions.push({ id: "exit_to_modes", label: "🚪 Salir" });
+      return { context: document.getElementById("game-top-title")?.textContent || "Partida", actions };
+    }
+
+    handleAdminAction(action) {
+      if (!this.active) return;
+      if (action === "play_again") {
+        this.start(this.gameId, this.configValue, this.lobbyOpts);
+        return;
+      }
+      if (action === "next") {
+        const stage = this.stageEl || document.getElementById("game-stage");
+        const primaryBtn = stage ? stage.querySelector("button[data-autofocus='true'], .stage-actions .tv-btn.primary, .stage-actions .tv-btn.secondary") : null;
+        if (primaryBtn && !primaryBtn.disabled) {
+          primaryBtn.click();
+          return;
+        }
+      }
+      if (action === "skip") {
+        // Force active timed phase to resolve cleanly
+        if (this.phase === "BUZZ_ALL_VOTE") this.revealBuzzAllVote();
+        else if (this.phase === "BUZZ_BET") this._launchBuzzBetQuestion();
+        else if (this.phase === "BUZZ_OPEN") this.revealBuzzClassic(null, false);
+        else if (this.phase === "BUZZ_BOMB") this.resolveBuzzBombExplode();
+        else if (this.phase === "ML_VOTE") this.resolveMostLikely();
+        else if (this.phase === "COW_INPUT") this.revealCowRound();
+        else if (this.phase === "DRAW_ACTIVE") this.revealPinturilloRound();
+        else if (this.phase === "DRINK_SPEED") this.resolveDrinkSpeed();
+        else if (this.phase === "DRINK_VOTE") this.resolveDrinkVote();
+        else if (this.phase === "CN_GUESS") this._passCodenamesTurn();
+      }
     }
 
     broadcastAllMobileStates() {
@@ -378,6 +480,8 @@
       else if (effMode === "pinturillo") this._onPinturilloAction(player, msg);
       else if (effMode === "gartic") this._onGarticAction(player, msg);
       else if (effMode === "tap_frenzy") this._onTapFrenzyAction(player, msg);
+      else if (effMode === "mente_vacuna") this._onCowAction(player, msg);
+      else if (effMode === "codigo_secreto") this._onCodenamesAction(player, msg);
       else if (effMode === "drink") this._onDrinkAction(player, msg);
     }
 
@@ -392,15 +496,19 @@
       }
 
       if (effMode === "buzz") {
+        const showQA = Boolean(window.PartyContent.settings.mobileShowQA);
+        const qObj = this.state.currentQ;
+        const qaExtra = showQA && qObj ? { showQA: true, question: qObj.q, options: qObj.options } : { showQA: false };
+
         if (this.phase === "BUZZ_INTRO") {
           const m = BUZZ_ROUND_META[this.state.buzzKind] || BUZZ_ROUND_META.fastest;
-          return { view: "waiting", title: `${m.icon} ${m.name}`, subtitle: "Atentos a la TV — ¡empieza la ronda!" };
+          return { view: "waiting", title: `${m.icon} ${m.name}`, subtitle: m.desc };
         }
         if (this.phase === "BUZZ_ALL_VOTE") {
           if (this.state.answers && this.state.answers[player.id] !== undefined) {
             return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando al resto de jugadores..." };
           }
-          return { view: "buzz_handset", handsetMode: "colors", title: this.state.buzzRoundName || "⚡ Dedo Más Veloz" };
+          return { view: "buzz_handset", handsetMode: "colors", title: this.state.buzzRoundName || "⚡ Dedo Más Veloz", ...qaExtra };
         }
         if (this.phase === "BUZZ_BET") {
           const bet = this.state.bets && this.state.bets[player.id];
@@ -427,18 +535,18 @@
         }
         if (this.phase === "BUZZ_BOMB") {
           if (player.id === this.state.bombHolderId) {
-            return { view: "buzz_handset", handsetMode: "colors", title: "💣 ¡TIENES LA BOMBA!", urgent: true };
+            return { view: "buzz_handset", handsetMode: "colors", title: "💣 ¡TIENES LA BOMBA!", urgent: true, ...qaExtra };
           }
           const holder = this.host.getPlayerById(this.state.bombHolderId);
           return { view: "waiting", title: `💣 La bomba la tiene ${holder ? holder.name : "..."}`, subtitle: "¡Prepárate por si te la pasa!" };
         }
         if (this.phase === "BUZZ_OPEN") {
           const locked = this.state.lockedOut && this.state.lockedOut.has(player.id);
-          return { view: "buzz_handset", handsetMode: "buzz", title: "🔴 PULSADOR CLÁSICO", disabled: locked };
+          return { view: "buzz_handset", handsetMode: "buzz", title: "🔴 PULSADOR CLÁSICO", disabled: locked, ...qaExtra };
         }
         if (this.phase === "BUZZ_ANSWER") {
           if (this.state.buzzedPlayerId === player.id) {
-            return { view: "buzz_handset", handsetMode: "colors", title: "🔴 ¡HAS PULSADO! ELIGE COLOR" };
+            return { view: "buzz_handset", handsetMode: "colors", title: "🔴 ¡HAS PULSADO! ELIGE COLOR", ...qaExtra };
           }
           const winner = this.host.getPlayerById(this.state.buzzedPlayerId);
           return { view: "waiting", title: `⚡ ${winner ? winner.name : "Alguien"} pulsó primero`, subtitle: "Esperando su respuesta..." };
@@ -611,6 +719,72 @@
         return { view: "waiting", title: "Dedos de Rayo", subtitle: "Mira la TV para el ganador" };
       }
 
+      if (effMode === "mente_vacuna") {
+        if (this.phase === "COW_INPUT") {
+          const submitted = this.state.cowAnswers && this.state.cowAnswers[player.id];
+          return {
+            view: "cow_input",
+            title: "🐄 Mente Vacuna",
+            prompt: this.state.currentCow ? this.state.currentCow.q : "",
+            hasPinkCow: this.state.pinkCowHolderId === player.id,
+            submitted: submitted || null,
+            targetPts: this.state.targetPts || 8,
+          };
+        }
+        return { view: "waiting", title: "🐄 Mente Vacuna", subtitle: "¡Mira la TV para ver qué ha votado el rebaño!" };
+      }
+
+      if (effMode === "codigo_secreto") {
+        const team = this.state.teams ? this.state.teams[player.id] : null;
+        const isSpy = this.state.spymasters && (this.state.spymasters.red === player.id || this.state.spymasters.blue === player.id);
+
+        if (this.phase === "CN_SETUP") {
+          return {
+            view: "codenames_setup",
+            myTeam: team || "red",
+            isSpy: Boolean(isSpy),
+            redSpyName: this.host.getPlayerById(this.state.spymasters?.red)?.name || "Auto",
+            blueSpyName: this.host.getPlayerById(this.state.spymasters?.blue)?.name || "Auto",
+          };
+        }
+
+        const board = (this.state.board || []).map((c, idx) => ({
+          idx,
+          word: c.word,
+          revealed: c.revealed,
+          color: isSpy || c.revealed ? c.color : "hidden",
+        }));
+
+        if (isSpy) {
+          const myTurnToClue = this.phase === "CN_CLUE" && this.state.turn === team;
+          return {
+            view: "codenames_spymaster",
+            team,
+            turn: this.state.turn,
+            phase: this.phase,
+            canGiveClue: myTurnToClue,
+            clue: this.state.clue,
+            remRed: this.state.remRed,
+            remBlue: this.state.remBlue,
+            board,
+          };
+        }
+
+        const myTurnToGuess = this.phase === "CN_GUESS" && this.state.turn === team;
+        return {
+          view: "codenames_operative",
+          team,
+          turn: this.state.turn,
+          phase: this.phase,
+          canGuess: myTurnToGuess,
+          clue: this.state.clue,
+          guessesLeft: this.state.guessesLeft,
+          remRed: this.state.remRed,
+          remBlue: this.state.remBlue,
+          board,
+        };
+      }
+
       if (effMode === "drink") {
         const card = this.state.card;
         if (!card) return { view: "waiting", title: "Drink!", subtitle: "Preparando..." };
@@ -672,7 +846,7 @@
         else this.startBuzzClassicRound();
       };
 
-      // Animated TV-show splash transition whenever Buzz! enters a new mode!
+      // Animated PS2 TV-Show Splash Transition whenever Buzz! enters a new mode!
       if (isModeChange) {
         this.phase = "BUZZ_INTRO";
         this.setTimerBadge(null);
@@ -680,22 +854,26 @@
           window.PartyAudio.setMusicMode("lobby");
           window.PartyAudio.playModeTransition();
         }
+        if (window.PartyFX) window.PartyFX.burst(36, 0.5, 0.45);
         this.stageEl.innerHTML = `
-          <div class="game-card center-stage mode-transition-card">
-            <div class="pill-badge">🎬 CAMBIO DE MODO · BUZZ!</div>
+          <div class="game-card center-stage mode-transition-card ps2-marquee-card">
+            <div class="pill-badge">🎬 SIGUIENTE MODO · BUZZ! PS2</div>
             <div class="transition-emoji">${meta.icon}</div>
             <h2 class="transition-title">${escapeHtml(meta.name)}</h2>
-            <p class="stage-sub" style="max-width:40rem; margin:0 auto 1rem;">${escapeHtml(meta.desc)}</p>
-            <div class="transition-bar"><div class="transition-bar-fill"></div></div>
+            <div class="mode-rule-box">
+              <div class="mode-rule-label">📋 ¿CÓMO SE JUEGA ESTE MODO?</div>
+              <p class="mode-rule-text">${escapeHtml(meta.desc)}</p>
+            </div>
+            <div class="transition-bar"><div class="transition-bar-fill" style="animation-duration:5.8s;"></div></div>
             <div class="stage-actions">
-              <button class="tv-btn primary sm focusable" id="btn-trans-go" data-autofocus="true">¡Empezar ya! ▶</button>
+              <button class="tv-btn primary sm focusable" id="btn-trans-go" data-autofocus="true">¡Entendido, empezar! ▶</button>
             </div>
           </div>
         `;
         this.broadcastAllMobileStates();
         document.getElementById("btn-trans-go").onclick = launchNow;
         window.PartyDPad.setScope("#screen-game", true);
-        this.transitionTimer = setTimeout(launchNow, 3600);
+        this.transitionTimer = setTimeout(launchNow, 5800);
       } else {
         launchNow();
       }
@@ -860,8 +1038,12 @@
         });
       }
 
-      if (correctEntries.length > 0 && window.PartyAudio) window.PartyAudio.playCorrect();
-      else if (window.PartyAudio) window.PartyAudio.playWrong();
+      if (correctEntries.length > 0) {
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(38, 0.5, 0.4);
+      } else if (window.PartyAudio) {
+        window.PartyAudio.playWrong();
+      }
 
       if (kind === "steal" && correctEntries.length > 0 && this.host.getActivePlayers().length >= 2) {
         const stealer = correctEntries[0].player;
@@ -2328,16 +2510,542 @@
       window.PartyDPad.setScope("#screen-game", true);
     }
 
+    // ==================== 8. MENTE VACUNA (HERD MENTALITY) ====================
+    startMenteVacuna(targetPts = 8) {
+      this.state.targetPts = targetPts;
+      this.state.cowDeck = window.PartyContent.getPool("mente_vacuna", [1, 2, 3]);
+      this.state.pinkCowHolderId = null;
+      this.round = 0;
+      this.nextCowRound();
+    }
+
+    nextCowRound() {
+      this.clearTimers();
+      this.round++;
+      if (!this.state.cowDeck || this.state.cowDeck.length === 0) {
+        this.state.cowDeck = window.PartyContent.getPool("mente_vacuna", [1, 2, 3]);
+      }
+      const prompt = this.state.cowDeck.shift();
+      window.PartyContent.markSeen("mente_vacuna", prompt);
+      this.state.currentCow = prompt;
+      this.state.cowAnswers = {};
+      this.phase = "COW_INPUT";
+
+      const allPlayers = this.host.getActivePlayers();
+      const pinkHolder = this.host.getPlayerById(this.state.pinkCowHolderId);
+      this.setRoundBadge(`Ronda ${this.round} · Objetivo: ${this.state.targetPts} 🐮`);
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage cow-stage">
+          <div class="buzz-top-pills">
+            <span class="pill-badge">🐄 MENTE VACUNA</span>
+            <span class="pill-badge alt">${escapeHtml(prompt.cat || "Rebaño")}</span>
+            ${pinkHolder ? `<span class="pill-badge pink-cow-pill">🩷 Vaca Rosa: ${pinkHolder.avatar} ${escapeHtml(pinkHolder.name)}</span>` : ""}
+          </div>
+          <h2 class="game-question">${escapeHtml(prompt.q)}</h2>
+          <p class="stage-sub">Escribe en tu móvil lo mismo que crees que dirá la MAYORÍA del grupo.</p>
+          <div class="vote-progress-pill" id="cow-progress">0 / ${allPlayers.length} respuestas</div>
+          <div class="turn-chips" style="margin-top:0.4rem;">
+            ${allPlayers.map((p) => `<span class="turn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}: <strong>${p.score}/${this.state.targetPts}</strong>${this.state.pinkCowHolderId === p.id ? " 🩷" : ""}</span>`).join("")}
+          </div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+
+      // Simulate bots with realistic majority-leaning answers
+      const samples = Array.isArray(prompt.samples) && prompt.samples.length ? prompt.samples : ["Sí", "No", "Pizza", "Playa"];
+      allPlayers.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(2200 + Math.random() * 5000, () => {
+          if (this.phase === "COW_INPUT") {
+            const pick = Math.random() < 0.65 ? samples[0] : samples[Math.floor(Math.random() * samples.length)];
+            this._onCowAction(bot, { action: "cow_answer", text: pick });
+          }
+        });
+      });
+
+      this.startTimer(
+        this.scaledSec(28),
+        (t) => this.setTimerBadge(t),
+        () => this.revealCowRound(),
+        true
+      );
+    }
+
+    _normalizeCowAnswer(raw) {
+      let s = normalizeText(raw).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      s = s.replace(/^(el|la|los|las|un|una|unos|unas)\s+/, "");
+      if (s.length > 4 && s.endsWith("es")) s = s.slice(0, -2);
+      else if (s.length > 3 && s.endsWith("s")) s = s.slice(0, -1);
+      return s || "sin respuesta";
+    }
+
+    _onCowAction(player, msg) {
+      if (this.phase !== "COW_INPUT" || msg.action !== "cow_answer") return;
+      const val = String(msg.text || "").trim().slice(0, 42);
+      if (!val) return;
+      this.state.cowAnswers[player.id] = val;
+      this.syncPlayer(player);
+      if (window.PartyAudio) window.PartyAudio.playVote();
+
+      const all = this.host.getActivePlayers();
+      const count = Object.keys(this.state.cowAnswers).length;
+      const prog = document.getElementById("cow-progress");
+      if (prog) prog.textContent = `${count} / ${all.length} respuestas`;
+      if (count >= all.length) this.revealCowRound();
+    }
+
+    revealCowRound() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "COW_REVEAL";
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playCowMoo();
+      }
+
+      const groups = {};
+      Object.entries(this.state.cowAnswers).forEach(([pid, raw]) => {
+        const key = this._normalizeCowAnswer(raw);
+        if (!groups[key]) groups[key] = { label: raw, players: [] };
+        const p = this.host.getPlayerById(pid);
+        if (p) groups[key].players.push(p);
+      });
+
+      const clusters = Object.values(groups).sort((a, b) => b.players.length - a.players.length);
+      const topCount = clusters[0] ? clusters[0].players.length : 0;
+      const topTied = clusters.filter((c) => c.players.length === topCount).length > 1;
+      const hasMajority = topCount >= 2 && !topTied;
+
+      let headline = "🤷 ¡Empate total! Nadie suma puntos esta ronda";
+      if (hasMajority) {
+        clusters[0].isMajority = true;
+        clusters[0].players.forEach((p) => (p.score += 1));
+        headline = `🐮 ¡MENTE VACUNA! "${clusters[0].label}" gana (+1 pt a ${clusters[0].players.length} jugadores)`;
+        if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.4);
+      }
+
+      // Unique lone outlier gets the dreaded Pink Cow!
+      const loneClusters = clusters.filter((c) => c.players.length === 1);
+      let pinkMsg = "";
+      if (loneClusters.length === 1 && clusters.length > 1) {
+        const victim = loneClusters[0].players[0];
+        this.state.pinkCowHolderId = victim.id;
+        loneClusters[0].isPinkCow = true;
+        pinkMsg = `🩷 ¡${victim.avatar} ${victim.name} se queda SOLO y recibe la VACA ROSA! (No puede ganar hasta soltarla)`;
+      }
+
+      // Check if anyone reached targetPts WITHOUT holding the Pink Cow
+      const winners = this.host.getActivePlayers().filter(
+        (p) => p.score >= this.state.targetPts && p.id !== this.state.pinkCowHolderId
+      );
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage cow-stage">
+          <div class="result-headline ${hasMajority ? "ok" : "bad"}">${escapeHtml(headline)}</div>
+          ${pinkMsg ? `<div class="pink-cow-alert">${escapeHtml(pinkMsg)}</div>` : ""}
+          <div class="cow-clusters">
+            ${clusters.length
+              ? clusters
+                  .map(
+                    (c) => `
+                  <div class="cow-cluster ${c.isMajority ? "majority" : ""} ${c.isPinkCow ? "pink-cow" : ""}">
+                    <div class="cow-cluster-head">
+                      <strong>"${escapeHtml(c.label)}"</strong>
+                      <span class="cow-count">${c.players.length} ${c.isMajority ? "🐮 +1" : c.isPinkCow ? "🩷" : ""}</span>
+                    </div>
+                    <div class="cow-cluster-players">
+                      ${c.players.map((p) => `<span>${p.avatar} ${escapeHtml(p.name)}</span>`).join("")}
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")
+              : `<div class="small-muted">Nadie respondió a tiempo 😅</div>`}
+          </div>
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-cow-next" data-autofocus="true">
+              ${winners.length ? "🏆 ¡Ver Ganador!" : "Siguiente pregunta 🐄 ▶"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-cow-next").onclick = () => {
+        if (winners.length) {
+          this.showPodium(false, winners.map((w) => w.id));
+        } else {
+          this.nextCowRound();
+        }
+      };
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    // ==================== 9. CÓDIGO SECRETO (5×5 CODENAMES) ====================
+    startCodigoSecreto(mode = "setup") {
+      this.clearTimers();
+      const players = this.host.getActivePlayers();
+      const teams = {};
+      const shuffled = shuffle(players);
+      shuffled.forEach((p, idx) => {
+        teams[p.id] = idx % 2 === 0 ? "red" : "blue";
+      });
+      const redTeam = shuffled.filter((p) => teams[p.id] === "red");
+      const blueTeam = shuffled.filter((p) => teams[p.id] === "blue");
+
+      this.state.teams = teams;
+      this.state.spymasters = {
+        red: (redTeam.find((p) => !p.bot) || redTeam[0] || players[0])?.id || null,
+        blue: (blueTeam.find((p) => !p.bot) || blueTeam[0] || players[1] || players[0])?.id || null,
+      };
+
+      if (mode === "auto") {
+        this.launchCodenamesBoard();
+      } else {
+        this.phase = "CN_SETUP";
+        this.renderCodenamesSetup();
+      }
+    }
+
+    renderCodenamesSetup() {
+      const players = this.host.getActivePlayers();
+      const redPlayers = players.filter((p) => this.state.teams[p.id] === "red");
+      const bluePlayers = players.filter((p) => this.state.teams[p.id] === "blue");
+      this.setRoundBadge("Configurar Equipos · 5×5");
+      this.setTimerBadge(null);
+
+      this.stageEl.innerHTML = `
+        <div class="game-card cn-setup-card">
+          <div class="buzz-top-pills">
+            <span class="pill-badge">🕵️‍♂️ CÓDIGO SECRETO · 25 PALABRAS</span>
+            <span class="pill-badge alt">Elige equipo y Jefe de Espías en tu móvil</span>
+          </div>
+          <div class="cn-teams-grid">
+            <div class="cn-team-box red">
+              <h3>🔴 EQUIPO ROJO (${redPlayers.length})</h3>
+              <div class="cn-team-list">
+                ${redPlayers.map((p) => `<div class="cn-member">${p.avatar} ${escapeHtml(p.name)} ${this.state.spymasters.red === p.id ? '<span class="spy-tag">🕵️ JEFE</span>' : ""}</div>`).join("") || '<div class="small-muted">Sin jugadores</div>'}
+              </div>
+            </div>
+            <div class="cn-team-box blue">
+              <h3>🔵 EQUIPO AZUL (${bluePlayers.length})</h3>
+              <div class="cn-team-list">
+                ${bluePlayers.map((p) => `<div class="cn-member">${p.avatar} ${escapeHtml(p.name)} ${this.state.spymasters.blue === p.id ? '<span class="spy-tag">🕵️ JEFE</span>' : ""}</div>`).join("") || '<div class="small-muted">Sin jugadores</div>'}
+              </div>
+            </div>
+          </div>
+          <p class="small-muted" style="text-align:center;margin:0.4rem 0;">1 Jefe de Espías por equipo verá los colores secretos (9 vs 8 + 1 negra 💀) en su móvil.</p>
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-cn-start" data-autofocus="true">🚀 ¡Desplegar Tablero 5×5!</button>
+            <button class="tv-btn secondary focusable" id="btn-cn-shuffle">🎲 Mezclar equipos</button>
+          </div>
+        </div>
+      `;
+
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-cn-start").onclick = () => this.launchCodenamesBoard();
+      document.getElementById("btn-cn-shuffle").onclick = () => {
+        const sh = shuffle(players);
+        sh.forEach((p, idx) => (this.state.teams[p.id] = idx % 2 === 0 ? "red" : "blue"));
+        const rt = sh.filter((p) => this.state.teams[p.id] === "red");
+        const bt = sh.filter((p) => this.state.teams[p.id] === "blue");
+        this.state.spymasters.red = (rt.find((p) => !p.bot) || rt[0])?.id || null;
+        this.state.spymasters.blue = (bt.find((p) => !p.bot) || bt[0])?.id || null;
+        if (window.PartyAudio) window.PartyAudio.playTab();
+        this.renderCodenamesSetup();
+      };
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    launchCodenamesBoard() {
+      this.clearTimers();
+      // Ensure both teams have valid spymasters
+      const players = this.host.getActivePlayers();
+      ["red", "blue"].forEach((t) => {
+        const members = players.filter((p) => this.state.teams[p.id] === t);
+        if (!members.some((p) => p.id === this.state.spymasters[t]) && members.length > 0) {
+          this.state.spymasters[t] = (members.find((p) => !p.bot) || members[0]).id;
+        }
+      });
+
+      const pool = window.PartyContent.getPool("codigo_secreto", [1, 2, 3]);
+      const chosen = pool.slice(0, 25);
+      chosen.forEach((w) => window.PartyContent.markSeen("codigo_secreto", w));
+
+      const starter = Math.random() < 0.5 ? "red" : "blue";
+      const other = starter === "red" ? "blue" : "red";
+      // Exact official rules: Starting team = 9, Second team = 8, Neutral = 7, Black Assassin = 1 (Total = 25!)
+      const colors = shuffle([
+        ...Array(9).fill(starter),
+        ...Array(8).fill(other),
+        ...Array(7).fill("neutral"),
+        "black",
+      ]);
+
+      this.state.starter = starter;
+      this.state.turn = starter;
+      this.state.remRed = starter === "red" ? 9 : 8;
+      this.state.remBlue = starter === "blue" ? 9 : 8;
+      this.state.clue = null;
+      this.state.guessesLeft = 0;
+      this.state.lastLog = `Empieza el ${starter === "red" ? "🔴 Equipo Rojo (9 palabras)" : "🔵 Equipo Azul (9 palabras)"}`;
+      this.state.board = chosen.map((item, idx) => ({
+        word: item.word,
+        color: colors[idx],
+        revealed: false,
+        justRevealed: false,
+      }));
+      this.phase = "CN_CLUE";
+
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playModeTransition();
+      }
+      this.renderCodenamesBoard();
+    }
+
+    renderCodenamesBoard() {
+      const turnLabel = this.state.turn === "red" ? "🔴 EQUIPO ROJO" : "🔵 EQUIPO AZUL";
+      const spy = this.host.getPlayerById(this.state.spymasters[this.state.turn]);
+      this.setRoundBadge(`${turnLabel} · ${this.phase === "CN_CLUE" ? "Dando pista" : "Adivinando"}`);
+      this.setTimerBadge(null);
+
+      const clueHtml =
+        this.phase === "CN_CLUE"
+          ? `<div class="cn-clue-banner ${this.state.turn}">🕵️ ${spy ? escapeHtml(spy.name) : "Jefe"} está pensando una pista...</div>`
+          : `<div class="cn-clue-banner ${this.state.turn} active">🎯 PISTA ${turnLabel}: <strong>${escapeHtml(this.state.clue.word)} · ${this.state.clue.num}</strong> <span class="cn-gleft">(${this.state.guessesLeft > 20 ? "∞" : this.state.guessesLeft} intentos)</span></div>`;
+
+      this.stageEl.innerHTML = `
+        <div class="cn-stage">
+          <div class="cn-hud">
+            <div class="cn-score-pill red ${this.state.turn === "red" ? "active" : ""}">🔴 ROJO: <strong>${this.state.remRed}</strong></div>
+            ${clueHtml}
+            <div class="cn-score-pill blue ${this.state.turn === "blue" ? "active" : ""}">🔵 AZUL: <strong>${this.state.remBlue}</strong></div>
+          </div>
+
+          <div class="cn-grid-5x5">
+            ${this.state.board
+              .map(
+                (c, i) => `
+              <button class="cn-card focusable ${c.revealed ? `revealed c-${c.color}` : "unrevealed"} ${c.justRevealed ? "flip-in" : ""}" data-cn-idx="${i}">
+                <span class="cn-word">${escapeHtml(c.word)}</span>
+                ${c.revealed && c.color === "black" ? '<span class="cn-skull">💀</span>' : ""}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+
+          <div class="cn-footer">
+            <span class="cn-log">${escapeHtml(this.state.lastLog || "")}</span>
+            ${this.phase === "CN_GUESS" ? `<button class="tv-btn secondary sm focusable" id="btn-cn-pass" data-autofocus="true">✋ Pasar turno</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      // Clear transient flip animation flag
+      this.state.board.forEach((c) => (c.justRevealed = false));
+
+      // Allow TV remote / mouse to ALSO click a card during Guess phase!
+      this.stageEl.querySelectorAll(".cn-card.unrevealed").forEach((btn) => {
+        btn.onclick = () => {
+          if (this.phase === "CN_GUESS") {
+            this._pickCodenamesCard(Number(btn.dataset.cnIdx), null);
+          }
+        };
+      });
+      const passBtn = document.getElementById("btn-cn-pass");
+      if (passBtn) passBtn.onclick = () => this._passCodenamesTurn();
+
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", false);
+    }
+
+    _passCodenamesTurn() {
+      if (this.phase !== "CN_GUESS") return;
+      this.state.turn = this.state.turn === "red" ? "blue" : "red";
+      this.state.clue = null;
+      this.state.guessesLeft = 0;
+      this.phase = "CN_CLUE";
+      this.state.lastLog = `✋ Turno pasado al ${this.state.turn === "red" ? "🔴 Equipo Rojo" : "🔵 Equipo Azul"}`;
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      this.renderCodenamesBoard();
+    }
+
+    _pickCodenamesCard(idx, picker) {
+      if (this.phase !== "CN_GUESS") return;
+      const card = this.state.board[idx];
+      if (!card || card.revealed) return;
+
+      card.revealed = true;
+      card.justRevealed = true;
+      if (window.PartyAudio) window.PartyAudio.playCardFlip();
+
+      const cur = this.state.turn;
+      const opp = cur === "red" ? "blue" : "red";
+      const who = picker ? `${picker.avatar} ${picker.name}` : cur === "red" ? "🔴 Rojo" : "🔵 Azul";
+
+      if (card.color === "black") {
+        if (window.PartyAudio) window.PartyAudio.playSpyAssassin();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(220, 38, 38, 0.55)");
+        this.finishCodenames(opp, `💀 ¡${who} tocó la PALABRA NEGRA ("${card.word}")! Gana el ${opp === "red" ? "🔴 EQUIPO ROJO" : "🔵 EQUIPO AZUL"}`);
+        return;
+      }
+
+      if (card.color === "red") this.state.remRed--;
+      if (card.color === "blue") this.state.remBlue--;
+
+      if (this.state.remRed <= 0) {
+        this.finishCodenames("red", `🎉 ¡EL EQUIPO ROJO DESCUBRIÓ TODAS SUS PALABRAS!`);
+        return;
+      }
+      if (this.state.remBlue <= 0) {
+        this.finishCodenames("blue", `🎉 ¡EL EQUIPO AZUL DESCUBRIÓ TODAS SUS PALABRAS!`);
+        return;
+      }
+
+      if (card.color === cur) {
+        if (window.PartyAudio) window.PartyAudio.playSpyGood();
+        if (window.PartyFX) window.PartyFX.burst(24, 0.5, 0.5, cur === "red" ? ["#ef4444", "#ffd23f", "#fff"] : ["#3b82f6", "#67e8f9", "#fff"]);
+        this.state.guessesLeft--;
+        this.state.lastLog = `✅ ¡${who} acertó "${card.word}"!`;
+        if (this.state.guessesLeft <= 0) {
+          this.state.turn = opp;
+          this.state.clue = null;
+          this.phase = "CN_CLUE";
+          if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+        }
+      } else if (card.color === "neutral") {
+        if (window.PartyAudio) window.PartyAudio.playSpyNeutral();
+        this.state.lastLog = `😐 "${card.word}" era NEUTRAL — cambia el turno`;
+        this.state.turn = opp;
+        this.state.clue = null;
+        this.phase = "CN_CLUE";
+        if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      } else {
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        this.state.lastLog = `😬 ¡Ups! "${card.word}" era del equipo rival — cambia el turno`;
+        this.state.turn = opp;
+        this.state.clue = null;
+        this.phase = "CN_CLUE";
+        if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      }
+
+      this.renderCodenamesBoard();
+    }
+
+    _onCodenamesAction(player, msg) {
+      if (this.phase === "CN_SETUP") {
+        if (msg.action === "cn_team" && (msg.team === "red" || msg.team === "blue")) {
+          const oldTeam = this.state.teams[player.id];
+          this.state.teams[player.id] = msg.team;
+          if (this.state.spymasters[oldTeam] === player.id) this.state.spymasters[oldTeam] = null;
+          if (window.PartyAudio) window.PartyAudio.playTab();
+          this.renderCodenamesSetup();
+        } else if (msg.action === "cn_spy") {
+          const t = this.state.teams[player.id] || "red";
+          this.state.spymasters[t] = player.id;
+          if (window.PartyAudio) window.PartyAudio.playSelect();
+          this.renderCodenamesSetup();
+        }
+        return;
+      }
+
+      const team = this.state.teams[player.id];
+      const isSpy = this.state.spymasters[team] === player.id;
+
+      if (this.phase === "CN_CLUE" && msg.action === "cn_clue" && isSpy && team === this.state.turn) {
+        const word = String(msg.word || "").trim().toUpperCase().split(/\s+/)[0].slice(0, 20);
+        const num = msg.num === "∞" ? "∞" : Math.max(0, Math.min(9, Number(msg.num) || 1));
+        if (!word) return;
+        this.state.clue = { word, num };
+        this.state.guessesLeft = num === "∞" || num === 0 ? 99 : num + 1;
+        this.state.lastLog = `🕵️ ${player.name} dio la pista: ${word} · ${num}`;
+        this.phase = "CN_GUESS";
+        if (window.PartyAudio) {
+          window.PartyAudio.playSelect();
+          window.PartyAudio.setMusicMode("tension");
+        }
+        this.renderCodenamesBoard();
+        return;
+      }
+
+      if (this.phase === "CN_GUESS" && team === this.state.turn && !isSpy) {
+        if (msg.action === "cn_pick") {
+          this._pickCodenamesCard(Number(msg.index), player);
+        } else if (msg.action === "cn_pass") {
+          this._passCodenamesTurn();
+        }
+      }
+    }
+
+    finishCodenames(winningTeam, reasonText) {
+      this.clearTimers();
+      this.phase = "CN_END";
+      const winners = this.host.getActivePlayers().filter((p) => this.state.teams[p.id] === winningTeam);
+      winners.forEach((p) => (p.score += 500));
+      if (!this.state.winsAwarded) {
+        this.state.winsAwarded = true;
+        this.host.awardWins(winners.map((w) => w.id));
+      }
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playWin();
+      }
+      if (window.PartyFX) window.PartyFX.celebratePodium();
+
+      // Reveal entire 5x5 board so everyone sees all secret colors!
+      this.stageEl.innerHTML = `
+        <div class="cn-stage">
+          <div class="result-headline ok" style="margin-bottom:0.4rem;">${escapeHtml(reasonText)}</div>
+          <div class="cn-grid-5x5 compact">
+            ${this.state.board
+              .map(
+                (c) => `
+              <div class="cn-card revealed c-${c.color} ${c.revealed ? "" : "dim-unpicked"}">
+                <span class="cn-word">${escapeHtml(c.word)}</span>
+                ${c.color === "black" ? '<span class="cn-skull">💀</span>' : ""}
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <div class="stage-actions" style="margin-top:0.5rem;">
+            <button class="tv-btn primary focusable" id="btn-cn-podium" data-autofocus="true">🏆 Ver Podio y Victorias</button>
+          </div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-cn-podium").onclick = () => this.showPodium(false, winners.map((w) => w.id));
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
     // ==================== PODIUM ====================
-    showPodium(isDrink = false) {
+    showPodium(isDrink = false, explicitWinnerIds = null) {
       this.clearTimers();
       this.phase = "PODIUM";
       this.setTimerBadge(null);
       this.setRoundBadge("Resultados Finales");
       if (window.PartyAudio) { window.PartyAudio.setMusicMode("lobby"); window.PartyAudio.playWin(); }
+      if (window.PartyFX) window.PartyFX.celebratePodium();
+
       const sorted = this.host.players.slice().sort((a, b) => (isDrink ? (b.sips || 0) - (a.sips || 0) : b.score - a.score));
+
+      // Award persistent victory trophies (+1 🏆) once per finished match!
+      if (!this.state.winsAwarded && sorted.length > 0) {
+        this.state.winsAwarded = true;
+        let winIds = explicitWinnerIds;
+        if (!winIds) {
+          const topVal = isDrink ? sorted[0].sips || 0 : sorted[0].score;
+          winIds = topVal > 0
+            ? sorted.filter((p) => (isDrink ? (p.sips || 0) === topVal : p.score === topVal)).map((p) => p.id)
+            : [sorted[0].id];
+        }
+        this.host.awardWins(winIds);
+      }
+
       this.stageEl.innerHTML = `
-        <div class="game-card center-stage podium-stage">
+        <div class="game-card center-stage podium-stage ps2-marquee-card">
           <div class="big-emoji">🏆</div>
           <h2 class="stage-title">${isDrink ? "¡FIN DE LA PREVIA!" : "¡PODIO FINAL!"}</h2>
           <div class="podium-list">
@@ -2345,11 +3053,12 @@
               <div class="podium-row ${i === 0 ? "gold" : ""}">
                 <div class="podium-rank">#${i + 1}</div>
                 <div class="podium-avatar">${p.avatar}</div>
-                <div class="podium-name">${escapeHtml(p.name)}</div>
+                <div class="podium-name">${escapeHtml(p.name)} <span class="win-pill">🏆 ${p.wins || 0}</span></div>
                 <div class="podium-score">${isDrink ? `🍺 ${p.sips || 0} tragos · ${p.score} pts` : `${p.score} pts`}</div>
               </div>
             `).join("")}
           </div>
+          <p class="small-muted" style="margin:0.35rem 0 0;">Los puntos se reinician al empezar otra partida · Tus victorias 🏆 se conservan.</p>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-podium-again" data-autofocus="true">🔄 Jugar otra vez</button>
             <button class="tv-btn secondary focusable" id="btn-podium-games">🎮 Elegir otro juego</button>

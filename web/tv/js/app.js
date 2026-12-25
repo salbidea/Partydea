@@ -11,9 +11,9 @@
   const MAIN_PREVIEWS = {
     play: {
       emoji: "🎉",
-      pill: "✨ 7 MODOS DE FIESTA",
-      title: "Convierte tu TV en el centro de la fiesta",
-      desc: "Buzz! con 5 rondas clásicas, Impostor, Más Probable, Pueblo Duerme, Pinturillo/Gartic, Popurrí y Drink!",
+      pill: "✨ 9 MODOS DE PLATÓ PS2",
+      title: "Convierte tu TV en un concurso real de PS2",
+      desc: "Buzz! 5 modos, Mente Vacuna, Código Secreto 5×5, Impostor, Más Probable, Pueblo Duerme, Pinturillo, Popurrí y Drink!",
     },
     editor: {
       emoji: "✏️",
@@ -72,8 +72,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "1.4.1",
-        versionCode: 7,
+        version: "2.0.0",
+        versionCode: 8,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -82,6 +82,7 @@
       this.prevScreenBeforeModal = null;
       this.modalOpen = false;
       this.players = [];
+      this.adminId = null;
       this.nextSlot = 1;
       this.selectedGame = null;
       this.lobbyConfigIdx = 0;
@@ -190,9 +191,11 @@
         if (existing) {
           existing.clientId = msg.clientId;
           existing.connected = true;
+          this.ensureAdmin();
           if (window.PartyAudio) window.PartyAudio.playJoin();
           this.sendJoinedPayload(existing, true);
           this.refreshPlayersUI();
+          this.broadcastAdminStates();
           return;
         }
         this.wsSend({
@@ -210,9 +213,11 @@
         if (p) {
           p.connected = false;
           p.clientId = null;
+          this.ensureAdmin();
           if (window.PartyAudio) window.PartyAudio.playLeave();
           this.refreshPlayersUI();
           this.broadcastRoomSlots();
+          this.broadcastAdminStates();
         }
         return;
       }
@@ -230,6 +235,7 @@
           color,
           token,
           score: 0,
+          wins: 0,
           sips: 0,
           alive: true,
           bot: false,
@@ -237,10 +243,12 @@
           clientId: msg.clientId,
         };
         this.players.push(player);
+        this.ensureAdmin();
         if (window.PartyAudio) window.PartyAudio.playJoin();
         this.sendJoinedPayload(player, false);
         this.refreshPlayersUI();
         this.broadcastRoomSlots();
+        this.broadcastAdminStates();
         return;
       }
 
@@ -251,10 +259,20 @@
           slotPlayer.connected = true;
           slotPlayer.bot = false;
           if (msg.token) slotPlayer.token = msg.token;
+          this.ensureAdmin();
           if (window.PartyAudio) window.PartyAudio.playJoin();
           this.sendJoinedPayload(slotPlayer, true);
           this.refreshPlayersUI();
           this.broadcastRoomSlots();
+          this.broadcastAdminStates();
+        }
+        return;
+      }
+
+      if (t === "admin_action") {
+        const p = this.players.find((x) => x.clientId === msg.clientId || x.id === msg.playerId);
+        if (p && p.id === this.adminId) {
+          this.handleAdminAction(msg.action, msg);
         }
         return;
       }
@@ -302,6 +320,8 @@
         avatar: player.avatar,
         color: player.color,
         score: player.score,
+        wins: player.wins || 0,
+        isAdmin: player.id === this.adminId,
         reclaimed,
         githubRepo: window.PartyContent.settings.githubRepo,
       });
@@ -313,8 +333,112 @@
           view: "lobby",
           gameName: this.selectedGame ? this.selectedGame.name : "Partydea",
           score: player.score,
+          wins: player.wins || 0,
+          isAdmin: player.id === this.adminId,
+          adminControls: this.getAdminControlsFor(player),
         });
       }
+    }
+
+    ensureAdmin() {
+      const current = this.players.find((p) => p.id === this.adminId && p.connected && !p.bot);
+      if (current) return current;
+      const candidate = this.players.find((p) => p.connected && !p.bot);
+      this.adminId = candidate ? candidate.id : null;
+      return candidate || null;
+    }
+
+    setAdmin(playerId) {
+      const target = this.players.find((p) => p.id === playerId && !p.bot);
+      if (!target) return;
+      this.adminId = target.id;
+      if (window.PartyAudio) window.PartyAudio.playSelect();
+      this.refreshPlayersUI();
+      this.broadcastRoomSlots();
+      this.broadcastAdminStates();
+    }
+
+    getAdminControlsFor(player) {
+      if (!player || player.id !== this.adminId) return null;
+      if (this.runner.active) {
+        return this.runner.getAdminControls();
+      }
+      if (this.screen === "lobby" && this.selectedGame) {
+        return {
+          context: `Sala: ${this.selectedGame.name}`,
+          actions: [
+            { id: "start_game", label: "🚀 Empezar partida", primary: true },
+            { id: "add_bot", label: "🤖 + Bot" },
+            { id: "back_modes", label: "🎮 Cambiar juego" },
+          ],
+        };
+      }
+      return {
+        context: "Menú de TV",
+        actions: [{ id: "open_modes", label: "🎮 Ir a Juegos", primary: true }],
+      };
+    }
+
+    broadcastAdminStates() {
+      if (this.runner.active) {
+        this.runner.broadcastAllMobileStates();
+        return;
+      }
+      for (const p of this.players) {
+        if (p.connected && p.clientId) {
+          this.sendToPlayer(p, {
+            type: "game_state",
+            view: "lobby",
+            gameName: this.selectedGame ? this.selectedGame.name : "Partydea",
+            score: p.score,
+            wins: p.wins || 0,
+            isAdmin: p.id === this.adminId,
+            adminControls: this.getAdminControlsFor(p),
+          });
+        }
+      }
+    }
+
+    handleAdminAction(action) {
+      if (window.PartyAudio) window.PartyAudio.playSelect();
+      if (this.runner.active) {
+        if (action === "exit_to_modes") {
+          this.exitGameToModes();
+          return;
+        }
+        this.runner.handleAdminAction(action);
+        return;
+      }
+      if (action === "start_game" && this.screen === "lobby") {
+        const btn = document.getElementById("btn-lobby-start");
+        if (btn) btn.click();
+      } else if (action === "add_bot" && this.screen === "lobby") {
+        this.addDemoBot();
+      } else if (action === "back_modes" || action === "open_modes") {
+        this.goTo("modes");
+      }
+    }
+
+    resetScores() {
+      this.players.forEach((p) => {
+        p.score = 0;
+        p.sips = 0;
+        p.alive = true;
+        p.pinkCow = false;
+      });
+      this.refreshPlayersUI();
+      this.broadcastRoomSlots();
+    }
+
+    awardWins(winnerIds = []) {
+      const unique = new Set(winnerIds);
+      this.players.forEach((p) => {
+        if (unique.has(p.id)) {
+          p.wins = (p.wins || 0) + 1;
+        }
+      });
+      this.refreshPlayersUI();
+      this.broadcastRoomSlots();
     }
 
     getPublicSlots() {
@@ -325,6 +449,8 @@
         avatar: p.avatar,
         color: p.color,
         score: p.score,
+        wins: p.wins || 0,
+        isAdmin: p.id === this.adminId,
         connected: p.connected,
         bot: p.bot,
       }));
@@ -352,6 +478,7 @@
         color: COLORS[(idx - 1) % COLORS.length],
         token: "bot_" + idx,
         score: 0,
+        wins: 0,
         sips: 0,
         alive: true,
         bot: true,
@@ -367,8 +494,10 @@
       const p = this.getPlayerById(playerId);
       if (p && p.clientId) this.sendToPlayer(p, { type: "kicked" });
       this.players = this.players.filter((x) => x.id !== playerId);
+      this.ensureAdmin();
       this.refreshPlayersUI();
       this.broadcastRoomSlots();
+      this.broadcastAdminStates();
     }
 
     // ==================== NAVIGATION ====================
@@ -382,7 +511,16 @@
       if (screenName !== "game" && window.PartyAudio) {
         window.PartyAudio.setMusicMode("lobby");
       }
-      if (screenName === "lobby") this.renderLobby();
+      if (screenName !== "game" && window.PartyFX) {
+        window.PartyFX.stopShower();
+      }
+      if (screenName === "lobby") {
+        this.renderLobby();
+        this.broadcastAdminStates();
+      }
+      else if (screenName === "modes") {
+        this.broadcastAdminStates();
+      }
       else if (screenName === "editor") {
         this.renderEditorFields();
         this.renderEditorLists();
@@ -406,8 +544,10 @@
     }
 
     exitGameToModes() {
-      this.runner.stop(true);
+      this.runner.stop(false);
+      this.resetScores();
       this.goTo("modes");
+      this.broadcastAdminStates();
     }
 
     // ==================== GLOBAL 2-SECOND OK HOLD MODAL ====================
@@ -445,14 +585,15 @@
           <div class="slot-left">
             <span class="slot-av">${p.avatar}</span>
             <div>
-              <strong>#${p.slot} · ${this._esc(p.name)}</strong>
-              <div class="small-muted">🏆 ${p.score} pts ${p.sips ? `· 🍺 ${p.sips}` : ""}</div>
+              <strong>#${p.slot} · ${p.id === this.adminId ? "👑 " : ""}${this._esc(p.name)}</strong>
+              <div class="small-muted">🏆 ${p.wins || 0} vic · ⭐ ${p.score} pts ${p.sips ? `· 🍺 ${p.sips}` : ""}</div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.4rem;">
             <span class="slot-status ${p.connected ? "online" : "offline"}">
-              ${p.bot ? "🤖 Bot" : p.connected ? "🟢 Online" : "🟠 Hueco listo"}
+              ${p.bot ? "🤖 Bot" : p.id === this.adminId ? "👑 Admin" : p.connected ? "🟢 Online" : "🟠 Hueco"}
             </span>
+            ${!p.bot && p.id !== this.adminId ? `<button class="tv-btn secondary sm focusable" data-make-admin="${p.id}">👑</button>` : ""}
             <button class="tv-btn danger sm focusable" data-kick="${p.id}">Quitar</button>
           </div>
         </div>
@@ -460,6 +601,9 @@
         )
         .join("");
 
+      list.querySelectorAll("[data-make-admin]").forEach((btn) => {
+        btn.onclick = () => this.setAdmin(btn.dataset.makeAdmin);
+      });
       list.querySelectorAll("[data-kick]").forEach((btn) => {
         btn.onclick = () => this.removePlayerSlot(btn.dataset.kick);
       });
@@ -526,6 +670,14 @@
       diffBar.classList.toggle("hidden", !g.supportsDifficulty);
       if (g.supportsDifficulty) this.renderLobbyDiffButtons();
 
+      // Show Buzz! mobile Q&A toggle for Buzz! and Popurrí
+      const qaBar = document.getElementById("lobby-buzz-qa-bar");
+      if (qaBar) {
+        const showBuzzOpt = g.id === "buzz" || g.id === "popurri";
+        qaBar.classList.toggle("hidden", !showBuzzOpt);
+        if (showBuzzOpt) this.renderLobbyMobileQAButton();
+      }
+
       // Show Pueblo Duerme configurable roles + descriptions
       const pdBar = document.getElementById("lobby-pueblo-bar");
       pdBar.classList.toggle("hidden", !g.supportsPuebloConfig);
@@ -546,6 +698,14 @@
         btn.textContent = `${on ? "✅" : "⭕"} ${labels[d]}`;
         btn.classList.toggle("diff-on", on);
       });
+    }
+
+    renderLobbyMobileQAButton() {
+      const btn = document.getElementById("btn-lobby-mobile-qa");
+      if (!btn) return;
+      const on = Boolean(window.PartyContent.settings.mobileShowQA);
+      btn.textContent = on ? "✅ 📱 Ver pregunta y respuestas en móvil" : "🎨 Solo colores PS2 en móvil";
+      btn.classList.toggle("diff-on", on);
     }
 
     renderLobbyPuebloButtons() {
@@ -572,8 +732,8 @@
         <div class="player-chip ${p.connected ? "" : "offline"}" style="--pcol:${p.color}">
           <span class="p-av">${p.avatar}</span>
           <div>
-            <div class="p-name">${this._esc(p.name)}</div>
-            <div class="p-sub">${p.connected ? `🏆 ${p.score} pts` : "🟠 Desconectado"}</div>
+            <div class="p-name">${p.id === this.adminId ? "👑 " : ""}${this._esc(p.name)}</div>
+            <div class="p-sub">${p.connected ? `🏆 ${p.wins || 0} vic · ${p.score} pts` : "🟠 Desconectado"}</div>
           </div>
         </div>
       `
@@ -605,6 +765,12 @@
         extra.innerHTML = "";
       } else if (game === "pinturillo") {
         label.textContent = "Palabra para dibujar (Pinturillo)";
+        extra.innerHTML = "";
+      } else if (game === "mente_vacuna") {
+        label.textContent = "Pregunta para pensar igual que la mayoría (Mente Vacuna)";
+        extra.innerHTML = "";
+      } else if (game === "codigo_secreto") {
+        label.textContent = "Palabra clave (1 palabra en mayúsculas para el tablero 5×5)";
         extra.innerHTML = "";
       } else if (game === "drink") {
         label.textContent = "Texto del reto / Yo nunca (Drink!)";
@@ -707,6 +873,11 @@
       document.getElementById("val-speed").textContent = speedMap[s.roundSpeed] || "Normal";
       document.getElementById("val-theme").textContent = themeMap[s.theme] || "Plató Partydea";
       document.getElementById("val-spicy").textContent = s.spicyFilter ? "Activado" : "Desactivado";
+      const qaEl = document.getElementById("val-mobile-qa");
+      if (qaEl) {
+        qaEl.textContent = s.mobileShowQA ? "✅ Con texto" : "🎨 Solo colores";
+        qaEl.className = `pill-val ${s.mobileShowQA ? "on" : "off"}`;
+      }
 
       const setPill = (id, on) => {
         const el = document.getElementById(id);
@@ -754,7 +925,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "1.4.1").replace(/^v/i, "");
+        const localVer = String(this.info.version || "2.0.0").replace(/^v/i, "");
         const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
 
         this.latestRelease = {
@@ -851,6 +1022,15 @@
         };
       });
 
+      const btnMobQa = document.getElementById("btn-lobby-mobile-qa");
+      if (btnMobQa) {
+        btnMobQa.onclick = () => {
+          window.PartyContent.settings.mobileShowQA = !window.PartyContent.settings.mobileShowQA;
+          window.PartyContent.persist();
+          this.renderLobbyMobileQAButton();
+        };
+      }
+
       // Pueblo Duerme role toggles + live 1-line description on focus/click
       ["medico", "vidente", "cazador", "cupido"].forEach((rk) => {
         const btn = document.getElementById(`btn-role-${rk}`);
@@ -911,6 +1091,10 @@
           item = { text: mainText, spicy: false };
         } else if (game === "pinturillo") {
           item = { word: mainText, diff: "Personalizada" };
+        } else if (game === "mente_vacuna") {
+          item = { q: mainText, cat: "🐄 Personalizada", samples: [] };
+        } else if (game === "codigo_secreto") {
+          item = { word: mainText.toUpperCase().split(/\s+/)[0] };
         } else if (game === "drink") {
           item = { kind: "reto", text: mainText, sips: Number(document.getElementById("ed-sips")?.value) || 2, level: 1 };
         }
@@ -994,6 +1178,7 @@
         el.addEventListener("tvstep", toggle);
       };
       bindBool("set-spicy", "spicyFilter", false);
+      bindBool("set-mobile-qa", "mobileShowQA", false);
       bindBool("set-gen-boomer", "genBoomer", true);
       bindBool("set-gen-millennial", "genMillennial", true);
       bindBool("set-gen-z", "genZ", true);

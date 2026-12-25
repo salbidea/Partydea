@@ -33,7 +33,7 @@
           <img src="/tv/assets/logo-square.jpg" alt="Partydea" class="brand-logo-sq" />
           <div>
             <div class="brand-name">¡PARTY<span>DEA!</span></div>
-            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v1.4.1</div>
+            <div class="brand-ver" id="main-version">¡Que empiece la fiesta! · v2.0.0</div>
           </div>
         </div>
 
@@ -42,7 +42,7 @@
             <span class="menu-ico">🎮</span>
             <span class="menu-text">
               <strong>Jugar</strong>
-              <small>7 modos · Buzz PS2 · Popurrí · Drink</small>
+              <small>9 modos · Buzz PS2 · Mente Vacuna · Código Secreto</small>
             </span>
             <span class="menu-arrow">›</span>
           </button>
@@ -108,7 +108,7 @@
       <button class="tv-btn ghost focusable" id="btn-modes-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>🎮 Elige un Modo de Juego</h2>
-        <p class="muted">Clásicos de concurso + 2 modos EXTRA (Popurrí y Drink!)</p>
+        <p class="muted">9 modos de fiesta: Buzz! PS2, Mente Vacuna, Código Secreto, Popurrí, Drink! y más</p>
       </div>
       <div class="header-players-pill" id="modes-players-pill">👥 0 conectados</div>
     </header>
@@ -158,6 +158,14 @@
             <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-1">✅ 🟢 Fácil</button>
             <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-2">✅ 🟡 Normal</button>
             <button class="tv-btn secondary sm focusable diff-on" id="btn-diff-3">✅ 🔴 Difícil</button>
+          </div>
+        </div>
+
+        <!-- Buzz! Mobile Question/Answers Display Toggle -->
+        <div class="lobby-extra-bar hidden" id="lobby-buzz-qa-bar">
+          <span class="extra-lbl">Mando móvil:</span>
+          <div class="extra-toggles">
+            <button class="tv-btn secondary sm focusable" id="btn-lobby-mobile-qa">🎨 Solo colores (PS2)</button>
           </div>
         </div>
 
@@ -223,6 +231,8 @@
             <option value="impostor">🕵️ El Impostor (Palabra + Pista)</option>
             <option value="most_likely">👉 ¿Quién es más probable? (Frase)</option>
             <option value="pinturillo">🎨 Pinturillo (Palabra a dibujar)</option>
+            <option value="mente_vacuna">🐄 Mente Vacuna (Pregunta mayoría)</option>
+            <option value="codigo_secreto">🕵️‍♂️ Código Secreto (Palabra clave)</option>
             <option value="drink">🍻 Drink! (Reto / Yo Nunca)</option>
           </select>
         </div>
@@ -262,6 +272,8 @@
             <option value="¿Quién es más probable?">👉 ¿Quién es más probable?</option>
             <option value="Pueblo Duerme">🐺 Pueblo Duerme</option>
             <option value="Pinturillo">🎨 Pinturillo / Gartic</option>
+            <option value="Mente Vacuna">🐄 Mente Vacuna</option>
+            <option value="Código Secreto">🕵️‍♂️ Código Secreto</option>
             <option value="Drink!">🍻 Drink! Previas</option>
           </select>
         </div>
@@ -323,7 +335,7 @@
       <button class="tv-btn ghost focusable" id="btn-settings-back">← Menú</button>
       <div class="sub-title-wrap">
         <h2>⚙️ Ajustes</h2>
-        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v1.4.1 · Muévete con ◀ ▶ por las pestañas</p>
+        <p class="muted" id="settings-ver-pill">¡PARTYDEA! v2.0.0 · Muévete con ◀ ▶ por las pestañas</p>
       </div>
       <div class="editor-tabs">
         <button class="tv-btn primary sm focusable" id="stab-audio" data-autofocus="true">🔊 Audio y Estilo</button>
@@ -344,8 +356,12 @@
           <div class="slider-view"><div class="slider-bar"><div id="bar-sfx" class="slider-fill"></div></div><span id="val-sfx">85%</span></div>
         </div>
         <div class="setting-row focusable" id="set-music" data-steppable="true" tabindex="0">
-          <div><strong>🎵 Música de fondo (estilo Kahoot)</strong><small>OK silenciar/activar · ◀ ▶ volumen</small></div>
+          <div><strong>🎵 Música de plató y tensión</strong><small>OK silenciar/activar · ◀ ▶ volumen</small></div>
           <div class="slider-view"><div class="slider-bar"><div id="bar-music" class="slider-fill"></div></div><span id="val-music">40%</span></div>
+        </div>
+        <div class="setting-row focusable" id="set-mobile-qa" data-steppable="true" tabindex="0">
+          <div><strong>📱 Preguntas y respuestas en móvil (Buzz!)</strong><small>Ver texto en móvil o solo 4 colores PS2</small></div>
+          <span class="pill-val" id="val-mobile-qa">Solo colores</span>
         </div>
         <div class="setting-row focusable" id="set-speed" data-steppable="true" tabindex="0">
           <div><strong>⏱️ Duración de rondas</strong><small>Rápido · Normal · Relajado</small></div>
@@ -389,7 +405,7 @@
     <div id="spane-updates" class="settings-single-panel panel hidden">
       <div class="settings-1col">
         <div id="update-box" class="update-box">
-          <div id="update-status">Versión instalada: <strong>v1.4.1</strong></div>
+          <div id="update-status">Versión instalada: <strong>v2.0.0</strong></div>
           <div id="update-notes" class="small-muted">Pulsa "Buscar actualizaciones" para comprobar si hay una nueva versión disponible.</div>
           <div class="update-progress hidden" id="update-progress"><div class="update-progress-fill" id="update-progress-fill"></div></div>
           <div class="form-actions">
@@ -458,12 +474,14 @@
   </div>
 
   <script src="/tv/js/audio.js"></script>
+  <script src="/tv/js/fx.js"></script>
   <script src="/tv/js/qr.js"></script>
   <script src="/tv/js/dpad.js"></script>
   <script src="/tv/js/questions_pack.js"></script>
   <script src="/tv/js/questions_pack_extra.js"></script>
   <script src="/tv/js/questions_pack_mega_buzz.js"></script>
   <script src="/tv/js/questions_pack_mega_party.js"></script>
+  <script src="/tv/js/questions_pack_v2.js"></script>
   <script src="/tv/js/content.js"></script>
   <script src="/tv/js/games.js"></script>
   <script src="/tv/js/app.js"></script>

@@ -14,6 +14,8 @@
     { id: "impostor", label: "🕵️ Impostor", prompt: "Palabra secreta (El Impostor)", placeholder: "Ej: Croqueta" },
     { id: "most_likely", label: "👉 Más Probable", prompt: "Frase (¿Quién es más probable...?)", placeholder: "Ej: ¿Quién es más probable que...?" },
     { id: "pinturillo", label: "🎨 Pinturillo", prompt: "Palabra a dibujar (Pinturillo)", placeholder: "Ej: Sagrada Familia" },
+    { id: "mente_vacuna", label: "🐄 Mente Vacuna", prompt: "Pregunta para Mente Vacuna", placeholder: "Ej: Una tapa imprescindible en España" },
+    { id: "codigo_secreto", label: "🕵️‍♂️ Código Secreto", prompt: "Palabra clave (1 palabra)", placeholder: "Ej: FARO" },
     { id: "drink", label: "🍻 Drink!", prompt: "Reto / Yo Nunca (Drink!)", placeholder: "Ej: Yo nunca he..." },
   ];
 
@@ -24,6 +26,8 @@
     "👉 Más Probable",
     "🐺 Pueblo Duerme",
     "🎨 Pinturillo / Gartic",
+    "🐄 Mente Vacuna",
+    "🕵️‍♂️ Código Secreto",
     "🍻 Drink!",
   ];
 
@@ -175,6 +179,8 @@
         avatar: msg.avatar,
         color: msg.color,
         score: msg.score || 0,
+        wins: msg.wins || 0,
+        isAdmin: Boolean(msg.isAdmin),
       };
       if (msg.token) {
         playerToken = msg.token;
@@ -183,9 +189,9 @@
       $("view-join").classList.add("hidden");
       $("view-controller").classList.remove("hidden");
       $("pb-avatar").textContent = player.avatar;
-      $("pb-name").textContent = player.name;
-      $("pb-status").textContent = msg.reclaimed ? "🔄 ¡Puesto recuperado!" : "Conectado a la TV";
-      $("pb-score").textContent = `${player.score} pts`;
+      $("pb-name").textContent = (player.isAdmin ? "👑 " : "") + player.name;
+      $("pb-status").textContent = msg.reclaimed ? "🔄 ¡Puesto recuperado!" : player.isAdmin ? "👑 Anfitrión de la sala" : "Conectado a la TV";
+      $("pb-score").textContent = `🏆 ${player.wins} · ${player.score} pts`;
       vibrate(50);
       return;
     }
@@ -199,7 +205,17 @@
       return;
     }
     if (msg.type === "game_state") {
-      if (typeof msg.score === "number") $("pb-score").textContent = `${msg.score} pts`;
+      if (player) {
+        if (typeof msg.score === "number") player.score = msg.score;
+        if (typeof msg.wins === "number") player.wins = msg.wins;
+        if (typeof msg.isAdmin === "boolean") {
+          player.isAdmin = msg.isAdmin;
+          $("pb-name").textContent = (player.isAdmin ? "👑 " : "") + player.name;
+          $("pb-status").textContent = player.isAdmin ? "👑 Anfitrión (Control TV)" : "Conectado a la TV";
+        }
+        $("pb-score").textContent = `🏆 ${player.wins || 0} · ${player.score || 0} pts`;
+      }
+      renderAdminBar(msg.isAdmin ? msg.adminControls : null);
       if (joined) renderGameState(msg);
       return;
     }
@@ -254,6 +270,30 @@
     wsSend({ type: "player_action", playerId: player ? player.id : null, action, ...extra });
   }
 
+  function renderAdminBar(ctrl) {
+    const bar = $("admin-remote-bar");
+    if (!bar) return;
+    if (!ctrl || !Array.isArray(ctrl.actions) || ctrl.actions.length === 0) {
+      bar.classList.add("hidden");
+      return;
+    }
+    bar.classList.remove("hidden");
+    $("admin-bar-ctx").textContent = ctrl.context || "Control TV";
+    const wrap = $("admin-bar-actions");
+    wrap.innerHTML = ctrl.actions
+      .map(
+        (a) => `<button type="button" class="admin-btn ${a.primary ? "primary" : ""}" data-admin-act="${esc(a.id)}">${esc(a.label)}</button>`
+      )
+      .join("");
+    wrap.querySelectorAll("[data-admin-act]").forEach((btn) => {
+      btn.onclick = () => {
+        playMobileSound("tap");
+        vibrate(35);
+        wsSend({ type: "admin_action", playerId: player ? player.id : null, action: btn.dataset.adminAct });
+      };
+    });
+  }
+
   // ==================== GAME CONTROLLER VIEWS ====================
   function renderGameState(st) {
     const stage = $("controller-stage");
@@ -285,6 +325,7 @@
     if (view === "buzz_handset") {
       const mode = st.handsetMode || "colors"; // 'buzz' or 'colors'
       const colorNames = ["🔵 AZUL", "🟠 NARANJA", "🟢 VERDE", "🟡 AMARILLO"];
+      const showQA = Boolean(st.showQA && Array.isArray(st.options) && st.options.length === 4);
       const redEnabled = mode === "buzz" && !st.disabled;
       const colorsEnabled = mode === "colors" && !st.disabled;
 
@@ -292,7 +333,9 @@
         <div class="ps2-buzz-shell ${st.urgent ? "urgent-bomb" : ""}">
           <div class="ps2-buzz-head">
             <h3>${esc(st.title || "BUZZ!")}</h3>
-            <p>${mode === "buzz" ? (st.disabled ? "Espera a la siguiente ronda" : "¡Mira la TV y pulsa BUZZ!") : "¡Mira la TV y pulsa el color correcto!"}</p>
+            ${showQA && st.question
+              ? `<div class="ps2-mobile-q">${esc(st.question)}</div>`
+              : `<p>${mode === "buzz" ? (st.disabled ? "Espera a la siguiente ronda" : "¡Mira la TV y pulsa BUZZ!") : "¡Mira la TV y pulsa el color correcto!"}</p>`}
           </div>
           <button id="btn-ps2-red" class="ps2-red-dome ${redEnabled ? "pulse-ready" : ""}" ${redEnabled ? "" : "disabled"}>
             BUZZ!
@@ -301,8 +344,10 @@
             ${colorNames
               .map(
                 (label, i) => `
-              <button class="ps2-color-btn ps2-c${i} pure-color" data-idx="${i}" ${colorsEnabled ? "" : "disabled"}>
-                <span>${label}</span>
+              <button class="ps2-color-btn ps2-c${i} ${showQA ? "with-text" : "pure-color"}" data-idx="${i}" ${colorsEnabled ? "" : "disabled"}>
+                ${showQA
+                  ? `<span class="ps2-c-badge">${label.split(" ")[0]}</span><span class="ps2-c-txt">${esc(st.options[i])}</span>`
+                  : `<span>${label}</span>`}
               </button>
             `
               )
@@ -522,6 +567,142 @@
         vibrate(15);
         sendAction("tap");
       });
+      return;
+    }
+
+    if (view === "cow_input") {
+      stage.innerHTML = `
+        <div class="card cow-card">
+          <h3>🐄 Mente Vacuna</h3>
+          ${st.hasPinkCow ? `<div class="pink-cow-banner">🩷 ¡Tienes la Vaca Rosa! No puedes ganar hasta que otro se quede solo.</div>` : ""}
+          <p style="font-size:16px;font-weight:800;color:#fff;margin:8px 0 12px;">${esc(st.prompt || "")}</p>
+          ${st.submitted
+            ? `<div class="cow-sent">✅ Respuesta enviada: <strong>"${esc(st.submitted)}"</strong><br/><span class="small">Esperando al resto del rebaño...</span></div>`
+            : `<form id="m-cow-form">
+                <input type="text" id="m-cow-input" class="m-input" maxlength="42" placeholder="Escribe lo que dirá la mayoría..." autocomplete="off" />
+                <button type="submit" class="m-btn primary lg">🐮 Enviar al rebaño</button>
+              </form>`}
+        </div>
+      `;
+      const f = $("m-cow-form");
+      if (f) {
+        f.onsubmit = (e) => {
+          e.preventDefault();
+          const val = $("m-cow-input").value.trim();
+          if (!val) return;
+          playMobileSound("tap");
+          vibrate(40);
+          sendAction("cow_answer", { text: val });
+        };
+      }
+      return;
+    }
+
+    if (view === "codenames_setup") {
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🕵️‍♂️ Código Secreto · Equipos</h3>
+          <p class="small">Elige tu equipo y decide si quieres ser Jefe de Espías (quien ve los colores).</p>
+          <div class="cn-pick-row">
+            <button type="button" class="m-btn cn-red-btn ${st.myTeam === "red" ? "active" : ""}" id="btn-cn-red">🔴 Equipo Rojo</button>
+            <button type="button" class="m-btn cn-blue-btn ${st.myTeam === "blue" ? "active" : ""}" id="btn-cn-blue">🔵 Equipo Azul</button>
+          </div>
+          <button type="button" class="m-btn ${st.isSpy ? "primary" : "secondary"}" id="btn-cn-spy" style="margin-top:12px;">
+            ${st.isSpy ? "✅ Eres JEFE DE ESPÍAS 🕵️" : "🕵️ Quiero ser Jefe de Espías"}
+          </button>
+          <p class="small" style="margin-top:10px;">Jefes actuales: 🔴 ${esc(st.redSpyName)} · 🔵 ${esc(st.blueSpyName)}</p>
+        </div>
+      `;
+      $("btn-cn-red").onclick = () => { playMobileSound("tap"); sendAction("cn_team", { team: "red" }); };
+      $("btn-cn-blue").onclick = () => { playMobileSound("tap"); sendAction("cn_team", { team: "blue" }); };
+      $("btn-cn-spy").onclick = () => { playMobileSound("tap"); vibrate(40); sendAction("cn_spy"); };
+      return;
+    }
+
+    if (view === "codenames_spymaster") {
+      const teamName = st.team === "red" ? "🔴 JEFE EQUIPO ROJO" : "🔵 JEFE EQUIPO AZUL";
+      stage.innerHTML = `
+        <div class="card cn-mobile-card team-${st.team}">
+          <div class="cn-m-head">
+            <strong>🕵️ ${teamName}</strong>
+            <span>🔴 ${st.remRed} · 🔵 ${st.remBlue}</span>
+          </div>
+          ${st.canGiveClue
+            ? `<form id="m-cn-clue-form" class="cn-clue-form">
+                <input type="text" id="cn-clue-word" class="m-input" placeholder="1 palabra pista..." autocomplete="off" />
+                <select id="cn-clue-num" class="m-input" style="width:86px;">
+                  ${[1, 2, 3, 4, 5, 6, 7, 8, 9, "∞"].map((n) => `<option value="${n}">${n}</option>`).join("")}
+                </select>
+                <button type="submit" class="m-btn primary" style="margin:0;width:auto;padding:12px 14px;">Enviar</button>
+              </form>`
+            : `<p class="small" style="margin:6px 0;">${st.clue ? `🎯 Pista activa: <strong>${esc(st.clue.word)} · ${st.clue.num}</strong>` : `Turno de ${st.turn === "red" ? "🔴 Rojo" : "🔵 Azul"}...`}</p>`}
+          <div class="cn-m-grid">
+            ${(st.board || [])
+              .map(
+                (c) => `
+              <div class="cn-m-cell c-${c.color} ${c.revealed ? "rev" : ""}">
+                <span>${esc(c.word)}</span>
+                ${c.color === "black" ? "💀" : ""}
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <p class="small" style="text-align:center;margin:8px 0 0;">🔒 ¡No enseñes tu pantalla! Rojo · Azul · Beige neutral · ⬛ Negra = derrota.</p>
+        </div>
+      `;
+      const f = $("m-cn-clue-form");
+      if (f) {
+        f.onsubmit = (e) => {
+          e.preventDefault();
+          const w = $("cn-clue-word").value.trim();
+          const n = $("cn-clue-num").value;
+          if (!w) return;
+          playMobileSound("tap");
+          vibrate(45);
+          sendAction("cn_clue", { word: w, num: n });
+        };
+      }
+      return;
+    }
+
+    if (view === "codenames_operative") {
+      const teamName = st.team === "red" ? "🔴 AGENTE ROJO" : "🔵 AGENTE AZUL";
+      stage.innerHTML = `
+        <div class="card cn-mobile-card team-${st.team}">
+          <div class="cn-m-head">
+            <strong>${teamName}</strong>
+            <span>🔴 ${st.remRed} · 🔵 ${st.remBlue}</span>
+          </div>
+          ${st.clue
+            ? `<div class="cn-m-clue">🎯 PISTA: <strong>${esc(st.clue.word)} · ${st.clue.num}</strong> ${st.canGuess ? `(${st.guessesLeft > 20 ? "∞" : st.guessesLeft} intentos)` : ""}</div>`
+            : `<p class="small">Esperando pista del Jefe de ${st.turn === "red" ? "🔴 Rojo" : "🔵 Azul"}...</p>`}
+          <div class="cn-m-grid">
+            ${(st.board || [])
+              .map(
+                (c) => `
+              <button type="button" class="cn-m-cell c-${c.color} ${c.revealed ? "rev" : "pickable"}" data-cn-pick="${c.idx}" ${st.canGuess && !c.revealed ? "" : "disabled"}>
+                <span>${esc(c.word)}</span>
+                ${c.revealed && c.color === "black" ? "💀" : ""}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+          ${st.canGuess ? `<button type="button" id="btn-cn-pass-m" class="m-btn secondary">✋ Terminar turno</button>` : ""}
+        </div>
+      `;
+      if (st.canGuess) {
+        stage.querySelectorAll("[data-cn-pick]").forEach((btn) => {
+          btn.onclick = () => {
+            playMobileSound("tap");
+            vibrate(40);
+            sendAction("cn_pick", { index: Number(btn.dataset.cnPick) });
+          };
+        });
+        const passBtn = $("btn-cn-pass-m");
+        if (passBtn) passBtn.onclick = () => { playMobileSound("tap"); sendAction("cn_pass"); };
+      }
       return;
     }
 
@@ -753,6 +934,10 @@
         item = { text: main, spicy: false };
       } else if (game === "pinturillo") {
         item = { word: main, diff: "Personalizada" };
+      } else if (game === "mente_vacuna") {
+        item = { q: main, cat: "🐄 Desde Móvil", samples: [] };
+      } else if (game === "codigo_secreto") {
+        item = { word: main.toUpperCase().split(/\s+/)[0] };
       } else if (game === "drink") {
         item = { kind: "reto", text: main, sips: Number($("med-sips")?.value) || 2, level: 1 };
       }

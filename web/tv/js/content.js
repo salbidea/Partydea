@@ -30,7 +30,7 @@
 
   class ContentStore {
     constructor() {
-      this.custom = { buzz: [], impostor: [], most_likely: [], pinturillo: [], drink: [] };
+      this.custom = { buzz: [], impostor: [], most_likely: [], pinturillo: [], drink: [], mente_vacuna: [], codigo_secreto: [] };
       this.suggestions = [];
       this.seen = {}; // Anti-repeat tracker per gameKey
       this.settings = {
@@ -41,6 +41,7 @@
         roundSpeed: "normal",
         theme: "neon",
         spicyFilter: false,
+        mobileShowQA: false,
         genBoomer: true,
         genMillennial: true,
         genZ: true,
@@ -153,7 +154,7 @@
         if (!this._isGenAllowed(item.gen)) return false;
         if (gameKey === "most_likely" && this.settings.spicyFilter && item.spicy) return false;
         const d = Number(item.diff || item.level || 1);
-        if (gameKey !== "drink" && !diffs.includes(d)) return false;
+        if (gameKey !== "drink" && gameKey !== "mente_vacuna" && gameKey !== "codigo_secreto" && !diffs.includes(d)) return false;
         return true;
       });
 

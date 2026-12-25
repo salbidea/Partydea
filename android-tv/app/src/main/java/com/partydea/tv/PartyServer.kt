@@ -138,7 +138,7 @@ class PartyServer(
                 ByteArray(0)
             }
 
-            handleHttp(sock, output, method, pathOnly, bodyBytes)
+            handleHttp(sock, output, method, pathOnly, bodyBytes, headers)
         } catch (_: Exception) {
             try {
                 sock.close()
@@ -152,7 +152,8 @@ class PartyServer(
         out: OutputStream,
         method: String,
         path: String,
-        body: ByteArray
+        body: ByteArray,
+        headers: Map<String, String> = emptyMap()
     ) {
         try {
             if (method == "OPTIONS") {
@@ -213,7 +214,32 @@ class PartyServer(
                 return
             }
 
-            sendHttp(out, "200 OK", guessMime(rel), assetBytes)
+            val mime = guessMime(rel)
+            val rangeHdr = headers["range"]
+            if (rangeHdr != null && rangeHdr.startsWith("bytes=")) {
+                val spec = rangeHdr.removePrefix("bytes=").substringBefore(",")
+                val parts = spec.split("-")
+                val total = assetBytes.size
+                val start = parts.getOrNull(0)?.toIntOrNull()?.coerceIn(0, (total - 1).coerceAtLeast(0)) ?: 0
+                val end = parts.getOrNull(1)?.toIntOrNull()?.coerceIn(start, (total - 1).coerceAtLeast(0)) ?: (total - 1)
+                val slice = assetBytes.copyOfRange(start, end + 1)
+                val header = buildString {
+                    append("HTTP/1.1 206 Partial Content\r\n")
+                    append("Content-Type: ").append(mime).append("\r\n")
+                    append("Content-Length: ").append(slice.size).append("\r\n")
+                    append("Content-Range: bytes ").append(start).append("-").append(end).append("/").append(total).append("\r\n")
+                    append("Accept-Ranges: bytes\r\n")
+                    append("Cache-Control: no-cache\r\n")
+                    append("Access-Control-Allow-Origin: *\r\n")
+                    append("Connection: close\r\n\r\n")
+                }
+                out.write(header.toByteArray(Charsets.UTF_8))
+                if (slice.isNotEmpty()) out.write(slice)
+                out.flush()
+                return
+            }
+
+            sendHttp(out, "200 OK", mime, assetBytes)
         } finally {
             try {
                 sock.close()
@@ -436,6 +462,7 @@ class PartyServer(
             append("HTTP/1.1 ").append(status).append("\r\n")
             append("Content-Type: ").append(contentType).append("\r\n")
             append("Content-Length: ").append(body.size).append("\r\n")
+            append("Accept-Ranges: bytes\r\n")
             append("Cache-Control: no-cache, no-store, must-revalidate\r\n")
             append("Access-Control-Allow-Origin: *\r\n")
             append("Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n")
@@ -455,6 +482,9 @@ class PartyServer(
         path.endsWith(".svg") -> "image/svg+xml"
         path.endsWith(".png") -> "image/png"
         path.endsWith(".jpg") || path.endsWith(".jpeg") -> "image/jpeg"
+        path.endsWith(".mp3") -> "audio/mpeg"
+        path.endsWith(".wav") -> "audio/wav"
+        path.endsWith(".ogg") -> "audio/ogg"
         else -> "application/octet-stream"
     }
 

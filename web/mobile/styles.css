@@ -231,3 +231,71 @@ html, body {
 .m-tab { padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.07); color: #fff; font-weight: 700; cursor: pointer; }
 .m-tab.active { background: var(--primary); border-color: var(--gold); }
 .m-feedback { margin-top: 10px; font-size: 14px; font-weight: 700; color: #6ee7b7; text-align: center; }
+
+/* ==================== ADMIN REMOTE BAR ==================== */
+.admin-bar {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(15, 33, 86, 0.95));
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 22px rgba(251, 191, 36, 0.18);
+}
+.admin-bar-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; margin-bottom: 8px;
+}
+.admin-bar-head small { color: #dbeafe; font-weight: 700; }
+.admin-bar-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.admin-btn {
+  flex: 1 1 auto; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+}
+.admin-btn.primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #071130; border-color: #fef08a; }
+
+/* Buzz Mobile Question + Answers mode */
+.ps2-mobile-q {
+  margin-top: 6px; padding: 9px 11px; border-radius: 12px;
+  background: rgba(7, 17, 48, 0.72); border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fff; font-size: 14px; font-weight: 800; line-height: 1.28;
+}
+.ps2-color-btn.with-text { justify-content: flex-start; font-size: 14px; min-height: 54px; padding: 10px 12px; }
+.ps2-c-txt { flex: 1; line-height: 1.2; }
+
+/* Mente Vacuna */
+.pink-cow-banner {
+  background: rgba(236, 72, 153, 0.24); border: 1.5px solid #f472b6; color: #fbcfe8;
+  padding: 8px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; margin-bottom: 8px;
+}
+.cow-sent {
+  padding: 16px; border-radius: 14px; background: rgba(16, 185, 129, 0.16);
+  border: 1.5px solid #34d399; text-align: center; font-size: 16px;
+}
+
+/* Código Secreto 5x5 Mobile */
+.cn-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cn-red-btn { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: #fca5a5; opacity: 0.65; }
+.cn-blue-btn { background: linear-gradient(135deg, #2563eb, #1e40af); border-color: #93c5fd; opacity: 0.65; }
+.cn-red-btn.active, .cn-blue-btn.active { opacity: 1; box-shadow: 0 0 18px rgba(251, 191, 36, 0.55); border-color: var(--gold); }
+
+.cn-mobile-card.team-red { border-color: #ef4444; }
+.cn-mobile-card.team-blue { border-color: #3b82f6; }
+.cn-m-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--gold); margin-bottom: 8px; }
+.cn-clue-form { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+.cn-m-clue {
+  padding: 9px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.18);
+  border: 1.5px solid var(--gold); text-align: center; font-size: 15px; margin-bottom: 10px;
+}
+.cn-m-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.cn-m-cell {
+  min-height: 44px; padding: 4px 2px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.2);
+  background: #172554; color: #fff; font-size: 9.5px; font-weight: 900;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; word-break: break-word; line-height: 1.1;
+}
+.cn-m-cell.pickable { cursor: pointer; background: linear-gradient(180deg, #1e3a8a, #0f172a); border-color: rgba(251, 191, 36, 0.45); }
+.cn-m-cell.pickable:disabled { opacity: 0.6; cursor: default; }
+.cn-m-cell.c-red { background: linear-gradient(180deg, #ef4444, #991b1b); border-color: #fca5a5; }
+.cn-m-cell.c-blue { background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-color: #93c5fd; }
+.cn-m-cell.c-neutral { background: linear-gradient(180deg, #d6c5a3, #9c8a68); color: #1f2937; border-color: #f3e8d2; }
+.cn-m-cell.c-black { background: linear-gradient(180deg, #27272a, #09090b); border-color: #ef4444; color: #fca5a5; }
+.cn-m-cell.rev { opacity: 0.42; text-decoration: line-through; }
