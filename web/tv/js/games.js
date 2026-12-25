@@ -1129,10 +1129,10 @@
         if (this.phase === "IMP_ROLES") {
           return {
             view: "secret_card",
-            title: isImp ? "🕵️ ERES IMPOSTOR" : "🤫 PALABRA SECRETA",
-            secret: isImp ? `Pista sutil: ${this.state.card.hint}` : this.state.card.word,
-            badge: isImp ? "Escucha a los demás, improvisa y sobrevive" : `Categoría: ${this.state.card.cat}`,
-            danger: isImp,
+            title: "🤫 TARJETA SECRETA",
+            secret: isImp ? `IMPOSTOR · Pista: ${this.state.card.hint}` : this.state.card.word,
+            badge: "Mantén pulsado sin que nadie mire tu pantalla",
+            danger: false,
           };
         }
         if (this.phase === "IMP_VOTE") {
@@ -5399,7 +5399,7 @@
         const num = msg.num === "∞" ? "∞" : Math.max(0, Math.min(9, Number(msg.num) || 1));
         if (!word) return;
         this.state.clue = { word, num };
-        this.state.guessesLeft = num === "∞" || num === 0 ? 99 : num + 1;
+        this.state.guessesLeft = num === "∞" || num === 0 ? 99 : num;
         this.state.lastLog = `🕵️ ${player.name} dio la pista: ${word} · ${num}`;
         this.phase = "CN_GUESS";
         if (window.PartyAudio) {
