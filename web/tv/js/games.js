@@ -30,6 +30,14 @@
         { value: "bomb", label: "💣 Pasa la Bomba" },
         { value: "bet", label: "🔥 Apuesta Final" },
       ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 10, label: "⚡ 10s" },
+        { value: 16, label: "⏱ 16s (Normal)" },
+        { value: 25, label: "🛋️ 25s" },
+        { value: 40, label: "🗣️ 40s" },
+        { value: 0, label: "∞ Sin tiempo" },
+      ],
     },
     {
       id: "trivial",
@@ -51,6 +59,14 @@
         { value: "party12", label: "⚡ Fiesta Todos (12 rondas)" },
         { value: "party24", label: "🏆 Fiesta Largo (24 rondas)" },
       ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 12, label: "⚡ 12s" },
+        { value: 20, label: "⏱ 20s (Normal)" },
+        { value: 30, label: "🛋️ 30s" },
+        { value: 45, label: "🗣️ 45s" },
+        { value: 0, label: "∞ Sin tiempo" },
+      ],
     },
     {
       id: "trivial_tablero",
@@ -67,6 +83,14 @@
       configOptions: [
         { value: "classic6", label: "🧀 Clásico (6 Quesitos + Centro)" },
         { value: "express4", label: "⚡ Rápido (4 Quesitos + Centro)" },
+      ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 15, label: "⚡ 15s" },
+        { value: 22, label: "⏱ 22s (Normal)" },
+        { value: 35, label: "🛋️ 35s" },
+        { value: 60, label: "🗣️ 60s" },
+        { value: 0, label: "∞ Sin tiempo" },
       ],
     },
     {
@@ -88,6 +112,14 @@
         { value: 2, label: "🕵️🕵️ 2 Impostores" },
         { value: 3, label: "🕵️🕵️🕵️ 3 Impostores" },
       ],
+      defaultTimeIdx: 0,
+      timeOptions: [
+        { value: 0, label: "∞ Sin tiempo" },
+        { value: 60, label: "⏱ 60s debate" },
+        { value: 90, label: "⏱ 1:30 debate" },
+        { value: 120, label: "⏱ 2:00 debate" },
+        { value: 180, label: "🗣️ 3:00 debate" },
+      ],
     },
     {
       id: "most_likely",
@@ -105,6 +137,13 @@
         { value: 6, label: "6 rondas" },
         { value: 10, label: "10 rondas" },
         { value: 15, label: "15 rondas" },
+      ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 15, label: "⚡ 15s" },
+        { value: 22, label: "⏱ 22s (Normal)" },
+        { value: 35, label: "🛋️ 35s" },
+        { value: 0, label: "∞ Sin tiempo" },
       ],
     },
     {
@@ -125,6 +164,14 @@
         { value: 2, label: "🐺🐺 2 Lobos" },
         { value: 3, label: "🐺🐺🐺 3 Lobos" },
       ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 45, label: "⚡ 45s día" },
+        { value: 75, label: "⏱ 75s día (Normal)" },
+        { value: 120, label: "🛋️ 2:00 día" },
+        { value: 180, label: "🗣️ 3:00 día" },
+        { value: 0, label: "∞ Sin tiempo" },
+      ],
     },
     {
       id: "pinturillo",
@@ -141,6 +188,14 @@
       configOptions: [
         { value: "pinturillo", label: "🎨 Pinturillo en vivo" },
         { value: "gartic", label: "📞 Gartic (Teléfono Roto)" },
+      ],
+      defaultTimeIdx: 2,
+      timeOptions: [
+        { value: 45, label: "⚡ 45s dibujo" },
+        { value: 65, label: "⏱ 65s dibujo" },
+        { value: 90, label: "🎨 1:30 dibujo" },
+        { value: 120, label: "🛋️ 2:00 dibujo" },
+        { value: 0, label: "∞ Sin tiempo" },
       ],
     },
     {
@@ -160,6 +215,14 @@
         { value: 8, label: "🐄 A 8 puntos (Clásica)" },
         { value: 10, label: "🐄 A 10 puntos (Larga)" },
       ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 15, label: "⚡ 15s" },
+        { value: 28, label: "⏱ 28s (Normal)" },
+        { value: 45, label: "🛋️ 45s" },
+        { value: 60, label: "🗣️ 60s" },
+        { value: 0, label: "∞ Sin tiempo" },
+      ],
     },
     {
       id: "codigo_secreto",
@@ -176,6 +239,14 @@
       configOptions: [
         { value: "setup", label: "👥 Elegir equipos y jefes en móvil" },
         { value: "auto", label: "🎲 Reparto aleatorio automático" },
+      ],
+      defaultTimeIdx: 0,
+      timeOptions: [
+        { value: 0, label: "∞ Sin tiempo" },
+        { value: 45, label: "⚡ 45s/turno" },
+        { value: 60, label: "⏱ 60s/turno" },
+        { value: 90, label: "⏱ 1:30/turno" },
+        { value: 120, label: "🛋️ 2:00/turno" },
       ],
     },
     {
@@ -196,6 +267,14 @@
         { value: 10, label: "10 rondas" },
         { value: 14, label: "14 rondas" },
       ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 0.75, label: "⚡ Rápido (0.75×)" },
+        { value: 1, label: "⏱ Normal (1×)" },
+        { value: 1.4, label: "🛋️ Relajado (1.4×)" },
+        { value: 2, label: "🐢 Largo (2×)" },
+        { value: 0, label: "∞ Sin tiempo" },
+      ],
     },
     {
       id: "drink",
@@ -214,6 +293,13 @@
         { value: 1, label: "🍺 Suave" },
         { value: 2, label: "🔥 Fiesta" },
         { value: 3, label: "💀 Caos" },
+      ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 12, label: "⚡ 12s" },
+        { value: 20, label: "⏱ 20s (Normal)" },
+        { value: 35, label: "🛋️ 35s" },
+        { value: 0, label: "∞ Sin tiempo" },
       ],
     },
   ];
@@ -316,6 +402,19 @@
       return Math.max(4, Math.round(sec * this.speedFactor()));
     }
 
+    /** Resolves user-selected per-game time from Lobby (0 = ∞ Sin tiempo!) */
+    resolveTime(fallbackSec, ratio = 1, minTimed = 6) {
+      const ct = this.state && this.state.customTime;
+      if (ct === 0) return 0;
+      if (typeof ct === "number" && ct > 0) {
+        if (this.gameId === "popurri") {
+          return Math.max(minTimed, Math.round(fallbackSec * ct));
+        }
+        return Math.max(minTimed, Math.round(ct * ratio));
+      }
+      return this.scaledSec(fallbackSec);
+    }
+
     clearTimers() {
       if (this.timer) { clearInterval(this.timer); this.timer = null; }
       if (this.transitionTimer) { clearTimeout(this.transitionTimer); this.transitionTimer = null; }
@@ -332,6 +431,14 @@
 
     startTimer(seconds, onTick, onDone, quizMusic = false) {
       if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      // Unlimited time mode (0 = ∞ Sin tiempo): never expires automatically!
+      if (seconds <= 0) {
+        this.timeLeft = 0;
+        this.state.roundDurationSec = 60;
+        if (quizMusic && window.PartyAudio) window.PartyAudio.setMusicMode("quiz");
+        this.setTimerBadge("∞");
+        return;
+      }
       this.timeLeft = seconds;
       this.state.roundDurationSec = seconds;
       if (quizMusic && window.PartyAudio) window.PartyAudio.setMusicMode("quiz");
@@ -359,7 +466,11 @@
       this.lobbyOpts = lobbyOpts || {};
       const diffs = lobbyOpts.difficulties || [1, 2, 3, 4];
       this.round = 0;
-      this.state = { diffs, winsAwarded: false };
+      this.state = {
+        diffs,
+        winsAwarded: false,
+        customTime: typeof lobbyOpts.timeSec === "number" ? lobbyOpts.timeSec : null,
+      };
       this.stageEl = document.getElementById("game-stage");
       if (window.PartyFX) window.PartyFX.stopShower();
 
@@ -1411,7 +1522,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(this.state.buzzTimeSec || 16),
+        this.resolveTime(this.state.buzzTimeSec || 16),
         (t) => this.setTimerBadge(t),
         () => this.revealBuzzAllVote(),
         true
@@ -1444,7 +1555,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(12),
+        this.resolveTime(12, 0.75, 8),
         (t) => this.setTimerBadge(t),
         () => this._launchBuzzBetQuestion(),
         false
@@ -1490,7 +1601,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(this.state.buzzTimeSec || 16),
+        this.resolveTime(this.state.buzzTimeSec || 16),
         (t) => this.setTimerBadge(t),
         () => this.revealBuzzAllVote(),
         true
@@ -1626,7 +1737,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(this.state.buzzTimeSec || 16),
+        this.resolveTime(this.state.buzzTimeSec || 16),
         (t) => this.setTimerBadge(t),
         () => this.revealBuzzClassic(null, false),
         true
@@ -1919,7 +2030,7 @@
             if (this.phase === "BUZZ_OPEN" && !this.state.lockedOut.has(bot.id)) this._onBuzzAction(bot, { action: "buzz" });
           });
         });
-        this.startTimer(this.scaledSec(10), (t) => this.setTimerBadge(t), () => this.revealBuzzClassic(null, false), true);
+        this.startTimer(this.resolveTime(10, 0.65, 8), (t) => this.setTimerBadge(t), () => this.revealBuzzClassic(null, false), true);
       } else {
         this.revealBuzzClassic(player, false);
       }
@@ -2554,7 +2665,7 @@
         });
       });
 
-      this.startTimer(this.scaledSec(15), (t) => this.setTimerBadge(t), () => this._resolveDuelQuestion(), true);
+      this.startTimer(this.resolveTime(15, 0.75, 10), (t) => this.setTimerBadge(t), () => this._resolveDuelQuestion(), true);
     }
 
     _resolveDuelQuestion() {
@@ -2717,7 +2828,7 @@
       }
 
       this.startTimer(
-        this.scaledSec(20),
+        this.resolveTime(20),
         (t) => this.setTimerBadge(t),
         () => this.revealTrivialQuestion(),
         true
@@ -3423,7 +3534,7 @@
         });
       }
 
-      this.startTimer(this.scaledSec(22), (t) => this.setTimerBadge(t), () => this.revealTPQuestion(), true);
+      this.startTimer(this.resolveTime(22), (t) => this.setTimerBadge(t), () => this.revealTPQuestion(), true);
     }
 
     _onTPAction(player, msg) {
@@ -3569,6 +3680,9 @@
       this.broadcastAllMobileStates();
       document.getElementById("btn-imp-vote").onclick = () => this.startImpostorVote();
       window.PartyDPad.setScope("#screen-game", true);
+      if (this.state.customTime > 0) {
+        this.startTimer(this.resolveTime(65), (t) => this.setTimerBadge(t), () => this.startImpostorVote(), false);
+      }
     }
 
     startImpostorVote() {
@@ -3733,7 +3847,7 @@
 
       document.getElementById("btn-ml-reveal").onclick = () => this.revealMostLikely();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(this.scaledSec(22), (t) => this.setTimerBadge(t), () => this.revealMostLikely(), true);
+      this.startTimer(this.resolveTime(22), (t) => this.setTimerBadge(t), () => this.revealMostLikely(), true);
     }
 
     _onMostLikelyAction(player, msg) {
@@ -3902,7 +4016,7 @@
         const pair = shuffle(this.host.getActivePlayers().filter((p) => p.alive !== false)).slice(0, 2);
         this.scheduleBot(2200, () => { this.state.lovers = pair.map((p) => p.id); this.runNightPhaseWolves(); });
       }
-      this.startTimer(20, (t) => this.setTimerBadge(t), () => this.runNightPhaseWolves());
+      this.startTimer(this.resolveTime(20, 0.3, 14), (t) => this.setTimerBadge(t), () => this.runNightPhaseWolves());
     }
 
     runNightPhaseWolves() {
@@ -3936,7 +4050,7 @@
         });
       });
 
-      this.startTimer(22, (t) => this.setTimerBadge(t), () => this.advanceAfterWolves());
+      this.startTimer(this.resolveTime(22, 0.32, 14), (t) => this.setTimerBadge(t), () => this.advanceAfterWolves());
     }
 
     advanceAfterWolves() {
@@ -3965,7 +4079,7 @@
       if (seer.bot) {
         this.scheduleBot(2200, () => { if (this.phase === "PD_NIGHT_SEER") this.advanceAfterSeer(); });
       }
-      this.startTimer(18, (t) => this.setTimerBadge(t), () => this.advanceAfterSeer());
+      this.startTimer(this.resolveTime(18, 0.26, 12), (t) => this.setTimerBadge(t), () => this.advanceAfterSeer());
     }
 
     advanceAfterSeer() {
@@ -3996,7 +4110,7 @@
         const pick = alive[Math.floor(Math.random() * alive.length)];
         this.scheduleBot(2200, () => { if (this.phase === "PD_NIGHT_DOCTOR" && pick) this._onPuebloAction(doc, { action: "vote", targetId: pick.id }); });
       }
-      this.startTimer(18, (t) => this.setTimerBadge(t), () => this.resolvePuebloDawn());
+      this.startTimer(this.resolveTime(18, 0.26, 12), (t) => this.setTimerBadge(t), () => this.resolvePuebloDawn());
     }
 
     _onPuebloAction(player, msg) {
@@ -4141,7 +4255,7 @@
       });
       document.getElementById("btn-pd-resolve").onclick = () => this.resolvePuebloDayVote();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(75, (t) => this.setTimerBadge(t), () => this.resolvePuebloDayVote());
+      this.startTimer(this.resolveTime(75), (t) => this.setTimerBadge(t), () => this.resolvePuebloDayVote());
     }
 
     resolvePuebloDayVote() {
@@ -4289,7 +4403,7 @@
       document.getElementById("btn-draw-skip").onclick = () => this.endPinturilloRound();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.scaledSec(this.gameId === "popurri" ? 40 : 65), (t) => this.setTimerBadge(t), () => this.endPinturilloRound(), true);
+      this.startTimer(this.resolveTime(this.gameId === "popurri" ? 40 : 65), (t) => this.setTimerBadge(t), () => this.endPinturilloRound(), true);
     }
 
     _onPinturilloAction(player, msg) {
@@ -4368,7 +4482,7 @@
       document.getElementById("btn-gartic-skip").onclick = () => this.advanceGarticToDraw();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.scaledSec(35), (t) => this.setTimerBadge(t), () => this.advanceGarticToDraw(), true);
+      this.startTimer(this.resolveTime(35, 0.45, 20), (t) => this.setTimerBadge(t), () => this.advanceGarticToDraw(), true);
     }
 
     advanceGarticToDraw() {
@@ -4381,12 +4495,13 @@
       this.state.assignments = {};
       players.forEach((p, idx) => { this.state.assignments[p.id] = this.state.chains[(idx + 1) % players.length].steps[0].value; });
       this.phase = "GARTIC_DRAW";
-      this.setRoundBadge("Gartic · Paso 2/3: Dibujo (1:30)");
+      const gDrawSec = this.resolveTime(90);
+      this.setRoundBadge(`Gartic · Paso 2/3: Dibujo (${gDrawSec === 0 ? "∞" : `${gDrawSec}s`})`);
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">🎨</div>
           <h2 class="stage-title">¡A dibujar la frase que te ha tocado!</h2>
-          <p class="stage-sub">Tienes <strong>1 minuto y medio</strong>. Si no le das a enviar, ¡tu dibujo se enviará automáticamente!</p>
+          <p class="stage-sub">${gDrawSec === 0 ? "<strong>Sin límite de tiempo</strong> — dibuja con calma y pulsa Enviar dibujo." : `Tienes <strong>${gDrawSec} segundos</strong>. Si no le das a enviar, ¡tu dibujo se enviará automáticamente!`}</p>
           <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} dibujos</div>
           <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Pasar a adivinar ▶</button></div>
         </div>
@@ -4394,7 +4509,7 @@
       document.getElementById("btn-gartic-skip").onclick = () => this.finishGarticDrawAndAdvance();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(90, (t) => this.setTimerBadge(t), () => this.finishGarticDrawAndAdvance(), true);
+      this.startTimer(this.resolveTime(90), (t) => this.setTimerBadge(t), () => this.finishGarticDrawAndAdvance(), true);
     }
 
     finishGarticDrawAndAdvance() {
@@ -4443,7 +4558,7 @@
       document.getElementById("btn-gartic-skip").onclick = () => this.showGarticGallery(0);
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.scaledSec(35), (t) => this.setTimerBadge(t), () => this.showGarticGallery(0), true);
+      this.startTimer(this.resolveTime(35, 0.45, 20), (t) => this.setTimerBadge(t), () => this.showGarticGallery(0), true);
     }
 
     _onGarticAction(player, msg) {
@@ -4597,7 +4712,7 @@
           </div>
         `;
         this.broadcastAllMobileStates();
-        this.startTimer(12, (t) => this.setTimerBadge(t), () => this.resolveDrinkSpeed(), true);
+        this.startTimer(this.resolveTime(12, 0.65, 8), (t) => this.setTimerBadge(t), () => this.resolveDrinkSpeed(), true);
         return;
       }
 
@@ -4614,7 +4729,7 @@
         this.broadcastAllMobileStates();
         document.getElementById("btn-drink-res").onclick = () => this.resolveDrinkVote();
         window.PartyDPad.setScope("#screen-game", true);
-        this.startTimer(this.scaledSec(20), (t) => this.setTimerBadge(t), () => this.resolveDrinkVote(), true);
+        this.startTimer(this.resolveTime(20), (t) => this.setTimerBadge(t), () => this.resolveDrinkVote(), true);
         return;
       }
 
@@ -4773,7 +4888,7 @@
       });
 
       this.startTimer(
-        this.scaledSec(28),
+        this.resolveTime(28),
         (t) => this.setTimerBadge(t),
         () => this.revealCowRound(),
         true
@@ -5095,7 +5210,24 @@
       const turnLabel = this.state.turn === "red" ? "🔴 EQUIPO ROJO" : "🔵 EQUIPO AZUL";
       const spy = this.host.getPlayerById(this.state.spymasters[this.state.turn]);
       this.setRoundBadge(`${turnLabel} · ${this.phase === "CN_CLUE" ? "Dando pista" : "Adivinando"}`);
-      this.setTimerBadge(null);
+      const turnKey = `${this.state.turn}_${this.phase}`;
+      if (this.state.customTime > 0) {
+        if (this.state.cnTimerKey !== turnKey) {
+          this.state.cnTimerKey = turnKey;
+          this.startTimer(this.resolveTime(60), (t) => this.setTimerBadge(t), () => {
+            this.state.turn = this.state.turn === "red" ? "blue" : "red";
+            this.state.clue = null;
+            this.state.guessesLeft = 0;
+            this.phase = "CN_CLUE";
+            this.state.cnTimerKey = null;
+            this.state.lastLog = `⏱ ¡Tiempo agotado! Turno del ${this.state.turn === "red" ? "🔴 Equipo Rojo" : "🔵 Equipo Azul"}`;
+            if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+            this.renderCodenamesBoard();
+          }, false);
+        }
+      } else {
+        this.setTimerBadge(null);
+      }
 
       const clueHtml =
         this.phase === "CN_CLUE"

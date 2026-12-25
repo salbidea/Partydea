@@ -75,8 +75,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.5.0",
-        versionCode: 19,
+        version: "2.6.0",
+        versionCode: 20,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -90,6 +90,7 @@
       this._justJoinedIds = new Set();
       this.selectedGame = null;
       this.lobbyConfigIdx = 0;
+      this.lobbyTimeIdxByGame = {};
       this.lobbyBuzzLenIdx = 0;
       this.lobbyDiffs = { 1: true, 2: true, 3: true, 4: true };
       this.lobbyPuebloRoles = { medico: true, vidente: true, cazador: false, cupido: false };
@@ -725,6 +726,15 @@
       const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
       document.getElementById("btn-lobby-config").textContent = `◀ ${opt.label} ▶`;
 
+      // Per-game selectable timer button
+      const tOpts = g.timeOptions || [{ value: 20, label: "⏱ 20s" }];
+      if (this.lobbyTimeIdxByGame[g.id] === undefined) {
+        this.lobbyTimeIdxByGame[g.id] = typeof g.defaultTimeIdx === "number" ? g.defaultTimeIdx : 0;
+      }
+      const tOpt = tOpts[this.lobbyTimeIdxByGame[g.id] % tOpts.length] || tOpts[0];
+      const tBtn = document.getElementById("btn-lobby-time");
+      if (tBtn) tBtn.textContent = `◀ ${tOpt.label} ▶`;
+
       // Show combinable difficulty toggles for games that support difficulty
       const diffBar = document.getElementById("lobby-diff-bar");
       diffBar.classList.toggle("hidden", !g.supportsDifficulty);
@@ -1107,6 +1117,20 @@
       cfgBtn.onclick = () => cycleLobbyConfig(1);
       cfgBtn.addEventListener("tvstep", (e) => cycleLobbyConfig(e.detail.delta));
 
+      const timeBtn = document.getElementById("btn-lobby-time");
+      if (timeBtn) {
+        const cycleLobbyTime = (delta) => {
+          const g = this.selectedGame || window.PARTY_GAMES[0];
+          const tOpts = g.timeOptions || [{ value: 20, label: "⏱ 20s" }];
+          const cur = this.lobbyTimeIdxByGame[g.id] ?? (typeof g.defaultTimeIdx === "number" ? g.defaultTimeIdx : 0);
+          const next = (cur + delta + tOpts.length) % tOpts.length;
+          this.lobbyTimeIdxByGame[g.id] = next;
+          timeBtn.textContent = `◀ ${tOpts[next].label} ▶`;
+        };
+        timeBtn.onclick = () => cycleLobbyTime(1);
+        timeBtn.addEventListener("tvstep", (e) => cycleLobbyTime(e.detail.delta));
+      }
+
       // Combinable difficulty toggles (always keep at least 1 active!)
       [1, 2, 3, 4].forEach((d) => {
         const btn = document.getElementById(`btn-diff-${d}`);
@@ -1161,11 +1185,15 @@
         const opt = g.configOptions[this.lobbyConfigIdx] || g.configOptions[0];
         const activeDiffs = [1, 2, 3, 4].filter((d) => this.lobbyDiffs[d]);
         const buzzLens = ["short", "medium", "long", "marathon"];
+        const tOpts = g.timeOptions || [{ value: 20, label: "⏱ 20s" }];
+        const tIdx = this.lobbyTimeIdxByGame[g.id] ?? (typeof g.defaultTimeIdx === "number" ? g.defaultTimeIdx : 0);
+        const chosenTime = (tOpts[tIdx % tOpts.length] || tOpts[0]).value;
         this.goTo("game");
         this.runner.start(g.id, opt.value, {
           difficulties: activeDiffs.length ? activeDiffs : [1, 2, 3, 4],
           puebloRoles: { ...this.lobbyPuebloRoles },
           buzzLength: buzzLens[this.lobbyBuzzLenIdx] || "short",
+          timeSec: chosenTime,
         });
       };
 
