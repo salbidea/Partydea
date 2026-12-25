@@ -75,8 +75,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.3.3",
-        versionCode: 15,
+        version: "2.3.4",
+        versionCode: 16,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",

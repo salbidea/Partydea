@@ -310,14 +310,14 @@
     I("Anfibio", "Naturaleza / Doble medio", "💀 Experto"),
   ];
 
-  // ==================== 8. PINTURILLO — DIFÍCIL+ (30) ====================
+  // ==================== 8. PINTURILLO — DIFÍCIL+ (30, 1 SOLA PALABRA) ====================
   const HP_PINTURILLO = [
-    P("Fotosíntesis"), P("Efecto dominó"), P("Claustrofobia"), P("Ingravidez"), P("Holograma"),
-    P("Amnesia"), P("Bucle temporal"), P("Procrastinar"), P("Telepatía"), P("Agujero de gusano"),
-    P("Ilusión óptica"), P("Camuflaje"), P("Hipnosis"), P("Metamorfosis"), P("Sonámbulo"),
-    P("Efecto mariposa"), P("Ecosistema"), P("Vértigo"), P("Censura"), P("Inflación"),
-    P("Teletrabajo"), P("Burocracia"), P("Sarcasmo"), P("Invisibilidad"), P("Eclipse lunar"),
-    P("Papiroflexia"), P("Fata Morgana"), P("Funambulista"), P("Ventrílocuo"), P("Arqueología"),
+    P("Fotosíntesis"), P("Dominó"), P("Claustrofobia"), P("Ingravidez"), P("Holograma"),
+    P("Amnesia"), P("Paradoja"), P("Procrastinar"), P("Telepatía"), P("Supernova"),
+    P("Ilusionismo"), P("Camuflaje"), P("Hipnosis"), P("Metamorfosis"), P("Sonámbulo"),
+    P("Simbiosis"), P("Ecosistema"), P("Vértigo"), P("Censura"), P("Inflación"),
+    P("Teletrabajo"), P("Burocracia"), P("Sarcasmo"), P("Invisibilidad"), P("Magnetismo"),
+    P("Papiroflexia"), P("Alquimia"), P("Funambulista"), P("Ventrílocuo"), P("Arqueología"),
   ];
 
   if (window.PARTY_MEGA_PACK) {

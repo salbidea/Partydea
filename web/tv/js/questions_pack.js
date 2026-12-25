@@ -391,27 +391,27 @@
   ];
 
   const PINTURILLO_WORDS = [
-    // General Fácil (20)
+    // General Fácil (20) — 1 sola palabra
     P("Paella", 1, "general"), P("Churro", 1, "general"), P("Abanico", 1, "general"), P("Tortilla", 1, "general"),
     P("Gato", 1, "general"), P("Pizza", 1, "general"), P("Cohete", 1, "general"), P("Paraguas", 1, "general"),
     P("Castillo", 1, "general"), P("Fantasma", 1, "general"), P("Cactus", 1, "general"), P("Pingüino", 1, "general"),
     P("Tiburón", 1, "general"), P("Robot", 1, "general"), P("Helado", 1, "general"), P("Bicicleta", 1, "general"),
-    P("Arcoíris", 1, "general"), P("Hoguera", 1, "general"), P("Corona", 1, "general"), P("Gafas de sol", 1, "general"),
-    // General Normal (18)
-    P("Botijo", 2, "general"), P("Bombo de la lotería", 2, "general"), P("Volcán", 2, "general"), P("Submarino", 2, "general"),
-    P("Guitarra española", 2, "general"), P("Astronauta", 2, "general"), P("Sirena", 2, "general"), P("Unicornio", 2, "general"),
+    P("Arcoíris", 1, "general"), P("Hoguera", 1, "general"), P("Corona", 1, "general"), P("Gafas", 1, "general"),
+    // General Normal (18) — 1 sola palabra
+    P("Botijo", 2, "general"), P("Lotería", 2, "general"), P("Volcán", 2, "general"), P("Submarino", 2, "general"),
+    P("Guitarra", 2, "general"), P("Astronauta", 2, "general"), P("Sirena", 2, "general"), P("Unicornio", 2, "general"),
     P("Pulpo", 2, "general"), P("Faro", 2, "general"), P("Dinosaurio", 2, "general"), P("Pirata", 2, "general"),
-    P("Mago", 2, "general"), P("Cafetera", 2, "general"), P("Espada láser", 2, "general"), P("Pez globo", 2, "general"),
+    P("Mago", 2, "general"), P("Cafetera", 2, "general"), P("Espada", 2, "general"), P("Medusa", 2, "general"),
     P("Torero", 2, "general"), P("Jamón", 2, "general"),
-    // General Difícil (12)
-    P("Sagrada Familia", 3, "general"), P("Montaña rusa", 3, "general"), P("Acueducto", 3, "general"), P("Molino de Don Quijote", 3, "general"),
-    P("Rascacielos", 3, "general"), P("Camaleón", 3, "general"), P("Agujero negro", 3, "general"), P("Espejismo", 3, "general"),
+    // General Difícil (12) — 1 sola palabra
+    P("Catedral", 3, "general"), P("Noria", 3, "general"), P("Acueducto", 3, "general"), P("Molino", 3, "general"),
+    P("Rascacielos", 3, "general"), P("Camaleón", 3, "general"), P("Galaxia", 3, "general"), P("Espejismo", 3, "general"),
     P("Paracaidista", 3, "general"), P("Orquesta", 3, "general"), P("Gravedad", 3, "general"), P("Siesta", 3, "general"),
-    // Equal Generational (5 EACH!)
-    P("Naranjito", 2, "boomer"), P("Casete", 1, "boomer"), P("Seat 600", 2, "boomer"), P("Cabina telefónica", 2, "boomer"), P("Boli BIC", 1, "boomer"),
-    P("Tamagotchi", 2, "millennial"), P("Vaquilla", 2, "millennial"), P("Game Boy", 1, "millennial"), P("Nokia 3310", 2, "millennial"), P("Mando PS2", 2, "millennial"),
-    P("Máscara de Dalí", 2, "genz"), P("Guante de boxeo", 1, "genz"), P("Aro de luz", 2, "genz"), P("Móvil haciendo Bizum", 3, "genz"), P("Impostor Among Us", 1, "genz"),
-    P("Creeper", 1, "alfa"), P("Pico de diamante", 1, "alfa"), P("Autobús de Fortnite", 2, "alfa"), P("Espada de Minecraft", 1, "alfa"), P("Corona de Roblox", 2, "alfa"),
+    // Equal Generational (5 EACH!) — 1 sola palabra
+    P("Naranjito", 2, "boomer"), P("Casete", 1, "boomer"), P("Seiscientos", 2, "boomer"), P("Cabina", 2, "boomer"), P("Bolígrafo", 1, "boomer"),
+    P("Tamagotchi", 2, "millennial"), P("Vaquilla", 2, "millennial"), P("GameBoy", 1, "millennial"), P("Nokia", 2, "millennial"), P("PlayStation", 2, "millennial"),
+    P("Dalí", 2, "genz"), P("Boxeador", 1, "genz"), P("Selfie", 2, "genz"), P("Bizum", 3, "genz"), P("Impostor", 1, "genz"),
+    P("Creeper", 1, "alfa"), P("Pico", 1, "alfa"), P("Fortnite", 2, "alfa"), P("Minecraft", 1, "alfa"), P("Roblox", 2, "alfa"),
   ];
 
   const DRINK_CARDS = [

@@ -424,22 +424,22 @@
   ];
 
   const EXTRA_PINTURILLO = [
-    // +40 General
-    P("Sol", 1, "general"), P("Luna", 1, "general"), P("Avión", 1, "general"), P("Barco pirata", 1, "general"),
-    P("Hamburguesa", 1, "general"), P("Plátano", 1, "general"), P("Manzana", 1, "general"), P("Tarta de cumpleaños", 1, "general"),
-    P("Semáforo", 1, "general"), P("Muñeco de nieve", 1, "general"), P("Mariposa", 1, "general"), P("Elefante", 1, "general"),
+    // +40 General — 1 sola palabra
+    P("Sol", 1, "general"), P("Luna", 1, "general"), P("Avión", 1, "general"), P("Galeón", 1, "general"),
+    P("Hamburguesa", 1, "general"), P("Plátano", 1, "general"), P("Manzana", 1, "general"), P("Tarta", 1, "general"),
+    P("Semáforo", 1, "general"), P("Muñeco", 1, "general"), P("Mariposa", 1, "general"), P("Elefante", 1, "general"),
     P("Jirafa", 1, "general"), P("Serpiente", 1, "general"), P("Ballena", 1, "general"), P("Pulsera", 1, "general"),
-    P("Cama", 2, "general"), P("Lavadora", 2, "general"), P("Microondas", 2, "general"), P("Guitarra eléctrica", 2, "general"),
-    P("Trompeta", 2, "general"), P("Batería musical", 2, "general"), P("Canguro", 2, "general"), P("Flamenco", 2, "general"),
-    P("Camello", 2, "general"), P("Helicóptero", 2, "general"), P("Tren AVE", 2, "general"), P("Globo aerostático", 2, "general"),
-    P("Molinillo", 2, "general"), P("Giralda", 2, "general"), P("Roscón de Reyes", 2, "general"), P("Croqueta", 2, "general"),
-    P("Eclipse solar", 3, "general"), P("Buzo", 3, "general"), P("Espantapájaros", 3, "general"), P("Equilibrista", 3, "general"),
-    P("Alhambra", 3, "general"), P("Aurora boreal", 3, "general"), P("Laberinto", 3, "general"), P("Máquina del tiempo", 3, "general"),
-    // +7 EACH Generation -> 12 EACH!
-    P("Frigopie", 1, "boomer"), P("Walkman", 2, "boomer"), P("Ruperta", 2, "boomer"), P("Chanquete", 3, "boomer"), P("Disco de vinilo", 1, "boomer"), P("Teléfono de rueda", 2, "boomer"), P("Heidi", 2, "boomer"),
-    P("Pikachu", 1, "millennial"), P("iPod", 1, "millennial"), P("Tazo", 2, "millennial"), P("Zumbido MSN", 3, "millennial"), P("Beyblade", 2, "millennial"), P("Goku", 2, "millennial"), P("CD rayado", 2, "millennial"),
-    P("TikTok", 1, "genz"), P("Perro Doge", 2, "genz"), P("Bandera roja", 1, "genz"), P("Fantasma ghosting", 2, "genz"), P("Streaming Twitch", 2, "genz"), P("Rosalía", 3, "genz"), P("Kings League", 3, "genz"),
-    P("Enderman", 2, "alfa"), P("Mario Kart", 2, "alfa"), P("Nintendo Switch", 1, "alfa"), P("Bluey", 2, "alfa"), P("Diamante Minecraft", 1, "alfa"), P("Escudo Fortnite", 2, "alfa"), P("Brawler Shelly", 3, "alfa"),
+    P("Cama", 2, "general"), P("Lavadora", 2, "general"), P("Microondas", 2, "general"), P("Bajo", 2, "general"),
+    P("Trompeta", 2, "general"), P("Tambor", 2, "general"), P("Canguro", 2, "general"), P("Flamenco", 2, "general"),
+    P("Camello", 2, "general"), P("Helicóptero", 2, "general"), P("Tren", 2, "general"), P("Globo", 2, "general"),
+    P("Molinillo", 2, "general"), P("Giralda", 2, "general"), P("Roscón", 2, "general"), P("Croqueta", 2, "general"),
+    P("Eclipse", 3, "general"), P("Buzo", 3, "general"), P("Espantapájaros", 3, "general"), P("Equilibrista", 3, "general"),
+    P("Alhambra", 3, "general"), P("Aurora", 3, "general"), P("Laberinto", 3, "general"), P("Cronómetro", 3, "general"),
+    // +7 EACH Generation -> 12 EACH! — 1 sola palabra
+    P("Frigopie", 1, "boomer"), P("Walkman", 2, "boomer"), P("Ruperta", 2, "boomer"), P("Chanquete", 3, "boomer"), P("Vinilo", 1, "boomer"), P("Teléfono", 2, "boomer"), P("Heidi", 2, "boomer"),
+    P("Pikachu", 1, "millennial"), P("iPod", 1, "millennial"), P("Tazo", 2, "millennial"), P("Messenger", 3, "millennial"), P("Beyblade", 2, "millennial"), P("Goku", 2, "millennial"), P("Discman", 2, "millennial"),
+    P("TikTok", 1, "genz"), P("Doge", 2, "genz"), P("Bandera", 1, "genz"), P("Ghosting", 2, "genz"), P("Twitch", 2, "genz"), P("Rosalía", 3, "genz"), P("Streamer", 3, "genz"),
+    P("Enderman", 2, "alfa"), P("Mario", 2, "alfa"), P("Switch", 1, "alfa"), P("Bluey", 2, "alfa"), P("Diamante", 1, "alfa"), P("Escudo", 2, "alfa"), P("Brawler", 3, "alfa"),
   ];
 
   const EXTRA_DRINK = [

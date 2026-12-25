@@ -162,44 +162,44 @@
   ];
 
   const MEGA_PINTURILLO = [
-    // +100 Base General
+    // +100 Base General — 1 sola palabra
     P("Perro", 1, "general"), P("Casa", 1, "general"), P("Coche", 1, "general"), P("Árbol", 1, "general"),
     P("Flor", 1, "general"), P("Corazón", 1, "general"), P("Estrella", 1, "general"), P("Nube", 1, "general"),
     P("Lluvia", 1, "general"), P("Rayo", 1, "general"), P("Reloj", 1, "general"), P("Llave", 1, "general"),
     P("Libro", 1, "general"), P("Lápiz", 1, "general"), P("Tijeras", 1, "general"), P("Sombrero", 1, "general"),
     P("Zapato", 1, "general"), P("Camiseta", 1, "general"), P("Vaso", 1, "general"), P("Tenedor", 1, "general"),
     P("Cuchara", 1, "general"), P("Sartén", 1, "general"), P("Queso", 1, "general"), P("Sandía", 1, "general"),
-    P("Fresa", 1, "general"), P("Uvas", 1, "general"), P("Huevo frito", 1, "general"), P("Donut", 1, "general"),
+    P("Fresa", 1, "general"), P("Uvas", 1, "general"), P("Huevo", 1, "general"), P("Donut", 1, "general"),
     P("Magdalena", 1, "general"), P("Piruleta", 1, "general"), P("Pez", 1, "general"), P("Pájaro", 1, "general"),
     P("Araña", 1, "general"), P("Caracol", 1, "general"), P("Rana", 1, "general"), P("Tortuga", 1, "general"),
     P("Conejo", 1, "general"), P("Oso", 1, "general"), P("León", 1, "general"), P("Mono", 1, "general"),
     P("Vaca", 1, "general"), P("Cerdo", 1, "general"), P("Gallina", 1, "general"), P("Oveja", 1, "general"),
-    P("Caballo", 1, "general"), P("Delfín", 1, "general"), P("Balón de fútbol", 1, "general"), P("Raqueta", 1, "general"),
-    P("Patinete", 2, "general"), P("Moto", 2, "general"), P("Camión de bomberos", 2, "general"), P("Ambulancia", 2, "general"),
-    P("Coche de policía", 2, "general"), P("Tractores", 2, "general"), P("Barco de vela", 2, "general"), P("Ancla", 2, "general"),
+    P("Caballo", 1, "general"), P("Delfín", 1, "general"), P("Balón", 1, "general"), P("Raqueta", 1, "general"),
+    P("Patinete", 2, "general"), P("Moto", 2, "general"), P("Camión", 2, "general"), P("Ambulancia", 2, "general"),
+    P("Patrulla", 2, "general"), P("Tractor", 2, "general"), P("Velero", 2, "general"), P("Ancla", 2, "general"),
     P("Brújula", 2, "general"), P("Telescopio", 2, "general"), P("Microscopio", 2, "general"), P("Imán", 2, "general"),
     P("Bombilla", 2, "general"), P("Batería", 2, "general"), P("Altavoz", 2, "general"), P("Micrófono", 2, "general"),
-    P("Cámara de fotos", 2, "general"), P("Televisión", 2, "general"), P("Ordenador", 2, "general"), P("Auriculares", 2, "general"),
+    P("Cámara", 2, "general"), P("Televisión", 2, "general"), P("Ordenador", 2, "general"), P("Auriculares", 2, "general"),
     P("Piano", 2, "general"), P("Violín", 2, "general"), P("Saxofón", 2, "general"), P("Acordeón", 2, "general"),
     P("Payaso", 2, "general"), P("Vampiro", 2, "general"), P("Bruja", 2, "general"), P("Momia", 2, "general"),
     P("Ninja", 2, "general"), P("Superhéroe", 2, "general"), P("Rey", 2, "general"), P("Princesa", 2, "general"),
     P("Bombero", 2, "general"), P("Médico", 2, "general"), P("Cocinero", 2, "general"), P("Árbitro", 2, "general"),
-    P("Kebab", 2, "general"), P("Sushi", 2, "general"), P("Taco mexicano", 2, "general"), P("Bocadillo", 2, "general"),
-    P("Gazpacho", 2, "general"), P("Sidra escanciada", 3, "general"), P("Fallas ardiendo", 3, "general"), P("Encierro San Fermín", 3, "general"),
-    P("Torre Eiffel", 2, "general"), P("Estatua de la Libertad", 3, "general"), P("Pirámide de Egipto", 2, "general"), P("Coliseo", 3, "general"),
+    P("Kebab", 2, "general"), P("Sushi", 2, "general"), P("Taco", 2, "general"), P("Bocadillo", 2, "general"),
+    P("Gazpacho", 2, "general"), P("Sidra", 3, "general"), P("Fallas", 3, "general"), P("Encierro", 3, "general"),
+    P("Eiffel", 2, "general"), P("Estatua", 3, "general"), P("Pirámide", 2, "general"), P("Coliseo", 3, "general"),
     P("Tsunami", 3, "general"), P("Tornado", 2, "general"), P("Constelación", 3, "general"), P("Teletransporte", 3, "general"),
-    // +10 EACH Generation -> 22 EACH!
-    P("Mazinger Z", 2, "boomer"), P("Niebla el perro", 2, "boomer"), P("Gnomo", 1, "boomer"), P("Furgoneta Equipo A", 3, "boomer"), P("KITT coche", 2, "boomer"),
-    P("Moneda peseta", 2, "boomer"), P("DeLorean", 3, "boomer"), P("Tiki-Taka", 2, "boomer"), P("Cinta VHS", 1, "boomer"), P("Playmobil", 2, "boomer"),
+    // +10 EACH Generation -> 22 EACH! — 1 sola palabra
+    P("Mazinger", 2, "boomer"), P("Niebla", 2, "boomer"), P("Gnomo", 1, "boomer"), P("Furgoneta", 3, "boomer"), P("KITT", 2, "boomer"),
+    P("Peseta", 2, "boomer"), P("DeLorean", 3, "boomer"), P("Peonza", 2, "boomer"), P("VHS", 1, "boomer"), P("Playmobil", 2, "boomer"),
 
-    P("Bob Esponja", 1, "millennial"), P("Shrek", 2, "millennial"), P("Scooby-Doo", 2, "millennial"), P("Disquete", 1, "millennial"), P("Guitar Hero", 2, "millennial"),
-    P("Nintendo DS", 1, "millennial"), P("Furby", 2, "millennial"), P("Mando Wii", 2, "millennial"), P("Harry Potter", 2, "millennial"), P("Homer Simpson", 2, "millennial"),
+    P("Esponja", 1, "millennial"), P("Shrek", 2, "millennial"), P("Scooby", 2, "millennial"), P("Disquete", 1, "millennial"), P("Consola", 2, "millennial"),
+    P("Nintendo", 1, "millennial"), P("Furby", 2, "millennial"), P("Wii", 2, "millennial"), P("Hogwarts", 2, "millennial"), P("Homer", 2, "millennial"),
 
-    P("Logo WhatsApp", 1, "genz"), P("Logo Discord", 2, "genz"), P("Calavera risa", 1, "genz"), P("Spotify", 1, "genz"), P("Ibai Llanos", 3, "genz"),
-    P("Miércoles Addams", 2, "genz"), P("Demogorgon", 3, "genz"), P("Gato gritando meme", 3, "genz"), P("ChatGPT", 2, "genz"), P("Cámara BeReal", 2, "genz"),
+    P("WhatsApp", 1, "genz"), P("Discord", 2, "genz"), P("Calavera", 1, "genz"), P("Spotify", 1, "genz"), P("Ibai", 3, "genz"),
+    P("Miércoles", 2, "genz"), P("Demogorgon", 3, "genz"), P("Meme", 3, "genz"), P("ChatGPT", 2, "genz"), P("BeReal", 2, "genz"),
 
-    P("Steve Minecraft", 1, "alfa"), P("Yoshi", 2, "alfa"), P("Sonic", 2, "alfa"), P("Kirby", 1, "alfa"), P("Búho Duolingo", 2, "alfa"),
-    P("Minion", 1, "alfa"), P("Antorcha Minecraft", 1, "alfa"), P("Oveja cuadrada", 1, "alfa"), P("Bowser", 3, "alfa"), P("Ajolote rosa", 2, "alfa"),
+    P("Steve", 1, "alfa"), P("Yoshi", 2, "alfa"), P("Sonic", 2, "alfa"), P("Kirby", 1, "alfa"), P("Duolingo", 2, "alfa"),
+    P("Minion", 1, "alfa"), P("Antorcha", 1, "alfa"), P("Aldeano", 1, "alfa"), P("Bowser", 3, "alfa"), P("Ajolote", 2, "alfa"),
   ];
 
   const MEGA_MOST_LIKELY = [

@@ -14,7 +14,7 @@
     { id: "trivial", label: "🎡 Preguntados / Trivial", prompt: "Pregunta para Preguntados / Trivial", placeholder: "Ej: ¿En qué año empezó la Segunda Guerra Mundial?" },
     { id: "impostor", label: "🕵️ Impostor", prompt: "Palabra secreta (El Impostor)", placeholder: "Ej: Croqueta" },
     { id: "most_likely", label: "👉 Más Probable", prompt: "Frase (¿Quién es más probable...?)", placeholder: "Ej: ¿Quién es más probable que...?" },
-    { id: "pinturillo", label: "🎨 Pinturillo", prompt: "Palabra a dibujar (Pinturillo)", placeholder: "Ej: Sagrada Familia" },
+    { id: "pinturillo", label: "🎨 Pinturillo", prompt: "Palabra a dibujar (1 sola palabra)", placeholder: "Ej: Volcán (sin espacios)" },
     { id: "mente_vacuna", label: "🐄 Mente Vacuna", prompt: "Pregunta para Mente Vacuna", placeholder: "Ej: Una tapa imprescindible en España" },
     { id: "codigo_secreto", label: "🕵️‍♂️ Código Secreto", prompt: "Palabra clave (1 palabra)", placeholder: "Ej: FARO" },
     { id: "drink", label: "🍻 Drink!", prompt: "Reto / Yo Nunca (Drink!)", placeholder: "Ej: Yo nunca he..." },

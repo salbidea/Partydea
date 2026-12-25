@@ -419,7 +419,7 @@
         this.startPuebloDuerme(Number(configValue) || 1, lobbyOpts.puebloRoles || { medico: true, vidente: true, cazador: false, cupido: false });
       } else if (gameId === "pinturillo") {
         this.state.variant = configValue || "pinturillo";
-        this.state.deck = window.PartyContent.getPool("pinturillo", diffs);
+        this.state.deck = window.PartyContent.getPool("pinturillo", diffs).filter((w) => w && w.word && !/[\s-]/.test(String(w.word).trim()));
         if (this.state.variant === "gartic") {
           this.startGarticChain();
         } else {
@@ -434,7 +434,7 @@
         this.maxRounds = Number(configValue) || 6;
         this.state.buzzDeck = window.PartyContent.getPool("buzz", diffs);
         this.state.mlDeck = window.PartyContent.getPool("most_likely", diffs);
-        this.state.drawDeck = window.PartyContent.getPool("pinturillo", diffs);
+        this.state.drawDeck = window.PartyContent.getPool("pinturillo", diffs).filter((w) => w && w.word && !/[\s-]/.test(String(w.word).trim()));
         this.state.impDeck = window.PartyContent.getPool("impostor", diffs);
         this.state.subMode = null;
         this.nextPopurriRound();
@@ -3334,10 +3334,10 @@
           </div>
         </div>
       `;
+      this.setTimerBadge(null);
       this.broadcastAllMobileStates();
       document.getElementById("btn-imp-vote").onclick = () => this.startImpostorVote();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(this.scaledSec(65), (t) => this.setTimerBadge(t), () => this.startImpostorVote());
     }
 
     startImpostorVote() {
@@ -3369,9 +3369,9 @@
         });
       });
 
+      this.setTimerBadge(null);
       document.getElementById("btn-imp-reveal").onclick = () => this.revealImpostorEjection();
       window.PartyDPad.setScope("#screen-game", true);
-      this.startTimer(this.scaledSec(30), (t) => this.setTimerBadge(t), () => this.revealImpostorEjection(), true);
     }
 
     _onImpostorAction(player, msg) {
