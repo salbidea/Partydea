@@ -1025,9 +1025,26 @@
       if (!this.state.deck || this.state.deck.length === 0) {
         this.state.deck = window.PartyContent.getPool("buzz", this.state.diffs);
       }
-      const q = this.state.deck.shift();
-      window.PartyContent.markSeen("buzz", q);
-      return q;
+      const raw = this.state.deck.shift();
+      window.PartyContent.markSeen("buzz", raw);
+
+      // Randomly shuffle the 4 colored options every single time (exact 25% each for Blue/Orange/Green/Yellow!)
+      const indexed = (raw.options || []).map((text, idx) => ({ text, isCorrect: idx === raw.answer }));
+      let mixed = shuffle(indexed);
+      let newAns = mixed.findIndex((x) => x.isCorrect);
+      // Avoid 3 identical winning colors in a row
+      if (this.state.prevColors && this.state.prevColors.length >= 2 &&
+          this.state.prevColors[0] === newAns && this.state.prevColors[1] === newAns) {
+        mixed = shuffle(indexed);
+        newAns = mixed.findIndex((x) => x.isCorrect);
+      }
+      this.state.prevColors = [newAns, ...(this.state.prevColors || [])].slice(0, 2);
+
+      return {
+        ...raw,
+        options: mixed.map((x) => x.text),
+        answer: newAns >= 0 ? newAns : 0,
+      };
     }
 
     nextBuzzRound() {

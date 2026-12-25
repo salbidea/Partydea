@@ -72,8 +72,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.1.0",
-        versionCode: 9,
+        version: "2.1.1",
+        versionCode: 10,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -1010,7 +1010,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "2.1.0").replace(/^v/i, "");
+        const localVer = String(this.info.version || "2.1.1").replace(/^v/i, "");
         const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
 
         this.latestRelease = {
