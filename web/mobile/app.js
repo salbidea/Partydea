@@ -598,6 +598,48 @@
       return;
     }
 
+    if (view === "cow_admin_reveal") {
+      const list = st.entries || [];
+      stage.innerHTML = `
+        <div class="card cow-admin-card">
+          <h3>⚖️ Árbitro Admin · Mente Vacuna</h3>
+          <p class="small">Si alguien puso un sinónimo que el juego no detectó (ej: fútbol / soccer), dale <strong>+1</strong> (o quita <strong>-1</strong>):</p>
+          <div class="cow-adj-list">
+            ${list
+              .map(
+                (e) => `
+              <div class="cow-adj-row">
+                <div class="cow-adj-info">
+                  <strong>${e.avatar} ${esc(e.name)}</strong>
+                  <small>"${esc(e.raw)}" · ${e.score}/${st.targetPts} pts ${e.adminAdj ? `(⚖️ ${e.adminAdj > 0 ? "+" + e.adminAdj : e.adminAdj})` : ""}</small>
+                </div>
+                <div class="cow-adj-btns">
+                  <button type="button" class="cow-adj-btn minus" data-adj-pid="${e.id}" data-adj-d="-1">-1</button>
+                  <button type="button" class="cow-adj-btn plus" data-adj-pid="${e.id}" data-adj-d="1">+1</button>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+      stage.querySelectorAll("[data-adj-pid]").forEach((btn) => {
+        btn.onclick = () => {
+          playMobileSound("tap");
+          vibrate(30);
+          wsSend({
+            type: "admin_action",
+            playerId: player ? player.id : null,
+            action: "cow_adj",
+            targetId: btn.dataset.adjPid,
+            delta: Number(btn.dataset.adjD),
+          });
+        };
+      });
+      return;
+    }
+
     if (view === "codenames_setup") {
       stage.innerHTML = `
         <div class="card" style="text-align:center;">

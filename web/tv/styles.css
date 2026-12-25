@@ -603,6 +603,7 @@ html, body {
 .cow-pav { font-size: 1.15rem; }
 .cow-pname { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
 .cow-pdelta { padding: 0.1rem 0.44rem; border-radius: 99px; background: rgba(0,0,0,0.38); font-size: 0.72rem; font-weight: 900; color: #fff; }
+.cow-adj-tag { display: inline-block; margin-left: 0.2rem; padding: 0.04rem 0.34rem; border-radius: 99px; background: var(--gold); color: #071130; font-size: 0.66rem; font-weight: 900; }
 .cow-panswer { font-size: 1.02rem; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.4); line-height: 1.2; }
 .cow-pscore { font-size: 0.68rem; color: rgba(255,255,255,0.82); font-weight: 700; }
 

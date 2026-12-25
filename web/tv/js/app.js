@@ -400,14 +400,14 @@
       }
     }
 
-    handleAdminAction(action) {
+    handleAdminAction(action, msg = {}) {
       if (window.PartyAudio) window.PartyAudio.playSelect();
       if (this.runner.active) {
         if (action === "exit_to_modes") {
           this.exitGameToModes();
           return;
         }
-        this.runner.handleAdminAction(action);
+        this.runner.handleAdminAction(action, msg);
         return;
       }
       if (action === "start_game" && this.screen === "lobby") {

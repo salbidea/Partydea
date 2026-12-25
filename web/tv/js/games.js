@@ -452,8 +452,24 @@
       return { context: document.getElementById("game-top-title")?.textContent || "Partida", actions };
     }
 
-    handleAdminAction(action) {
+    handleAdminAction(action, msg = {}) {
       if (!this.active) return;
+      if (action === "cow_adj" && this.phase === "COW_REVEAL") {
+        const target = this.host.getPlayerById(msg.targetId);
+        const delta = Number(msg.delta) || 0;
+        if (target && delta !== 0) {
+          target.score = Math.max(0, target.score + delta);
+          if (!this.state.cowAdminAdj) this.state.cowAdminAdj = {};
+          this.state.cowAdminAdj[target.id] = (this.state.cowAdminAdj[target.id] || 0) + delta;
+          if (window.PartyAudio) {
+            if (delta > 0) window.PartyAudio.playCorrect();
+            else window.PartyAudio.playTab();
+          }
+          if (delta > 0 && window.PartyFX) window.PartyFX.burst(20, 0.5, 0.45);
+          this._renderCowReveal();
+        }
+        return;
+      }
       if (action === "play_again") {
         this.start(this.gameId, this.configValue, this.lobbyOpts);
         return;
@@ -746,6 +762,22 @@
             hasPinkCow: this.state.pinkCowHolderId === player.id,
             submitted: submitted || null,
             targetPts: this.state.targetPts || 8,
+          };
+        }
+        if (this.phase === "COW_REVEAL" && player.id === this.host.adminId) {
+          return {
+            view: "cow_admin_reveal",
+            prompt: this.state.currentCow ? this.state.currentCow.q : "",
+            targetPts: this.state.targetPts || 8,
+            entries: (this.state.cowRevealCards || []).map((c) => ({
+              id: c.player.id,
+              name: c.player.name,
+              avatar: c.player.avatar,
+              raw: c.raw,
+              score: c.player.score,
+              delta: c.delta,
+              adminAdj: (this.state.cowAdminAdj && this.state.cowAdminAdj[c.player.id]) || 0,
+            })),
           };
         }
         return { view: "waiting", title: "🐄 Mente Vacuna", subtitle: "¡Mira la TV para ver qué ha votado el rebaño!" };
@@ -2717,29 +2749,43 @@
         }
       });
 
+      this.state.cowRevealHeadline = headline;
+      this.state.cowRevealHasMaj = hasMajority;
+      this.state.cowRevealPinkMsg = pinkMsg;
+      this.state.cowRevealCards = orderedCards;
+      this.state.cowAdminAdj = {};
+      this._renderCowReveal();
+    }
+
+    _renderCowReveal() {
+      const orderedCards = this.state.cowRevealCards || [];
+      const adjMap = this.state.cowAdminAdj || {};
       const winners = this.host.getActivePlayers().filter((p) => p.score >= this.state.targetPts);
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage cow-stage">
-          <div class="result-headline ${hasMajority ? "ok" : "bad"}">${escapeHtml(headline)}</div>
-          ${pinkMsg ? `<div class="pink-cow-alert">${escapeHtml(pinkMsg)}</div>` : ""}
+          <div class="result-headline ${this.state.cowRevealHasMaj ? "ok" : "bad"}">${escapeHtml(this.state.cowRevealHeadline || "")}</div>
+          ${this.state.cowRevealPinkMsg ? `<div class="pink-cow-alert">${escapeHtml(this.state.cowRevealPinkMsg)}</div>` : ""}
           <div class="cow-player-grid">
             ${orderedCards
-              .map(
-                (card) => `
+              .map((card) => {
+                const adj = adjMap[card.player.id] || 0;
+                const adjTag = adj !== 0 ? ` <span class="cow-adj-tag">⚖️ ${adj > 0 ? `+${adj}` : adj}</span>` : "";
+                return `
               <div class="cow-pcard ${card.colorClass}">
                 <div class="cow-pcard-top">
                   <span class="cow-pav">${card.player.avatar}</span>
                   <span class="cow-pname">${escapeHtml(card.player.name)}</span>
-                  <span class="cow-pdelta">${card.delta}</span>
+                  <span class="cow-pdelta">${card.delta}${adjTag}</span>
                 </div>
                 <div class="cow-panswer">"${escapeHtml(card.raw)}"</div>
                 <div class="cow-pscore">Total: ${card.player.score}/${this.state.targetPts} pts</div>
               </div>
-            `
-              )
+            `;
+              })
               .join("")}
           </div>
+          <p class="small-muted" style="margin:0 0 0.35rem;">👑 El Admin puede ajustar +1 / -1 desde su móvil si dos respuestas significan lo mismo (ej: fútbol / soccer).</p>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-cow-next" data-autofocus="true">
               ${winners.length ? "🏆 ¡Ver Ganador!" : "Siguiente pregunta 🐄 ▶"}

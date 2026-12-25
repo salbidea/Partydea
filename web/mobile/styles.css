@@ -278,6 +278,22 @@ html, body {
   padding: 16px; border-radius: 14px; background: rgba(16, 185, 129, 0.16);
   border: 1.5px solid #34d399; text-align: center; font-size: 16px;
 }
+.cow-adj-list { display: flex; flex-direction: column; gap: 7px; }
+.cow-adj-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 12px; background: rgba(7, 17, 48, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.cow-adj-info { min-width: 0; flex: 1; }
+.cow-adj-info strong { display: block; font-size: 14px; color: #fff; }
+.cow-adj-info small { display: block; font-size: 12px; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cow-adj-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.cow-adj-btn {
+  width: 42px; height: 36px; border-radius: 10px; border: 1.5px solid transparent;
+  font-size: 14px; font-weight: 900; color: #fff; cursor: pointer;
+}
+.cow-adj-btn.plus { background: linear-gradient(180deg, #10b981, #047857); border-color: #6ee7b7; }
+.cow-adj-btn.minus { background: linear-gradient(180deg, #ef4444, #991b1b); border-color: #fca5a5; }
 
 /* Código Secreto 5x5 Mobile */
 .cn-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
