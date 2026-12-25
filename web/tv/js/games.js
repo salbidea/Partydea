@@ -4375,30 +4375,54 @@
       const players = this.getHumanPlayers();
       this.state.chains.forEach((ch) => ch.steps.push({ type: "text", author: ch.ownerName, value: this.state.submissions[ch.ownerId] || "Un perro haciendo paella" }));
       this.state.submissions = {};
+      this.state.drafts = {};
+      this.state.garticClosing = false;
       this.state.assignments = {};
       players.forEach((p, idx) => { this.state.assignments[p.id] = this.state.chains[(idx + 1) % players.length].steps[0].value; });
       this.phase = "GARTIC_DRAW";
-      this.setRoundBadge("Gartic · Paso 2/3: Dibujo");
+      this.setRoundBadge("Gartic · Paso 2/3: Dibujo (1:30)");
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">🎨</div>
           <h2 class="stage-title">¡A dibujar la frase que te ha tocado!</h2>
-          <p class="stage-sub">Mira tu móvil, dibuja con el dedo y pulsa Enviar dibujo.</p>
+          <p class="stage-sub">Tienes <strong>1 minuto y medio</strong>. Si no le das a enviar, ¡tu dibujo se enviará automáticamente!</p>
           <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} dibujos</div>
           <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Pasar a adivinar ▶</button></div>
         </div>
       `;
-      document.getElementById("btn-gartic-skip").onclick = () => this.advanceGarticToGuess();
+      document.getElementById("btn-gartic-skip").onclick = () => this.finishGarticDrawAndAdvance();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.scaledSec(55), (t) => this.setTimerBadge(t), () => this.advanceGarticToGuess(), true);
+      this.startTimer(90, (t) => this.setTimerBadge(t), () => this.finishGarticDrawAndAdvance(), true);
+    }
+
+    finishGarticDrawAndAdvance() {
+      if (this.phase !== "GARTIC_DRAW" || this.state.garticClosing) return;
+      this.clearTimers();
+      this.state.garticClosing = true;
+      // Request immediate auto-submit from any phone that hasn't pressed Send yet!
+      const pending = this.getHumanPlayers().filter((p) => !this.state.submissions[p.id] && p.connected && p.clientId);
+      if (pending.length > 0) {
+        pending.forEach((p) => {
+          this.host.sendToPlayer(p, { type: "game_state", view: "draw_submit", forceSubmit: true });
+        });
+        this.transitionTimer = setTimeout(() => {
+          if (this.active && this.phase === "GARTIC_DRAW") this.advanceGarticToGuess();
+        }, 550);
+      } else {
+        this.advanceGarticToGuess();
+      }
     }
 
     advanceGarticToGuess() {
       this.clearTimers();
       const players = this.getHumanPlayers();
-      players.forEach((p, idx) => this.state.chains[(idx + 1) % players.length].steps.push({ type: "image", author: p.name, value: this.state.submissions[p.id] || "" }));
+      players.forEach((p, idx) => {
+        const finalImg = this.state.submissions[p.id] || (this.state.drafts && this.state.drafts[p.id]) || "";
+        this.state.chains[(idx + 1) % players.length].steps.push({ type: "image", author: p.name, value: finalImg });
+      });
       this.state.submissions = {};
+      this.state.drafts = {};
       this.state.assignments = {};
       players.forEach((p, idx) => {
         const ch = this.state.chains[(idx + 2) % players.length];
@@ -4422,14 +4446,19 @@
     }
 
     _onGarticAction(player, msg) {
+      if (msg.action === "gartic_draft" && this.phase === "GARTIC_DRAW") {
+        if (!this.state.drafts) this.state.drafts = {};
+        if (msg.value) this.state.drafts[player.id] = msg.value;
+        return;
+      }
       if (msg.action === "gartic_submit") {
         this.state.submissions[player.id] = msg.value;
-        this.syncPlayer(player);
+        if (!this.state.garticClosing) this.syncPlayer(player);
         const total = Object.keys(this.state.submissions).length;
         const needed = this.getHumanPlayers().length;
         const el = document.getElementById("vote-progress");
         if (el) el.textContent = `${total} / ${needed} listos`;
-        if (window.PartyAudio) window.PartyAudio.playVote();
+        if (window.PartyAudio && !this.state.garticClosing) window.PartyAudio.playVote();
         if (total >= needed) {
           if (this.phase === "GARTIC_PROMPT") this.advanceGarticToDraw();
           else if (this.phase === "GARTIC_DRAW") this.advanceGarticToGuess();

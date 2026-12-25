@@ -45,6 +45,7 @@
   let selectedAddGame = "buzz";
   let selectedSugGame = "✨ Idea general";
   let audioCtx = null;
+  let activeGarticAutoSubmit = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -223,6 +224,10 @@
       return;
     }
     if (msg.type === "game_state") {
+      if (msg.forceSubmit && typeof activeGarticAutoSubmit === "function") {
+        activeGarticAutoSubmit();
+        return;
+      }
       if (player) {
         if (typeof msg.score === "number") player.score = msg.score;
         if (typeof msg.wins === "number") player.wins = msg.wins;
@@ -364,6 +369,9 @@
   function renderGameState(st) {
     const stage = $("controller-stage");
     const view = st.view || "lobby";
+    if (view !== "draw_submit" || st.disabled) {
+      activeGarticAutoSubmit = null;
+    }
 
     if (view === "lobby") {
       const charHero = window.PartyCharacters && player
@@ -1067,14 +1075,47 @@
       $("btn-draw-size").textContent = ["•", "●", "⬤"][sizeIdx];
     };
 
+    let drawing = false;
+    let last = null;
+    let lastDraftAt = 0;
+    let sentFinal = false;
+
+    const pushDraftIfNeeded = (force = false) => {
+      if (!isSubmitOnly || disabled || sentFinal) return;
+      const now = Date.now();
+      if (!force && now - lastDraftAt < 1200) return;
+      lastDraftAt = now;
+      try {
+        sendAction("gartic_draft", { value: canvas.toDataURL("image/jpeg", 0.65) });
+      } catch (_) {}
+    };
+
+    const submitGarticFinal = (withFeedback = true) => {
+      if (!isSubmitOnly || disabled || sentFinal) return;
+      sentFinal = true;
+      activeGarticAutoSubmit = null;
+      if (withFeedback) {
+        playMobileSound("tap");
+        vibrate(40);
+      }
+      const sendBtn = $("btn-gartic-draw-send");
+      if (sendBtn) sendBtn.disabled = true;
+      try {
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.68);
+        sendAction("gartic_submit", { value: dataUrl });
+      } catch (_) {}
+    };
+
+    if (isSubmitOnly && !disabled) {
+      activeGarticAutoSubmit = () => submitGarticFinal(false);
+    }
+
     $("btn-draw-clear").onclick = () => {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (!isSubmitOnly) sendAction("draw_stroke", { clear: true });
+      else pushDraftIfNeeded(true);
     };
-
-    let drawing = false;
-    let last = null;
 
     const getPos = (clientX, clientY) => {
       const rect = canvas.getBoundingClientRect();
@@ -1124,8 +1165,8 @@
       last = cur;
     }, { passive: false });
 
-    canvas.addEventListener("touchend", () => { drawing = false; last = null; });
-    canvas.addEventListener("touchcancel", () => { drawing = false; last = null; });
+    canvas.addEventListener("touchend", () => { if (drawing) pushDraftIfNeeded(); drawing = false; last = null; });
+    canvas.addEventListener("touchcancel", () => { if (drawing) pushDraftIfNeeded(); drawing = false; last = null; });
 
     // Mouse fallback for desktop testing
     canvas.addEventListener("mousedown", (e) => {
@@ -1139,18 +1180,12 @@
       drawSegment(last, cur);
       last = cur;
     });
-    window.addEventListener("mouseup", () => { drawing = false; last = null; });
+    window.addEventListener("mouseup", () => { if (drawing) pushDraftIfNeeded(); drawing = false; last = null; });
 
     if (isSubmitOnly) {
       const sendBtn = $("btn-gartic-draw-send");
       if (sendBtn && !disabled) {
-        sendBtn.onclick = () => {
-          playMobileSound("tap");
-          vibrate(40);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
-          sendAction("gartic_submit", { value: dataUrl });
-          sendBtn.disabled = true;
-        };
+        sendBtn.onclick = () => submitGarticFinal(true);
       }
     }
   }
