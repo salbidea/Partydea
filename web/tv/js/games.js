@@ -46,6 +46,8 @@
       configOptions: [
         { value: "crowns6", label: "👑 Preguntados Clásico (6 Coronas)" },
         { value: "crowns4", label: "👑 Preguntados Exprés (4 Coronas)" },
+        { value: "teams6", label: "⚔️ Equipos Rojo vs Azul (6 Coronas)" },
+        { value: "teams4", label: "⚔️ Equipos Exprés (4 Coronas)" },
         { value: "party12", label: "⚡ Fiesta Todos (12 rondas)" },
         { value: "party24", label: "🏆 Fiesta Largo (24 rondas)" },
       ],
@@ -238,7 +240,7 @@
     classic: {
       icon: "🔴",
       name: "Pulsador Clásico",
-      desc: "¡Pulsa el botón ROJO antes que nadie para bloquear la pregunta! Si fallas pierdes puntos y rebota al resto.",
+      desc: "¡Pulsa el botón ROJO antes que nadie! Al pulsar solo tendrás 2 SEGUNDOS para responder: si fallas o tardas pierdes 150 puntos y rebota.",
     },
     steal: {
       icon: "🏴‍☠️",
@@ -466,8 +468,8 @@
       const stage = this.stageEl || document.getElementById("game-stage");
       const isUrgent = typeof sec === "number" && sec <= 5 && sec > 0;
       if (el) {
-        el.textContent = sec !== null && sec !== undefined ? `⏱ ${sec}s` : "";
-        el.classList.toggle("urgent", isUrgent);
+        el.textContent = sec !== null && sec !== undefined ? (typeof sec === "string" ? sec : `⏱ ${sec}s`) : "";
+        el.classList.toggle("urgent", isUrgent || sec === "💣 ???");
         el.classList.remove("tick-pop");
         if (isUrgent) {
           void el.offsetWidth;
@@ -700,7 +702,7 @@
         if (this.phase === "BUZZ_ALL_VOTE") this.revealBuzzAllVote();
         else if (this.phase === "BUZZ_BET") this._launchBuzzBetQuestion();
         else if (this.phase === "BUZZ_OPEN") this.revealBuzzClassic(null, false);
-        else if (this.phase === "BUZZ_BOMB") this.resolveBuzzBombExplode();
+        else if (this.phase === "BUZZ_BOMB") this._explodeBuzzBomb();
         else if (this.phase === "ML_VOTE") this.resolveMostLikely();
         else if (this.phase === "COW_INPUT") this.revealCowRound();
         else if (this.phase === "DRAW_ACTIVE") this.endPinturilloRound();
@@ -808,17 +810,27 @@
       }
 
       if (effMode === "trivial") {
-        const myCrowns = (this.state.crowns && this.state.crowns[player.id]) || [];
-        const myMeter = (this.state.crownMeter && this.state.crownMeter[player.id]) || 0;
+        if (this.phase === "TRIV_TEAM_SETUP") {
+          const myTeam = (this.state.pregTeams && this.state.pregTeams[player.id]) || "red";
+          return { view: "preg_team_setup", myTeam };
+        }
+
+        const isTeams = Boolean(this.state.trivTeams);
+        const myTeam = isTeams ? ((this.state.pregTeams && this.state.pregTeams[player.id]) || "red") : null;
+        const ownerKey = isTeams ? myTeam : player.id;
+        const myCrowns = (this.state.crowns && this.state.crowns[ownerKey]) || [];
+        const myMeter = (this.state.crownMeter && this.state.crownMeter[ownerKey]) || 0;
         const isParty = this.state.trivParty;
-        const activeP = this.host.getActivePlayers()[this.state.turnIdx || 0];
-        const isMyTurn = isParty || (activeP && activeP.id === player.id);
+        const activeTeam = this.state.activeTeam || "red";
+        const activeP = this.host.getActivePlayers()[(this.state.turnIdx || 0) % Math.max(1, this.host.getActivePlayers().length)];
+        const activeLabel = isTeams ? (activeTeam === "red" ? "🔴 Equipo Rojo" : "🔵 Equipo Azul") : (activeP ? activeP.name : "...");
+        const isMyTurn = isParty || (isTeams ? myTeam === activeTeam : (activeP && activeP.id === player.id));
 
         if (this.phase === "TRIV_WHEEL") {
           if (isMyTurn && !this.state.spinning) {
             return {
               view: "trivial_spin",
-              title: "🎡 ¡Tu turno en Preguntados!",
+              title: isTeams ? `🎡 ¡Turno de ${activeLabel}!` : "🎡 ¡Tu turno en Preguntados!",
               subtitle: isParty
                 ? "Pulsa para girar la ruleta del grupo"
                 : `Coronas: ${myCrowns.length}/${this.state.targetCrowns} · Barra Corona: ${myMeter}/3 ⭐`,
@@ -828,7 +840,7 @@
           }
           return {
             view: "waiting",
-            title: this.state.spinning ? "🎡 Girando la ruleta..." : `🎡 Turno de ${activeP ? activeP.name : "..."}`,
+            title: this.state.spinning ? "🎡 Girando la ruleta..." : `🎡 Turno de ${activeLabel}`,
             subtitle: "Mira la TV para ver qué categoría sale",
           };
         }
@@ -837,22 +849,34 @@
           if (!isMyTurn) {
             return {
               view: "waiting",
-              title: `👑 ¡${activeP ? activeP.name : "..."} va a por CORONA!`,
-              subtitle: "Puede elegir Corona o RETARTE en un duelo...",
+              title: `👑 ¡${activeLabel} va a por CORONA!`,
+              subtitle: "Puede elegir Corona o RETAR en un duelo...",
             };
           }
           const missing = TRIVIAL_CATS.filter((c) => !myCrowns.includes(c.id));
           const stealOptions = [];
-          this.host.getActivePlayers().forEach((opp) => {
-            if (opp.id === player.id) return;
-            const oppCrowns = (this.state.crowns && this.state.crowns[opp.id]) || [];
+          if (isTeams) {
+            const oppTeam = activeTeam === "red" ? "blue" : "red";
+            const oppName = oppTeam === "red" ? "🔴 Equipo Rojo" : "🔵 Equipo Azul";
+            const oppCrowns = (this.state.crowns && this.state.crowns[oppTeam]) || [];
             oppCrowns.forEach((cid) => {
               if (!myCrowns.includes(cid)) {
                 const cat = TRIVIAL_CATS.find((c) => c.id === cid);
-                if (cat) stealOptions.push({ targetId: opp.id, targetName: opp.name, targetAvatar: opp.avatar, catId: cid, catName: cat.short, catIcon: cat.icon, catColor: cat.color });
+                if (cat) stealOptions.push({ targetId: oppTeam, targetName: oppName, targetAvatar: oppTeam === "red" ? "🔴" : "🔵", catId: cid, catName: cat.short, catIcon: cat.icon, catColor: cat.color });
               }
             });
-          });
+          } else {
+            this.host.getActivePlayers().forEach((opp) => {
+              if (opp.id === player.id) return;
+              const oppCrowns = (this.state.crowns && this.state.crowns[opp.id]) || [];
+              oppCrowns.forEach((cid) => {
+                if (!myCrowns.includes(cid)) {
+                  const cat = TRIVIAL_CATS.find((c) => c.id === cid);
+                  if (cat) stealOptions.push({ targetId: opp.id, targetName: opp.name, targetAvatar: opp.avatar, catId: cid, catName: cat.short, catIcon: cat.icon, catColor: cat.color });
+                }
+              });
+            });
+          }
           return {
             view: "preg_crown_choice",
             missing: missing.map((c) => ({ id: c.id, name: c.name, icon: c.icon, color: c.color })),
@@ -862,11 +886,12 @@
 
         if (this.phase === "TRIV_DUEL_Q") {
           const d = this.state.duel;
-          const isFighter = d && (player.id === d.challengerId || player.id === d.defenderId);
+          const fighterKey = isTeams ? myTeam : player.id;
+          const isFighter = d && (fighterKey === d.challengerId || fighterKey === d.defenderId);
           if (!isFighter) {
             return { view: "waiting", title: "⚔️ ¡DUELO POR CORONA EN CURSO!", subtitle: "Mira la batalla en la TV" };
           }
-          if (d.answers && d.answers[player.id] !== undefined) {
+          if (d.answers && d.answers[fighterKey] !== undefined) {
             return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando al rival del duelo..." };
           }
           const cat = this.state.currentCat || TRIVIAL_CATS[0];
@@ -887,16 +912,17 @@
           if (!isMyTurn) {
             return {
               view: "waiting",
-              title: `${cat.icon} Responde ${activeP ? activeP.name : "..."}`,
+              title: `${cat.icon} Responde ${activeLabel}`,
               subtitle: `${this.state.isCrownMatch ? "👑 ¡JUGANDO POR CORONA! · " : ""}${cat.name}`,
             };
           }
-          if (this.state.trivAnswers && this.state.trivAnswers[player.id] !== undefined) {
+          const ansKey = isTeams ? activeTeam : player.id;
+          if (this.state.trivAnswers && this.state.trivAnswers[ansKey] !== undefined) {
             return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando resultado en TV..." };
           }
           return {
             view: "trivial_options",
-            catName: (this.state.isCrownMatch ? "👑 POR CORONA · " : "") + cat.name,
+            catName: (this.state.isCrownMatch ? "👑 POR CORONA · " : "") + (isTeams ? `${activeLabel} · ` : "") + cat.name,
             catIcon: cat.icon,
             catColor: cat.color,
             question: q ? q.q : "",
@@ -1643,17 +1669,19 @@
       this.state.currentQ = this._pullBuzzQuestion();
       this.phase = "BUZZ_BOMB";
 
-      const fuseSec = this.scaledSec(20 + Math.floor(Math.random() * 10));
+      const fuseSec = this.scaledSec(16 + Math.floor(Math.random() * 14));
       if (window.PartyAudio) window.PartyAudio.setMusicMode("bomb");
       this._renderBuzzBomb();
+      this.setTimerBadge("💣 ???");
       this.broadcastAllMobileStates();
       this._maybeBotBombAnswer();
 
+      // Hidden fuse timer: NEVER reveals remaining seconds to players!
       this.startTimer(
         fuseSec,
-        (t) => {
-          this.setTimerBadge(t);
-          if (window.PartyAudio) window.PartyAudio.playTick(t <= 6);
+        () => {
+          this.setTimerBadge("💣 ???");
+          if (window.PartyAudio) window.PartyAudio.playTick(false);
         },
         () => this._explodeBuzzBomb(),
         false
@@ -1836,7 +1864,7 @@
               ${this.host.renderCharHtml ? this.host.renderCharHtml(player, "sm", "react") : `<span class="avatar-lg">${player.avatar}</span>`}
               <div>
                 <div class="buzz-who">🔴 ¡${escapeHtml(player.name)} PULSÓ PRIMERO!</div>
-                <div class="buzz-ms">Reacción: ${(this.state.buzzReactionMs / 1000).toFixed(2)}s</div>
+                <div class="buzz-ms">Reacción: ${(this.state.buzzReactionMs / 1000).toFixed(2)}s · ⚡ ¡SOLO 2s PARA RESPONDER (-150 pts si fallas)!</div>
               </div>
             </div>
             <h2 class="game-question">${escapeHtml(q.q)}</h2>
@@ -1847,14 +1875,15 @@
         `;
         this.broadcastAllMobileStates();
         if (player.bot) {
-          this.scheduleBot(1800, () => {
+          this.scheduleBot(950, () => {
             if (this.phase === "BUZZ_ANSWER" && this.state.buzzedPlayerId === player.id) {
               const pick = Math.random() < 0.65 ? q.answer : Math.floor(Math.random() * 4);
               this._onBuzzAction(player, { action: "option", index: pick });
             }
           });
         }
-        this.startTimer(this.scaledSec(10), (t) => this.setTimerBadge(t), () => this._handleBuzzWrong(player), true);
+        // Strict 2-second answer window after buzzing!
+        this.startTimer(2, (t) => this.setTimerBadge(t), () => this._handleBuzzWrong(player), true);
       } else if (this.phase === "BUZZ_ANSWER" && msg.action === "option" && player.id === this.state.buzzedPlayerId) {
         if (Number(msg.index) === this.state.currentQ.answer) {
           this.clearTimers();
@@ -1870,7 +1899,7 @@
 
     _handleBuzzWrong(player) {
       this.clearTimers();
-      player.score = Math.max(0, player.score - 75);
+      player.score = Math.max(0, player.score - 150);
       this.state.lockedOut.add(player.id);
       if (window.PartyAudio) window.PartyAudio.playWrong();
       if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.38)");
@@ -1882,7 +1911,7 @@
         this.phase = "BUZZ_OPEN";
         this.renderBuzzClassicOpen(true);
         const banner = this.stageEl.querySelector(".buzz-banner");
-        if (banner) banner.textContent = `❌ ${player.name} falló (-75 pts) — ¡REBOTA! Pulsa el botón rojo`;
+        if (banner) banner.textContent = `❌ ${player.name} falló o tardó >2s (-150 pts) — ¡REBOTA! Pulsa el botón rojo`;
         this.broadcastAllMobileStates();
         remaining.filter((p) => p.bot).forEach((bot) => {
           this.scheduleBot(2800 + Math.random() * 3500, () => {
@@ -1999,21 +2028,123 @@
     startTrivial(mode = "crowns6", diffs = [1, 2, 3, 4]) {
       this.state.trivMode = mode;
       this.state.trivParty = mode === "party12" || mode === "party24";
-      this.state.targetCrowns = mode === "crowns4" ? 4 : 6;
+      this.state.trivTeams = mode === "teams6" || mode === "teams4";
+      this.state.targetCrowns = (mode === "crowns4" || mode === "teams4") ? 4 : 6;
       this.maxRounds = mode === "party24" ? 24 : mode === "party12" ? 12 : 99;
       this.state.trivDecks = this._buildTrivialDecks(diffs);
       this.state.turnIdx = 0;
+      this.state.activeTeam = "red";
       this.state.streak = 0;
       this.state.wheelAngle = 0;
       this.state.spinning = false;
       this.state.isCrownMatch = false;
       this.state.crowns = {};
       this.state.crownMeter = {};
+
+      if (this.state.trivTeams) {
+        // Ensure at least 2 players for Team Mode (auto-add a Demo Bot if solo!)
+        if (this.host.getActivePlayers().length < 2) this.host.addDemoBot();
+        this.state.pregTeams = {};
+        const shuffled = shuffle(this.host.getActivePlayers());
+        shuffled.forEach((p, idx) => {
+          this.state.pregTeams[p.id] = idx % 2 === 0 ? "red" : "blue";
+        });
+        this.state.crowns = { red: [], blue: [] };
+        this.state.crownMeter = { red: 0, blue: 0 };
+        this.state.teamScores = { red: 0, blue: 0 };
+        this.showPregTeamSetup();
+        return;
+      }
+
       this.host.getActivePlayers().forEach((p) => {
         this.state.crowns[p.id] = [];
         this.state.crownMeter[p.id] = 0;
       });
       this.showTrivialWheel();
+    }
+
+    _getPregTeamMembers(teamId) {
+      return this.host.getActivePlayers().filter((p) => (this.state.pregTeams && this.state.pregTeams[p.id]) === teamId);
+    }
+
+    _getPregActiveMeta() {
+      const players = this.host.getActivePlayers();
+      if (this.state.trivTeams) {
+        const t = this.state.activeTeam || "red";
+        const isRed = t === "red";
+        const members = this._getPregTeamMembers(t);
+        const allBots = members.length > 0 && members.every((m) => m.bot);
+        return {
+          isTeams: true,
+          key: t,
+          name: isRed ? "Equipo Rojo" : "Equipo Azul",
+          avatar: isRed ? "🔴" : "🔵",
+          color: isRed ? "#ef4444" : "#3b82f6",
+          members,
+          isBotTurn: allBots,
+          player: members[0] || players[0],
+        };
+      }
+      const activeP = players[this.state.turnIdx % Math.max(1, players.length)] || players[0];
+      return {
+        isTeams: false,
+        key: activeP.id,
+        name: activeP.name,
+        avatar: activeP.avatar,
+        color: activeP.color,
+        members: [activeP],
+        isBotTurn: Boolean(activeP.bot),
+        player: activeP,
+      };
+    }
+
+    showPregTeamSetup() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "TRIV_TEAM_SETUP";
+      this.setRoundBadge("⚔️ Preguntados · Equipos");
+      const redP = this._getPregTeamMembers("red");
+      const blueP = this._getPregTeamMembers("blue");
+
+      this.stageEl.innerHTML = `
+        <div class="game-card cn-setup-card">
+          <div class="pill-badge" style="align-self:center;">🎡 PREGUNTADOS POR EQUIPOS · META: ${this.state.targetCrowns} 👑</div>
+          <p class="stage-sub" style="text-align:center;margin:0;">Cada jugador puede cambiarse de equipo desde su móvil antes de empezar.</p>
+          <div class="cn-teams-grid">
+            <div class="cn-team-box red">
+              <h3>🔴 EQUIPO ROJO (${redP.length})</h3>
+              <div class="cn-team-list">
+                ${redP.map((p) => `<div class="cn-member"><span>${p.avatar} ${escapeHtml(p.name)}</span></div>`).join("") || `<div class="small-muted">Sin jugadores aún</div>`}
+              </div>
+            </div>
+            <div class="cn-team-box blue">
+              <h3>🔵 EQUIPO AZUL (${blueP.length})</h3>
+              <div class="cn-team-list">
+                ${blueP.map((p) => `<div class="cn-member"><span>${p.avatar} ${escapeHtml(p.name)}</span></div>`).join("") || `<div class="small-muted">Sin jugadores aún</div>`}
+              </div>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <button class="tv-btn secondary focusable" id="btn-preg-shuffle">🔀 Mezclar Equipos</button>
+            <button class="tv-btn primary lg focusable" id="btn-preg-start-teams" data-autofocus="true">🚀 ¡Empezar Preguntados!</button>
+          </div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-preg-shuffle").onclick = () => {
+        const sh = shuffle(this.host.getActivePlayers());
+        sh.forEach((p, idx) => (this.state.pregTeams[p.id] = idx % 2 === 0 ? "red" : "blue"));
+        this.showPregTeamSetup();
+      };
+      document.getElementById("btn-preg-start-teams").onclick = () => {
+        if (this._getPregTeamMembers("red").length === 0 || this._getPregTeamMembers("blue").length === 0) {
+          const sh = shuffle(this.host.getActivePlayers());
+          sh.forEach((p, idx) => (this.state.pregTeams[p.id] = idx % 2 === 0 ? "red" : "blue"));
+        }
+        this.state.activeTeam = "red";
+        this.showTrivialWheel();
+      };
+      window.PartyDPad.setScope("#screen-game", true);
     }
 
     _renderWheelSvg() {
@@ -2048,6 +2179,41 @@
     }
 
     _renderCrownsStrip() {
+      if (this.state.trivTeams) {
+        const teams = [
+          { id: "red", name: "🔴 Equipo Rojo", color: "#ef4444" },
+          { id: "blue", name: "🔵 Equipo Azul", color: "#3b82f6" },
+        ];
+        return `
+          <div class="triv-players-col">
+            ${teams.map((t) => {
+              const owned = (this.state.crowns && this.state.crowns[t.id]) || [];
+              const meter = (this.state.crownMeter && this.state.crownMeter[t.id]) || 0;
+              const isTurn = this.state.activeTeam === t.id;
+              const members = this._getPregTeamMembers(t.id).map((m) => m.name).join(", ");
+              const tScore = (this.state.teamScores && this.state.teamScores[t.id]) || 0;
+              return `
+                <div class="triv-p-row ${isTurn ? "active-turn" : ""}" style="--pcol:${t.color};border-color:${isTurn ? "#ffd23f" : t.color};">
+                  <div class="triv-p-info">
+                    <div class="triv-p-name">
+                      <span>${isTurn ? "▶ " : ""}${t.name}</span>
+                      <span class="triv-p-pts">⭐ ${meter}/3 · ${tScore} pts</span>
+                    </div>
+                    <div style="font-size:0.68rem;color:#cbd5e1;margin-bottom:0.22rem;">${escapeHtml(members)}</div>
+                    <div class="triv-crown-dots">
+                      ${TRIVIAL_CATS.map((c) => {
+                        const has = owned.includes(c.id);
+                        return `<span class="triv-c-dot ${has ? "owned" : ""}" style="--ccol:${c.color}" title="${c.name}">${c.icon}</span>`;
+                      }).join("")}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
       const players = this.host.getActivePlayers();
       const activeP = players[(this.state.turnIdx || 0) % players.length];
       return `
@@ -2089,21 +2255,20 @@
       this.phase = "TRIV_WHEEL";
       this.state.spinning = false;
       this.state.isCrownMatch = false;
-      const players = this.host.getActivePlayers();
-      const activeP = players[this.state.turnIdx % players.length] || players[0];
-      const meter = (this.state.crownMeter && this.state.crownMeter[activeP.id]) || 0;
+      const act = this._getPregActiveMeta();
+      const meter = (this.state.crownMeter && this.state.crownMeter[act.key]) || 0;
 
       this.setRoundBadge(
         this.state.trivParty
           ? `Ronda ${this.round + 1} / ${this.maxRounds} · Todos responden`
-          : `Turno: ${activeP.name} · Barra Corona: ${meter}/3 ⭐ · Meta: ${this.state.targetCrowns} 👑`
+          : `Turno: ${act.avatar} ${act.name} · Barra Corona: ${meter}/3 ⭐ · Meta: ${this.state.targetCrowns} 👑`
       );
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
 
       this.stageEl.innerHTML = `
         <div class="game-card triv-wheel-stage">
           <div class="triv-wheel-left">
-            <div class="pill-badge">${this.state.trivParty ? "🎡 RULETA PARA TODOS" : `🎡 TURNO DE ${escapeHtml(activeP.name).toUpperCase()}`}</div>
+            <div class="pill-badge" style="${act.isTeams ? `background:${act.color};` : ""}">${this.state.trivParty ? "🎡 RULETA PARA TODOS" : `🎡 TURNO DE ${act.avatar} ${escapeHtml(act.name).toUpperCase()}`}</div>
             ${!this.state.trivParty ? `
               <div class="triv-meter-bar">
                 <span class="triv-meter-lbl">Barra Corona:</span>
@@ -2113,7 +2278,9 @@
             ` : ""}
             ${this._renderWheelSvg()}
             <div class="triv-wheel-status" id="triv-wheel-status">
-              ${this.state.trivParty ? "Pulsa GIRAR para elegir la categoría de esta ronda" : `${activeP.avatar} ${escapeHtml(activeP.name)}, gira la ruleta (100% aleatoria · 3 aciertos o 👑 = Corona/Duelo)`}
+              ${this.state.trivParty
+                ? "Pulsa GIRAR para elegir la categoría de esta ronda"
+                : `${act.avatar} ${escapeHtml(act.name)}: gira la ruleta (100% aleatoria · 3 aciertos o 👑 = Corona/Duelo)`}
             </div>
             <div class="stage-actions" style="margin-top:0.15rem;">
               <button class="tv-btn primary focusable" id="btn-triv-spin" data-autofocus="true">🎡 ¡Girar Ruleta!</button>
@@ -2133,11 +2300,7 @@
       document.getElementById("btn-triv-spin").onclick = () => this.spinTrivialWheel();
       window.PartyDPad.setScope("#screen-game", true);
 
-      if (this.state.trivParty) {
-        this.scheduleBot(1600, () => {
-          if (this.phase === "TRIV_WHEEL" && !this.state.spinning) this.spinTrivialWheel();
-        });
-      } else if (activeP && activeP.bot) {
+      if (this.state.trivParty || act.isBotTurn) {
         this.scheduleBot(1500, () => {
           if (this.phase === "TRIV_WHEEL" && !this.state.spinning) this.spinTrivialWheel();
         });
@@ -2198,31 +2361,42 @@
       this.clearTimers();
       this.setTimerBadge(null);
       this.phase = "TRIV_CROWN_CHOICE";
-      const players = this.host.getActivePlayers();
-      const activeP = players[this.state.turnIdx % players.length] || players[0];
-      const myCrowns = (this.state.crowns && this.state.crowns[activeP.id]) || [];
+      const act = this._getPregActiveMeta();
+      const myCrowns = (this.state.crowns && this.state.crowns[act.key]) || [];
       const missing = TRIVIAL_CATS.filter((c) => !myCrowns.includes(c.id));
 
       const steals = [];
-      players.forEach((opp) => {
-        if (opp.id === activeP.id) return;
-        const oppCrowns = (this.state.crowns && this.state.crowns[opp.id]) || [];
+      if (this.state.trivTeams) {
+        const oppKey = act.key === "red" ? "blue" : "red";
+        const oppName = oppKey === "red" ? "🔴 Equipo Rojo" : "🔵 Equipo Azul";
+        const oppCrowns = (this.state.crowns && this.state.crowns[oppKey]) || [];
         oppCrowns.forEach((cid) => {
           if (!myCrowns.includes(cid)) {
             const cat = TRIVIAL_CATS.find((c) => c.id === cid);
-            if (cat) steals.push({ opp, cat });
+            if (cat) steals.push({ targetId: oppKey, targetName: oppName, cat });
           }
         });
-      });
+      } else {
+        this.host.getActivePlayers().forEach((opp) => {
+          if (opp.id === act.key) return;
+          const oppCrowns = (this.state.crowns && this.state.crowns[opp.id]) || [];
+          oppCrowns.forEach((cid) => {
+            if (!myCrowns.includes(cid)) {
+              const cat = TRIVIAL_CATS.find((c) => c.id === cid);
+              if (cat) steals.push({ targetId: opp.id, targetName: opp.name, cat });
+            }
+          });
+        });
+      }
 
-      this.setRoundBadge(`👑 Decisión de Corona · ${activeP.name}`);
+      this.setRoundBadge(`👑 Decisión de Corona · ${act.avatar} ${act.name}`);
       if (window.PartyAudio) window.PartyAudio.playSelect();
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage ps2-marquee-card">
           <div class="pill-badge">👑 ${escapeHtml(reason)}</div>
-          <h2 class="stage-title">${activeP.avatar} ${escapeHtml(activeP.name)}: ¡ELIGE TU JUGADA!</h2>
-          <p class="stage-sub">Responde 1 pregunta para ganar una Corona nueva, o <strong>RETA a un rival a un DUELO de 3 preguntas</strong> para robarle una Corona.</p>
+          <h2 class="stage-title">${act.avatar} ${escapeHtml(act.name)}: ¡ELIGE TU JUGADA!</h2>
+          <p class="stage-sub">Responde 1 pregunta para ganar una Corona nueva, o <strong>RETA al rival a un DUELO de 3 preguntas</strong> para robarle una Corona.</p>
 
           <div class="preg-choice-cols">
             <div class="preg-choice-box">
@@ -2241,8 +2415,8 @@
                 <h3>⚔️ Retar a Duelo (Robar Corona)</h3>
                 <div class="preg-steal-list">
                   ${steals.slice(0, 6).map((s) => `
-                    <button class="tv-btn danger focusable preg-duel-btn" data-target-id="${s.opp.id}" data-cat-id="${s.cat.id}">
-                      ⚔️ ${escapeHtml(s.opp.name)} (${s.cat.icon} ${escapeHtml(s.cat.short)})
+                    <button class="tv-btn danger focusable preg-duel-btn" data-target-id="${s.targetId}" data-cat-id="${s.cat.id}">
+                      ⚔️ ${escapeHtml(s.targetName)} (${s.cat.icon} ${escapeHtml(s.cat.short)})
                     </button>
                   `).join("")}
                 </div>
@@ -2265,16 +2439,16 @@
         };
       });
       this.stageEl.querySelectorAll("[data-target-id]").forEach((b) => {
-        b.onclick = () => this.startPregDuel(activeP.id, b.dataset.targetId, b.dataset.catId);
+        b.onclick = () => this.startPregDuel(act.key, b.dataset.targetId, b.dataset.catId);
       });
       window.PartyDPad.setScope("#screen-game", true);
 
-      if (activeP.bot) {
+      if (act.isBotTurn) {
         this.scheduleBot(2200, () => {
           if (this.phase !== "TRIV_CROWN_CHOICE") return;
           if (steals.length > 0 && Math.random() < 0.45) {
             const pick = steals[Math.floor(Math.random() * steals.length)];
-            this.startPregDuel(activeP.id, pick.opp.id, pick.cat.id);
+            this.startPregDuel(act.key, pick.targetId, pick.cat.id);
           } else if (missing[0]) {
             const cat = missing[Math.floor(Math.random() * missing.length)];
             this.startTrivialQuestion(cat, true);
@@ -2283,10 +2457,26 @@
       }
     }
 
+    _getDuelSideMeta(key) {
+      if (this.state.trivTeams) {
+        const isRed = key === "red";
+        const members = this._getPregTeamMembers(key);
+        return {
+          id: key,
+          name: isRed ? "🔴 Equipo Rojo" : "🔵 Equipo Azul",
+          avatar: isRed ? "🔴" : "🔵",
+          isBot: members.length > 0 && members.every((m) => m.bot),
+          player: null,
+        };
+      }
+      const p = this.host.getPlayerById(key);
+      return p ? { id: p.id, name: p.name, avatar: p.avatar, isBot: Boolean(p.bot), player: p } : null;
+    }
+
     startPregDuel(challengerId, defenderId, catId) {
       this.clearTimers();
-      const ch = this.host.getPlayerById(challengerId);
-      const df = this.host.getPlayerById(defenderId);
+      const ch = this._getDuelSideMeta(challengerId);
+      const df = this._getDuelSideMeta(defenderId);
       const cat = TRIVIAL_CATS.find((c) => c.id === catId) || TRIVIAL_CATS[0];
       if (!ch || !df) return this.showTrivialWheel();
 
@@ -2315,8 +2505,8 @@
       this.state.openedAt = performance.now();
       this.phase = "TRIV_DUEL_Q";
 
-      const ch = this.host.getPlayerById(d.challengerId);
-      const df = this.host.getPlayerById(d.defenderId);
+      const ch = this._getDuelSideMeta(d.challengerId);
+      const df = this._getDuelSideMeta(d.defenderId);
       const q = this.state.currentQ;
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
       const letters = ["A", "B", "C", "D"];
@@ -2326,7 +2516,7 @@
         <div class="game-card buzz-stage bomb-card">
           <div class="triv-duel-bar">
             <div class="duel-fighter">
-              ${this.host.renderCharHtml ? this.host.renderCharHtml(ch, "xs", "react") : ch.avatar}
+              ${ch.player && this.host.renderCharHtml ? this.host.renderCharHtml(ch.player, "xs", "react") : ch.avatar}
               <strong>${escapeHtml(ch.name)}</strong>
               <span class="duel-score">${d.scores[ch.id]}</span>
             </div>
@@ -2334,7 +2524,7 @@
             <div class="duel-fighter">
               <span class="duel-score">${d.scores[df.id]}</span>
               <strong>${escapeHtml(df.name)}</strong>
-              ${this.host.renderCharHtml ? this.host.renderCharHtml(df, "xs", "react") : df.avatar}
+              ${df.player && this.host.renderCharHtml ? this.host.renderCharHtml(df.player, "xs", "react") : df.avatar}
             </div>
           </div>
           <div class="buzz-top-pills">
@@ -2350,11 +2540,15 @@
       `;
 
       this.broadcastAllMobileStates();
-      [ch, df].filter((p) => p && p.bot).forEach((bot) => {
-        this.scheduleBot(1900 + Math.random() * 2800, () => {
-          if (this.phase === "TRIV_DUEL_Q" && d.answers[bot.id] === undefined) {
+      [ch, df].filter((s) => s && s.isBot).forEach((side) => {
+        this.scheduleBot(1900 + Math.random() * 2500, () => {
+          if (this.phase === "TRIV_DUEL_Q" && d.answers[side.id] === undefined) {
             const pick = Math.random() < 0.62 ? q.answer : Math.floor(Math.random() * 4);
-            this._onTrivialAction(bot, { action: "option", index: pick });
+            d.answers[side.id] = { index: pick, ms: 2400 };
+            const done = Object.keys(d.answers).length;
+            const prog = document.getElementById("duel-progress");
+            if (prog) prog.textContent = `⚔️ Respuestas del duelo: ${done} / 2`;
+            if (done >= 2) setTimeout(() => { if (this.phase === "TRIV_DUEL_Q") this._resolveDuelQuestion(); }, 300);
           }
         });
       });
@@ -2367,16 +2561,16 @@
       this.setTimerBadge(null);
       const d = this.state.duel;
       const q = this.state.currentQ;
-      const ch = this.host.getPlayerById(d.challengerId);
-      const df = this.host.getPlayerById(d.defenderId);
+      const ch = this._getDuelSideMeta(d.challengerId);
+      const df = this._getDuelSideMeta(d.defenderId);
 
-      [ch, df].forEach((p) => {
-        const a = d.answers[p.id];
+      [ch, df].forEach((s) => {
+        const a = d.answers[s.id];
         if (a && a.index === q.answer) {
-          d.scores[p.id]++;
-          d.totalMs[p.id] += a.ms;
+          d.scores[s.id]++;
+          d.totalMs[s.id] += a.ms;
         } else {
-          d.totalMs[p.id] += 15000;
+          d.totalMs[s.id] += 15000;
         }
       });
 
@@ -2396,28 +2590,39 @@
       const players = this.host.getActivePlayers();
       const chWon = d.scores[ch.id] > d.scores[df.id] || (d.scores[ch.id] === d.scores[df.id] && d.totalMs[ch.id] < d.totalMs[df.id]);
       let headline = "";
-      let winnerId = null;
+      let winnerIds = null;
 
       if (chWon) {
-        // Transfer crown from Defender to Challenger!
         this.state.crowns[df.id] = (this.state.crowns[df.id] || []).filter((id) => id !== d.cat.id);
         const chCrowns = this.state.crowns[ch.id] || [];
         if (!chCrowns.includes(d.cat.id)) chCrowns.push(d.cat.id);
         this.state.crowns[ch.id] = chCrowns;
-        ch.score += 200;
+        if (this.state.trivTeams) {
+          this.state.teamScores[ch.id] = (this.state.teamScores[ch.id] || 0) + 200;
+          this._getPregTeamMembers(ch.id).forEach((m) => (m.score += 200));
+        } else if (ch.player) {
+          ch.player.score += 200;
+        }
         if (window.PartyAudio) window.PartyAudio.playSteal();
         if (window.PartyFX) window.PartyFX.burst(70, 0.5, 0.38, [d.cat.color, "#ffd23f", "#10b981"]);
         if (chCrowns.length >= this.state.targetCrowns) {
-          winnerId = ch.id;
+          winnerIds = this.state.trivTeams ? this._getPregTeamMembers(ch.id).map((m) => m.id) : [ch.id];
           headline = `👑 ¡${escapeHtml(ch.name)} ROBÓ ${d.cat.icon} ${d.cat.short} A ${escapeHtml(df.name)} Y GANA PREGUNTADOS!`;
         } else {
           headline = `⚔️ ¡${escapeHtml(ch.name)} GANÓ EL DUELO (${d.scores[ch.id]}-${d.scores[df.id]}) Y ROBÓ ${d.cat.icon} ${d.cat.short} A ${escapeHtml(df.name)}!`;
         }
       } else {
-        df.score += 150;
-        this.state.turnIdx = (this.state.turnIdx + 1) % players.length;
+        if (this.state.trivTeams) {
+          this.state.teamScores[df.id] = (this.state.teamScores[df.id] || 0) + 150;
+          this._getPregTeamMembers(df.id).forEach((m) => (m.score += 150));
+          this.state.activeTeam = this.state.activeTeam === "red" ? "blue" : "red";
+          headline = `🛡️ ¡${escapeHtml(df.name)} DEFENDIÓ SU CORONA (${d.scores[df.id]}-${d.scores[ch.id]})! Turno para ${this.state.activeTeam === "red" ? "🔴 Equipo Rojo" : "🔵 Equipo Azul"}`;
+        } else {
+          if (df.player) df.player.score += 150;
+          this.state.turnIdx = (this.state.turnIdx + 1) % players.length;
+          headline = `🛡️ ¡${escapeHtml(df.name)} DEFENDIÓ SU CORONA (${d.scores[df.id]}-${d.scores[ch.id]})! Turno para ${escapeHtml(players[this.state.turnIdx].name)}`;
+        }
         if (window.PartyAudio) window.PartyAudio.playWrong();
-        headline = `🛡️ ¡${escapeHtml(df.name)} DEFENDIÓ SU CORONA (${d.scores[df.id]}-${d.scores[ch.id]})! Turno para ${escapeHtml(players[this.state.turnIdx].name)}`;
       }
 
       this.stageEl.innerHTML = `
@@ -2427,14 +2632,14 @@
           ${this._renderCrownsStrip()}
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">
-              ${winnerId ? "🏆 ¡Ver Podio del Campeón!" : "🎡 Continuar ▶"}
+              ${winnerIds ? "🏆 ¡Ver Podio del Campeón!" : "🎡 Continuar ▶"}
             </button>
           </div>
         </div>
       `;
       this.broadcastAllMobileStates();
       document.getElementById("btn-game-next").onclick = () => {
-        if (winnerId) this.showPodium(false, [winnerId]);
+        if (winnerIds) this.showPodium(false, winnerIds);
         else this.showTrivialWheel();
       };
       window.PartyDPad.setScope("#screen-game", true);
@@ -2453,11 +2658,17 @@
 
       const q = this.state.currentQ;
       const players = this.host.getActivePlayers();
-      const activeP = players[this.state.turnIdx % players.length] || players[0];
+      const act = this._getPregActiveMeta();
       const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
       const letters = ["A", "B", "C", "D"];
 
       this.setRoundBadge(`${isCrownMatch ? "👑 POR CORONA · " : ""}${cat.icon} ${cat.name}`);
+      const dockMap = {};
+      if (!this.state.trivParty) {
+        act.members.forEach((m) => {
+          dockMap[m.id] = { cls: "desk-answered", badge: isCrownMatch ? "👑" : "🎯", charState: "react" };
+        });
+      }
 
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage ${isCrownMatch ? "ps2-marquee-card" : ""}" style="border-color:${cat.color};">
@@ -2465,7 +2676,7 @@
             ${isCrownMatch ? `<span class="pill-badge">👑 PREGUNTA DE CORONA</span>` : ""}
             <span class="pill-badge" style="background:${cat.color};color:#fff;">${cat.icon} ${escapeHtml(cat.name)}</span>
             <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 1)}</span>
-            ${!this.state.trivParty ? `<span class="pill-badge alt">Turno: ${escapeHtml(activeP.name)}</span>` : ""}
+            ${!this.state.trivParty ? `<span class="pill-badge alt" style="${act.isTeams ? `background:${act.color};` : ""}">Turno: ${act.avatar} ${escapeHtml(act.name)}</span>` : ""}
           </div>
           <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
           <div class="buzz-options-grid">
@@ -2477,10 +2688,10 @@
             ${this.state.trivParty
               ? `⚡ ¡Todos responden! 0 / ${players.length}`
               : isCrownMatch
-                ? `👑 ¡Si ${escapeHtml(activeP.name)} acierta GANA LA CORONA de ${cat.short}!`
-                : `🎯 Responde ${escapeHtml(activeP.name)} · Acierto = +1 ⭐ en Barra Corona (no da corona aún)`}
+                ? `👑 ¡Si ${escapeHtml(act.name)} acierta GANA LA CORONA de ${cat.short}!`
+                : `🎯 Responde ${act.avatar} ${escapeHtml(act.name)} · Acierto = +1 ⭐ en Barra Corona`}
           </div>
-          ${this.state.trivParty ? this._renderLiveDeskDock() : this._renderLiveDeskDock({ [activeP.id]: { cls: "desk-answered", badge: isCrownMatch ? "👑" : "🎯", charState: "react" } })}
+          ${this.state.trivParty ? this._renderLiveDeskDock() : this._renderLiveDeskDock(dockMap)}
         </div>
       `;
 
@@ -2495,11 +2706,11 @@
             }
           });
         });
-      } else if (activeP && activeP.bot) {
+      } else if (act.isBotTurn && act.player) {
         this.scheduleBot(2400 + Math.random() * 1800, () => {
           if (this.phase === "TRIV_QUESTION") {
             const pick = Math.random() < 0.66 ? q.answer : Math.floor(Math.random() * 4);
-            this._onTrivialAction(activeP, { action: "option", index: pick });
+            this._onTrivialAction(act.player, { action: "option", index: pick });
           }
         });
       }
@@ -2513,34 +2724,41 @@
     }
 
     _onTrivialAction(player, msg) {
-      const players = this.host.getActivePlayers();
-      const activeP = players[this.state.turnIdx % players.length] || players[0];
-
-      if (this.phase === "TRIV_WHEEL" && msg.action === "triv_spin") {
-        if (this.state.trivParty || (activeP && activeP.id === player.id)) {
-          this.spinTrivialWheel();
-        }
+      if (this.phase === "TRIV_TEAM_SETUP" && msg.action === "preg_team") {
+        this.state.pregTeams[player.id] = msg.team === "blue" ? "blue" : "red";
+        this.showPregTeamSetup();
         return;
       }
 
-      if (this.phase === "TRIV_CROWN_CHOICE" && activeP && activeP.id === player.id) {
+      const players = this.host.getActivePlayers();
+      const act = this._getPregActiveMeta();
+      const playerTeam = this.state.trivTeams ? ((this.state.pregTeams && this.state.pregTeams[player.id]) || "red") : null;
+      const isTurnPlayer = this.state.trivParty || (this.state.trivTeams ? playerTeam === act.key : act.key === player.id);
+
+      if (this.phase === "TRIV_WHEEL" && msg.action === "triv_spin") {
+        if (isTurnPlayer) this.spinTrivialWheel();
+        return;
+      }
+
+      if (this.phase === "TRIV_CROWN_CHOICE" && isTurnPlayer) {
         if (msg.action === "preg_pick_crown") {
           const cat = TRIVIAL_CATS.find((c) => c.id === msg.catId);
           if (cat) this.startTrivialQuestion(cat, true);
         } else if (msg.action === "preg_challenge") {
-          this.startPregDuel(player.id, msg.targetId, msg.catId);
+          this.startPregDuel(act.key, msg.targetId, msg.catId);
         }
         return;
       }
 
       if (this.phase === "TRIV_DUEL_Q" && msg.action === "option") {
         const d = this.state.duel;
-        if (!d || (player.id !== d.challengerId && player.id !== d.defenderId)) return;
-        if (d.answers[player.id] !== undefined) return;
+        const fighterKey = this.state.trivTeams ? playerTeam : player.id;
+        if (!d || (fighterKey !== d.challengerId && fighterKey !== d.defenderId)) return;
+        if (d.answers[fighterKey] !== undefined) return;
         const ms = Math.max(15, Math.round(performance.now() - this.state.openedAt));
-        d.answers[player.id] = { index: Number(msg.index), ms };
+        d.answers[fighterKey] = { index: Number(msg.index), ms };
         if (window.PartyAudio) window.PartyAudio.playVote();
-        this.syncPlayer(player);
+        this.broadcastAllMobileStates();
         const done = Object.keys(d.answers).length;
         const prog = document.getElementById("duel-progress");
         if (prog) prog.textContent = `⚔️ Respuestas del duelo: ${done} / 2`;
@@ -2551,10 +2769,11 @@
       }
 
       if (this.phase === "TRIV_QUESTION" && msg.action === "option") {
-        if (!this.state.trivParty && activeP && activeP.id !== player.id) return;
-        if (this.state.trivAnswers[player.id] !== undefined) return;
+        if (!isTurnPlayer) return;
+        const ansKey = this.state.trivTeams ? act.key : player.id;
+        if (this.state.trivAnswers[ansKey] !== undefined) return;
         const ms = Math.max(15, Math.round(performance.now() - this.state.openedAt));
-        this.state.trivAnswers[player.id] = { index: Number(msg.index), ms };
+        this.state.trivAnswers[ansKey] = { index: Number(msg.index), ms, responderName: player.name };
         if (window.PartyAudio) window.PartyAudio.playVote();
         this._markDeskReact(player.id, "✅", "desk-answered");
         this.syncPlayer(player);
@@ -2578,13 +2797,13 @@
       const q = this.state.currentQ;
       const cat = this.state.currentCat || TRIVIAL_CATS[0];
       const players = this.host.getActivePlayers();
-      const activeP = players[this.state.turnIdx % players.length] || players[0];
+      const act = this._getPregActiveMeta();
       const prevScores = this.state.prevScores || {};
       const deltas = {};
       const charStates = {};
       let headline = "";
       let isOk = false;
-      let winnerId = null;
+      let winnerIds = null;
       let triggerCrownChoice = false;
 
       if (this.state.trivParty) {
@@ -2605,48 +2824,59 @@
         isOk = correct.length > 0;
         headline = isOk ? `🎉 ¡${correct.length} acierto(s) en ${cat.icon} ${cat.name}!` : `❌ ¡Nadie acertó esta pregunta de ${cat.name}!`;
       } else {
-        const ans = this.state.trivAnswers[activeP.id];
+        const ans = this.state.trivAnswers[act.key];
         if (ans && ans.index === q.answer) {
           isOk = true;
-          charStates[activeP.id] = "win";
+          act.members.forEach((m) => (charStates[m.id] = "win"));
+          const pts = this.state.isCrownMatch ? 200 : 100;
+          if (this.state.trivTeams) {
+            this.state.teamScores[act.key] = (this.state.teamScores[act.key] || 0) + pts;
+            act.members.forEach((m) => { m.score += pts; deltas[m.id] = pts; });
+          } else {
+            act.player.score += pts;
+            deltas[act.player.id] = pts;
+          }
+
           if (this.state.isCrownMatch) {
-            activeP.score += 200;
-            deltas[activeP.id] = 200;
-            const owned = this.state.crowns[activeP.id] || [];
+            const owned = this.state.crowns[act.key] || [];
             if (!owned.includes(cat.id)) owned.push(cat.id);
-            this.state.crowns[activeP.id] = owned;
+            this.state.crowns[act.key] = owned;
             if (owned.length >= this.state.targetCrowns) {
-              winnerId = activeP.id;
-              headline = `👑 ¡${escapeHtml(activeP.name)} COMPLETÓ LAS ${this.state.targetCrowns} CORONAS Y GANA PREGUNTADOS!`;
+              winnerIds = act.members.map((m) => m.id);
+              headline = `👑 ¡${act.avatar} ${escapeHtml(act.name).toUpperCase()} COMPLETÓ LAS ${this.state.targetCrowns} CORONAS Y GANA PREGUNTADOS!`;
             } else {
-              headline = `👑 ¡CORONA DE ${cat.short.toUpperCase()} GANADA POR ${escapeHtml(activeP.name)}! (${owned.length}/${this.state.targetCrowns}) · ¡Repite turno!`;
+              headline = `👑 ¡CORONA DE ${cat.short.toUpperCase()} PARA ${act.avatar} ${escapeHtml(act.name)}! (${owned.length}/${this.state.targetCrowns}) · ¡Repite turno!`;
             }
           } else {
-            activeP.score += 100;
-            deltas[activeP.id] = 100;
-            const nextMeter = ((this.state.crownMeter && this.state.crownMeter[activeP.id]) || 0) + 1;
+            const nextMeter = ((this.state.crownMeter && this.state.crownMeter[act.key]) || 0) + 1;
             if (nextMeter >= 3) {
-              this.state.crownMeter[activeP.id] = 0;
+              this.state.crownMeter[act.key] = 0;
               triggerCrownChoice = true;
-              headline = `🔥 ¡3 ACIERTOS SEGUIDOS DE ${escapeHtml(activeP.name)}! ¡ELIGE CORONA O RETA A UN RIVAL!`;
+              headline = `🔥 ¡3 ACIERTOS SEGUIDOS DE ${act.avatar} ${escapeHtml(act.name)}! ¡ELIGE CORONA O RETA A DUELO!`;
             } else {
-              this.state.crownMeter[activeP.id] = nextMeter;
-              headline = `✅ ¡CORRECTO, ${escapeHtml(activeP.name)}! Barra Corona: ${nextMeter}/3 ⭐ · ¡Repite turno!`;
+              this.state.crownMeter[act.key] = nextMeter;
+              headline = `✅ ¡CORRECTO, ${act.avatar} ${escapeHtml(act.name)}! Barra Corona: ${nextMeter}/3 ⭐ · ¡Repite turno!`;
             }
           }
         } else {
           isOk = false;
-          charStates[activeP.id] = "fail";
-          this.state.crownMeter[activeP.id] = 0;
-          this.state.turnIdx = (this.state.turnIdx + 1) % players.length;
-          const nextP = players[this.state.turnIdx];
-          headline = `❌ ¡Falló ${escapeHtml(activeP.name)}! Barra reiniciada · Pasa turno a ${escapeHtml(nextP.name)}`;
+          act.members.forEach((m) => (charStates[m.id] = "fail"));
+          this.state.crownMeter[act.key] = 0;
+          if (this.state.trivTeams) {
+            this.state.activeTeam = this.state.activeTeam === "red" ? "blue" : "red";
+            const nxtLbl = this.state.activeTeam === "red" ? "🔴 Equipo Rojo" : "🔵 Equipo Azul";
+            headline = `❌ ¡Falló ${act.avatar} ${escapeHtml(act.name)}! Barra reiniciada · Turno para ${nxtLbl}`;
+          } else {
+            this.state.turnIdx = (this.state.turnIdx + 1) % players.length;
+            const nextP = players[this.state.turnIdx];
+            headline = `❌ ¡Falló ${escapeHtml(act.name)}! Barra reiniciada · Pasa turno a ${escapeHtml(nextP.name)}`;
+          }
         }
       }
 
       if (isOk) {
         if (window.PartyAudio) window.PartyAudio.playCorrect();
-        if (window.PartyFX) window.PartyFX.burst(winnerId || triggerCrownChoice ? 76 : 45, 0.5, 0.38, [cat.color, "#ffd23f", "#10b981", "#fff"]);
+        if (window.PartyFX) window.PartyFX.burst(winnerIds || triggerCrownChoice ? 76 : 45, 0.5, 0.38, [cat.color, "#ffd23f", "#10b981", "#fff"]);
       } else {
         if (window.PartyAudio) window.PartyAudio.playWrong();
         if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
@@ -2662,18 +2892,18 @@
               .map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${letters[idx]}</span>${escapeHtml(opt)}</div>`)
               .join("")}
           </div>
-          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
+          ${this.state.trivTeams ? this._renderCrownsStrip() : this._renderRevealRankingHtml(prevScores, deltas, charStates)}
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">
-              ${winnerId ? "🏆 ¡Ver Podio del Campeón!" : triggerCrownChoice ? "👑 ¡Elegir Corona o Duelo!" : this.state.trivParty && this.round >= this.maxRounds ? "🏆 ¡Ver Podio Final!" : "🎡 Siguiente giro ▶"}
+              ${winnerIds ? "🏆 ¡Ver Podio del Campeón!" : triggerCrownChoice ? "👑 ¡Elegir Corona o Duelo!" : this.state.trivParty && this.round >= this.maxRounds ? "🏆 ¡Ver Podio Final!" : "🎡 Siguiente giro ▶"}
             </button>
           </div>
         </div>
       `;
-      this._runRevealAnimations();
+      if (!this.state.trivTeams) this._runRevealAnimations();
       this.broadcastAllMobileStates();
       document.getElementById("btn-game-next").onclick = () => {
-        if (winnerId) this.showPodium(false, [winnerId]);
+        if (winnerIds) this.showPodium(false, winnerIds);
         else if (triggerCrownChoice) this.showPregCrownChoice("¡3 ACIERTOS SEGUIDOS! BARRA DE CORONA LLENA");
         else this.showTrivialWheel();
       };
@@ -4082,14 +4312,14 @@
           const scoredIds = [player.id];
           const drawer = this.host.getPlayerById(this.state.drawerId);
           if (drawer) {
-            drawer.score += 90;
-            this.state.roundGains[drawer.id] = (this.state.roundGains[drawer.id] || 0) + 90;
+            drawer.score += 35;
+            this.state.roundGains[drawer.id] = (this.state.roundGains[drawer.id] || 0) + 35;
             scoredIds.push(drawer.id);
             this.syncPlayer(drawer);
           }
           if (window.PartyAudio) window.PartyAudio.playCorrect();
           if (window.PartyFX) window.PartyFX.burst(28, 0.82, 0.35);
-          if (logEl) logEl.textContent = `✅ ¡${player.name} acertó! (+${bonus} pts · 🎨 +90 al dibujante)`;
+          if (logEl) logEl.textContent = `✅ ¡${player.name} acertó! (+${bonus} pts · 🎨 +35 al dibujante)`;
           this._updatePinturilloRanking(scoredIds);
           this.syncPlayer(player);
           const nonDrawers = this.getHumanPlayers().filter((p) => p.id !== this.state.drawerId);

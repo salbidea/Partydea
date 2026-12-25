@@ -492,6 +492,23 @@
       return;
     }
 
+    if (view === "preg_team_setup") {
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🎡 Preguntados · Elige Equipo</h3>
+          <p class="small">Toca el equipo con el que quieres jugar:</p>
+          <div class="cn-pick-row">
+            <button type="button" class="m-btn cn-red-btn ${st.myTeam === "red" ? "active" : ""}" id="btn-preg-red">🔴 Equipo Rojo</button>
+            <button type="button" class="m-btn cn-blue-btn ${st.myTeam === "blue" ? "active" : ""}" id="btn-preg-blue">🔵 Equipo Azul</button>
+          </div>
+          <p class="small" style="margin-top:12px;">Cuando estéis listos, el anfitrión inicia la partida desde la TV o su mando.</p>
+        </div>
+      `;
+      $("btn-preg-red").onclick = () => { playMobileSound("tap"); vibrate(35); sendAction("preg_team", { team: "red" }); };
+      $("btn-preg-blue").onclick = () => { playMobileSound("tap"); vibrate(35); sendAction("preg_team", { team: "blue" }); };
+      return;
+    }
+
     if (view === "preg_crown_choice") {
       const missing = st.missing || [];
       const steals = st.steals || [];
