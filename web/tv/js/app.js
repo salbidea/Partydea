@@ -75,8 +75,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.7.0",
-        versionCode: 24,
+        version: "2.8.0",
+        versionCode: 25,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -95,7 +95,14 @@
       this.lobbyDiffs = { 1: true, 2: true, 3: true, 4: true };
       this.lobbyPuebloRoles = { medico: true, vidente: true, cazador: false, cupido: false };
       this.lobbyDrinkAnonymous = false;
+      this.lobbyBombaOrder = "order"; // 'order' | 'random'
+      this.lobbyBombaShowNext = true;
+      this.lobbyDuelosPickMode = "vote"; // 'vote' | 'random'
+      this.lobbyQuinitoMode = "classic"; // 'classic' | 'sum'
+      this.lobbyAdvOpen = false;
+      this.lobbyAdvByGame = {};
       this.previaReflexEnabled = true;
+      this.previaRuleEnabled = true;
       this.inPreviaContext = false;
       this.reflexScheduleTimer = null;
       this.reflexActive = false;
@@ -103,6 +110,13 @@
       this.reflexState = null;
       this.reflexCountdown = null;
       this.reflexBotTimers = [];
+      this.ruleState = null;
+      this.ruleCycleTimer = null;
+      this.ruleTickInterval = null;
+      this.rulePendingAccuse = null;
+      this.ruleTrialActive = false;
+      this.ruleTrial = null;
+      this.ruleBotTimers = [];
       this.helpIdx = 0;
       this.latestRelease = null;
       this.ws = null;
@@ -133,6 +147,24 @@
         onBack: () => this.handleBack(),
         onLongPressOk: () => this.toggleSessionModal(true),
       });
+
+      // Global ArrowUp hook for Cultura Chupística / La Bomba ("Volver al anterior")
+      window.addEventListener("keydown", (e) => {
+        if (
+          e.key === "ArrowUp" &&
+          this.screen === "game" &&
+          !this.modalOpen &&
+          !this.reflexActive &&
+          !this.ruleTrialActive &&
+          this.runner.active &&
+          typeof this.runner.onArrowUp === "function"
+        ) {
+          if (this.runner.onArrowUp()) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }
+      }, true);
 
       setTimeout(() => {
         if (window.PartyAudio) {
@@ -273,6 +305,7 @@
           this.refreshPlayersUI();
           this.broadcastRoomSlots();
           this.broadcastAdminStates();
+          this.ensurePreviaPassivesStarted();
           return;
         }
         const rawChar = msg.charId || msg.avatar || AVATARS[(this.nextSlot - 1) % AVATARS.length];
@@ -308,6 +341,7 @@
         this.refreshPlayersUI();
         this.broadcastRoomSlots();
         this.broadcastAdminStates();
+        this.ensurePreviaPassivesStarted();
         return;
       }
 
@@ -326,6 +360,7 @@
           this.refreshPlayersUI();
           this.broadcastRoomSlots();
           this.broadcastAdminStates();
+          this.ensurePreviaPassivesStarted();
         } else {
           this.wsSend({
             type: "slots_update",
@@ -351,6 +386,12 @@
         return;
       }
 
+      if (t === "rule_action") {
+        const p = this.players.find((x) => x.clientId === msg.clientId || x.id === msg.playerId);
+        if (p) this.handleRuleAction(p, msg);
+        return;
+      }
+
       if (t === "player_action") {
         const p = this.players.find((x) => x.clientId === msg.clientId || x.id === msg.playerId);
         if (p) {
@@ -366,8 +407,42 @@
           window.PartyContent.addCustomItem(game, item).then(() => {
             if (window.PartyAudio) window.PartyAudio.playCorrect();
             this.wsSend({ type: "content_ack", toClientId: msg.clientId, ok: true, message: "¡Añadido a la TV!" });
+            this.broadcastCustomListToMobiles();
           });
         }
+        return;
+      }
+
+      if (t === "mobile_get_custom") {
+        this.sendCustomListToClient(msg.clientId);
+        return;
+      }
+
+      if (t === "mobile_toggle_custom") {
+        if (msg.game && msg.id) {
+          window.PartyContent.toggleCustomItem(msg.game, msg.id).then(() => {
+            if (window.PartyAudio) window.PartyAudio.playSelect();
+            this.broadcastCustomListToMobiles();
+          });
+        }
+        return;
+      }
+
+      if (t === "mobile_delete_custom") {
+        if (msg.game && msg.id) {
+          window.PartyContent.removeCustomItem(msg.game, msg.id).then(() => {
+            if (window.PartyAudio) window.PartyAudio.playTab();
+            this.broadcastCustomListToMobiles();
+          });
+        }
+        return;
+      }
+
+      if (t === "mobile_reset_custom_today") {
+        window.PartyContent.resetCustomPlayedToday().then(() => {
+          if (window.PartyAudio) window.PartyAudio.playCorrect();
+          this.broadcastCustomListToMobiles();
+        });
         return;
       }
 
@@ -399,6 +474,8 @@
         avatar: player.avatar,
         color: player.color,
         score: player.score,
+        sips: player.sips || 0,
+        isPrevia: Boolean(this.inPreviaContext),
         wins: player.wins || 0,
         isAdmin: player.id === this.adminId,
         reclaimed,
@@ -412,12 +489,15 @@
           view: "lobby",
           gameName: this.selectedGame ? this.selectedGame.name : "Partydea",
           score: player.score,
+          sips: player.sips || 0,
+          isPrevia: Boolean(this.inPreviaContext),
           wins: player.wins || 0,
           isAdmin: player.id === this.adminId,
           adminControls: this.getAdminControlsFor(player),
         });
       }
       if (this.reflexActive) this._broadcastReflexMobiles();
+      if (this.inPreviaContext && this.previaRuleEnabled && this.ruleState) this._broadcastRuleState();
     }
 
     ensureAdmin() {
@@ -473,6 +553,8 @@
             view: "lobby",
             gameName: this.selectedGame ? this.selectedGame.name : "Partydea",
             score: p.score,
+            sips: p.sips || 0,
+            isPrevia: Boolean(this.inPreviaContext),
             wins: p.wins || 0,
             isAdmin: p.id === this.adminId,
             adminControls: this.getAdminControlsFor(p),
@@ -579,6 +661,7 @@
       if (window.PartyAudio) window.PartyAudio.playJoin();
       if (window.PartyFX && this.screen === "lobby") window.PartyFX.burst(20, 0.66, 0.44);
       this.refreshPlayersUI();
+      this.ensurePreviaPassivesStarted();
     }
 
     _markJustJoined(playerId) {
@@ -629,13 +712,16 @@
         screenName === "previa" ||
         ((screenName === "lobby" || screenName === "game") && Boolean(this.selectedGame && this.selectedGame.isPrevia));
       document.body.classList.toggle("beer-theme", isPreviaCtx);
+      const prevPrevia = this.inPreviaContext;
       this.inPreviaContext = isPreviaCtx;
+      if (prevPrevia !== isPreviaCtx && !this.runner.active) {
+        this.broadcastAdminStates();
+      }
       if (isPreviaCtx) {
-        if (this.previaReflexEnabled && !this.reflexActive && !this.reflexScheduleTimer) {
-          this.scheduleNextReflex();
-        }
+        this.ensurePreviaPassivesStarted();
       } else {
         this.stopReflexSystem();
+        this.stopSecretRuleSystem();
       }
 
       if (screenName !== "game" && window.PartyAudio) {
@@ -733,7 +819,7 @@
             ${this.renderCharHtml(p, "sm", p.connected ? "idle" : "fail")}
             <div>
               <strong>#${p.slot} · ${p.id === this.adminId ? "👑 " : ""}${this._esc(p.name)}</strong>
-              <div class="small-muted">🏆 ${p.wins || 0} vic · ⭐ ${p.score} pts ${p.sips ? `· 🍺 ${p.sips}` : ""}</div>
+              <div class="small-muted">${this.inPreviaContext ? `🍺 ${p.sips || 0} tragos acumulados` : `🏆 ${p.wins || 0} vic · ⭐ ${p.score} pts ${p.sips ? `· 🍺 ${p.sips}` : ""}`}</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:0.4rem;">
@@ -891,6 +977,28 @@
         anonBar.classList.toggle("hidden", !g.isPrevia);
         if (g.isPrevia) this.renderLobbyDrinkAnonButton();
       }
+      // Show La Bomba options (Order + Show Next)
+      const bombaBar = document.getElementById("lobby-bomba-bar");
+      if (bombaBar) {
+        bombaBar.classList.toggle("hidden", g.id !== "drink_bomba");
+        if (g.id === "drink_bomba") this.renderLobbyBombaButtons();
+      }
+      // Show Duelos selection mode (Vote vs Random)
+      const duelosBar = document.getElementById("lobby-duelos-bar");
+      if (duelosBar) {
+        duelosBar.classList.toggle("hidden", g.id !== "drink_duelos");
+        if (g.id === "drink_duelos") this.renderLobbyDuelosButton();
+      }
+      // Show Quinito variant toggle (Classic vs Highest Number 2..12)
+      const quinitoBar = document.getElementById("lobby-quinito-bar");
+      if (quinitoBar) {
+        quinitoBar.classList.toggle("hidden", g.id !== "drink_quinito");
+        if (g.id === "drink_quinito") this.renderLobbyQuinitoButton();
+      }
+
+      // Reset & render Collapsible Per-Game Advanced Characteristics
+      this.lobbyAdvOpen = false;
+      this.renderLobbyAdvancedPanel(g);
       const lobbyBackBtn = document.getElementById("btn-lobby-back");
       if (lobbyBackBtn) lobbyBackBtn.textContent = g.isPrevia ? "← Zona Previa" : "← Juegos";
 
@@ -940,6 +1048,134 @@
       btn.classList.toggle("diff-on", anon);
     }
 
+    renderLobbyBombaButtons() {
+      const ob = document.getElementById("btn-lobby-bomba-order");
+      if (ob) {
+        ob.textContent = this.lobbyBombaOrder === "random" ? "🎲 Orden: Aleatorio" : "🔁 Orden: En orden";
+        ob.classList.toggle("diff-on", true);
+      }
+      const nb = document.getElementById("btn-lobby-bomba-next");
+      if (nb) {
+        nb.textContent = this.lobbyBombaShowNext ? "👁️ Ver siguiente: ✅ ON" : "🙈 Ver siguiente: OFF";
+        nb.classList.toggle("diff-on", this.lobbyBombaShowNext);
+      }
+    }
+
+    renderLobbyDuelosButton() {
+      const db = document.getElementById("btn-lobby-duelos-mode");
+      if (!db) return;
+      db.textContent = this.lobbyDuelosPickMode === "random" ? "🎲 Selección: Aleatorio" : "🗳️ Selección: Votación de la sala";
+      db.classList.toggle("diff-on", true);
+    }
+
+    renderLobbyQuinitoButton() {
+      const qb = document.getElementById("btn-lobby-quinito-mode");
+      if (!qb) return;
+      qb.textContent = this.lobbyQuinitoMode === "sum"
+        ? "🔢 Por número más alto (2 → 12)"
+        : "🎲 Clásico (31..65 < Parejas < 21)";
+      qb.classList.toggle("diff-on", true);
+    }
+
+    getAdvancedDefsFor(gameId) {
+      const DEFS = {
+        drink: [
+          { key: "baseSips", label: "🍺 Tragos base", opts: [{ v: 1, l: "1 🍺 (Suave)" }, { v: 2, l: "2 🍺 (Normal)" }, { v: 3, l: "3 🍺 (Fuerte)" }, { v: 4, l: "4 🍺 (Bestia)" }], def: 2 },
+          { key: "towerFloors", label: "🔺 Pisos Torre", opts: [{ v: 3, l: "3 pisos" }, { v: 4, l: "4 pisos (Normal)" }, { v: 5, l: "5 pisos" }], def: 4 },
+          { key: "towerHandCards", label: "🃏 Cartas Torre", opts: [{ v: 2, l: "2 cartas" }, { v: 3, l: "3 cartas (Normal)" }, { v: 4, l: "4 cartas" }], def: 3 },
+          { key: "horseStages", label: "🐎 Etapas Caballos", opts: [{ v: 3, l: "3 etapas (Normal)" }, { v: 4, l: "4 etapas" }, { v: 5, l: "5 etapas" }], def: 3 },
+          { key: "dueloMaxRounds", label: "⚔️ Rondas Duelo", opts: [{ v: 3, l: "3 rondas" }, { v: 5, l: "5 rondas (Normal)" }, { v: 7, l: "7 rondas" }], def: 5 },
+          { key: "bombaRange", label: "💣 Tiempo Bomba", opts: [{ v: "20_40", l: "20–40s (Rápida)" }, { v: "30_60", l: "30–60s (Normal)" }, { v: "45_80", l: "45–80s (Tensa)" }], def: "30_60" },
+          { key: "quinitoPopMode", label: "🎲 Modo Quinito", opts: [{ v: "mix", l: "Mixto (21 + 2→12)" }, { v: "classic", l: "Solo Clásico (21)" }, { v: "sum", l: "Solo Suma (2→12)" }], def: "mix" },
+        ],
+        drink_piramide: [
+          { key: "pirHandCards", label: "🃏 Cartas/jugador", opts: [{ v: 2, l: "2 cartas (Normal)" }, { v: 3, l: "3 cartas" }, { v: 4, l: "4 cartas" }], def: 2 },
+          { key: "pirSipMult", label: "🍺 Tragos/nivel", opts: [{ v: 1, l: "×1 (1..N 🍺)" }, { v: 2, l: "×2 (2..2N 🍺)" }], def: 1 },
+          { key: "pirChallengeMult", label: "🚨 Reto multiplicador", opts: [{ v: 2, l: "×2 (Doble)" }, { v: 3, l: "×3 (Triple)" }], def: 2 },
+        ],
+        drink_bomba: [
+          { key: "bombaRange", label: "⏱️ Tiempo oculto", opts: [{ v: "15_30", l: "15–30s (Rápida)" }, { v: "30_60", l: "30–60s (Normal)" }, { v: "45_90", l: "45–90s (Infarto)" }], def: "30_60" },
+          { key: "bombaSips", label: "🍺 Tragos explosión", opts: [{ v: 2, l: "2 🍺" }, { v: 3, l: "3 🍺 (Normal)" }, { v: 4, l: "4 🍺" }, { v: 5, l: "5 🍺" }], def: 3 },
+          { key: "bombaCatMode", label: "🔤 Categorías", opts: [{ v: "mix", l: "Mixto (Libres + Letras)" }, { v: "letter", l: "Solo por letras" }, { v: "free", l: "Solo libres" }], def: "mix" },
+        ],
+        drink_duelos: [
+          { key: "dueloMaxRounds", label: "🔥 Rondas a aguantar", opts: [{ v: 3, l: "3 rondas" }, { v: 5, l: "5 rondas (Normal)" }, { v: 7, l: "7 rondas" }], def: 5 },
+          { key: "dueloRoomSips", label: "🍺 Tragos sala", opts: [{ v: 1, l: "1 🍺 (Normal)" }, { v: 2, l: "2 🍺" }], def: 1 },
+        ],
+        drink_bicho: [
+          { key: "bichoLoseSips", label: "💀 Tragos perdedor", opts: [{ v: 1, l: "1 🍺" }, { v: 2, l: "2 🍺 (Normal)" }, { v: 3, l: "3 🍺" }, { v: 4, l: "4 🍺" }], def: 2 },
+          { key: "bichoWinSips", label: "👑 Tragos ganador", opts: [{ v: 1, l: "1 🍺" }, { v: 2, l: "2 🍺 (Normal)" }, { v: 3, l: "3 🍺" }, { v: 4, l: "4 🍺" }], def: 2 },
+          { key: "bichoElevenRule", label: "🐎 Regla del 11", opts: [{ v: true, l: "✅ Activa (iguales→11)" }, { v: false, l: "⭕ Desactivada" }], def: true },
+        ],
+        drink_quinito: [
+          { key: "quinitoStartPot", label: "🍺 Bote inicial", opts: [{ v: 1, l: "1 🍺 (Normal)" }, { v: 2, l: "2 🍺" }, { v: 3, l: "3 🍺" }], def: 1 },
+          { key: "quinitoStepPot", label: "📈 Subida/pase", opts: [{ v: 1, l: "+1 🍺 (Normal)" }, { v: 2, l: "+2 🍺" }], def: 1 },
+          { key: "quinitoBonusSips", label: "🔥 Bonus 21/12 real", opts: [{ v: 2, l: "2 🍺 (Normal)" }, { v: 3, l: "3 🍺" }, { v: 4, l: "4 🍺" }], def: 2 },
+        ],
+        drink_cow: [
+          { key: "cowWinSips", label: "👑 Mayoría reparte", opts: [{ v: 2, l: "2 🍺" }, { v: 3, l: "3 🍺 (Normal)" }, { v: 4, l: "4 🍺" }, { v: 5, l: "5 🍺" }], def: 3 },
+          { key: "cowPinkSips", label: "🩷 Vaca Rosa bebe", opts: [{ v: 2, l: "2 🍺" }, { v: 3, l: "3 🍺 (Normal)" }, { v: 4, l: "4 🍺" }, { v: 5, l: "5 🍺" }], def: 3 },
+        ],
+      };
+      return DEFS[gameId] || [];
+    }
+
+    getAdvancedValuesFor(gameId) {
+      const defs = this.getAdvancedDefsFor(gameId);
+      const saved = this.lobbyAdvByGame[gameId] || {};
+      const out = {};
+      defs.forEach((d) => {
+        out[d.key] = saved[d.key] !== undefined ? saved[d.key] : d.def;
+      });
+      return out;
+    }
+
+    renderLobbyAdvancedPanel(g) {
+      const wrap = document.getElementById("lobby-adv-wrap");
+      const toggleBtn = document.getElementById("btn-lobby-adv-toggle");
+      const panel = document.getElementById("lobby-adv-panel");
+      if (!wrap || !toggleBtn || !panel) return;
+      const defs = this.getAdvancedDefsFor(g.id);
+      wrap.classList.toggle("hidden", defs.length === 0);
+      if (defs.length === 0) return;
+
+      toggleBtn.textContent = this.lobbyAdvOpen
+        ? `⚙️ Ocultar características avanzadas (${defs.length}) ▴`
+        : `⚙️ Características avanzadas (${defs.length}) ▾`;
+      panel.classList.toggle("hidden", !this.lobbyAdvOpen);
+      if (!this.lobbyAdvOpen) {
+        panel.innerHTML = "";
+        return;
+      }
+
+      const vals = this.getAdvancedValuesFor(g.id);
+      panel.innerHTML = defs.map((d) => {
+        const curOpt = d.opts.find((o) => o.v === vals[d.key]) || d.opts[0];
+        return `
+          <div class="adv-item">
+            <span>${d.label}:</span>
+            <button class="tv-btn secondary sm focusable" data-adv-key="${d.key}" data-steppable="true">◀ ${curOpt.l} ▶</button>
+          </div>
+        `;
+      }).join("");
+
+      panel.querySelectorAll("[data-adv-key]").forEach((btn) => {
+        const stepOpt = (delta) => {
+          const key = btn.dataset.advKey;
+          const def = defs.find((x) => x.key === key);
+          if (!def) return;
+          if (!this.lobbyAdvByGame[g.id]) this.lobbyAdvByGame[g.id] = {};
+          const curVal = this.lobbyAdvByGame[g.id][key] !== undefined ? this.lobbyAdvByGame[g.id][key] : def.def;
+          const curIdx = Math.max(0, def.opts.findIndex((o) => o.v === curVal));
+          const nextOpt = def.opts[(curIdx + delta + def.opts.length) % def.opts.length];
+          this.lobbyAdvByGame[g.id][key] = nextOpt.v;
+          btn.textContent = `◀ ${nextOpt.l} ▶`;
+        };
+        btn.onclick = () => stepOpt(1);
+        btn.addEventListener("tvstep", (e) => stepOpt(e.detail.delta));
+      });
+    }
+
     renderLobbyPuebloButtons() {
       const roles = { medico: "🩺 Médico", vidente: "🔮 Vidente", cazador: "🏹 Cazador", cupido: "💘 Cupido" };
       Object.entries(roles).forEach(([k, lbl]) => {
@@ -983,7 +1219,7 @@
             <div class="contestant-name">${this._esc(p.name)}</div>
             <div class="contestant-meta">
               <span>${charMeta ? charMeta.name : "Jugador"}</span>
-              <span class="contestant-wins">🏆 ${p.wins || 0}</span>
+              <span class="contestant-wins">${this.selectedGame && this.selectedGame.isPrevia ? `🍺 ${p.sips || 0}` : `🏆 ${p.wins || 0}`}</span>
             </div>
           </div>
         </div>
@@ -1024,34 +1260,94 @@
         label.textContent = "Palabra clave (1 palabra en mayúsculas para el tablero 5×5)";
         extra.innerHTML = "";
       } else if (game === "drink") {
-        label.textContent = "Texto del reto / Yo nunca (Drink!)";
+        label.textContent = "Frase de Yo Nunca o Reto (Previa)";
         extra.innerHTML = `
+          <div class="form-row">
+            <label>Tipo de carta</label>
+            <select id="ed-drink-kind" class="tv-input focusable">
+              <option value="yo_nunca">🙋 Yo Nunca (2 columnas: Yo Sí / Yo No)</option>
+              <option value="verdad_o_trago">🔥 Verdad o Trago</option>
+              <option value="reto">🍻 Reto / Norma</option>
+            </select>
+          </div>
           <div class="form-row"><label>Tragos (1 a 5)</label><input type="number" id="ed-sips" min="1" max="5" value="2" class="tv-input focusable" /></div>
         `;
+      } else if (game === "prefieres") {
+        label.textContent = "Opción AZUL (¿Qué Prefieres?)";
+        extra.innerHTML = `
+          <div class="form-row"><label>Opción ROJA (¿Qué Prefieres?)</label><input type="text" id="ed-pref-b" class="tv-input focusable" placeholder="Ej: Comer toda tu vida comida fría" /></div>
+        `;
+      } else if (game === "duelos") {
+        label.textContent = "Pregunta para Duelos (ej: ¿Quién de los dos...?)";
+        extra.innerHTML = "";
+      } else if (game === "five_sec") {
+        label.textContent = "Reto para 5 Segundos (ej: Di 3 cosas que...)";
+        extra.innerHTML = "";
+      } else if (game === "bomba") {
+        label.textContent = "Categoría para Cultura Chupística / La Bomba";
+        extra.innerHTML = "";
+      }
+    }
+
+    sendCustomListToClient(clientId) {
+      if (!clientId) return;
+      const items = window.PartyContent.getAllCustomFlat("all").map((it) => ({
+        id: it.id,
+        game: it.game,
+        gameLabel: it.gameLabel,
+        title: it.q || it.word || it.text || (it.a ? `🔵 ${it.a} vs 🔴 ${it.b}` : "Elemento"),
+        kind: it.kind || null,
+        sips: it.sips || null,
+        hint: it.hint || null,
+        enabled: it.enabled !== false,
+        playedToday: Boolean(it.playedToday),
+      }));
+      this.wsSend({ type: "custom_list_update", toClientId: clientId, items });
+    }
+
+    broadcastCustomListToMobiles() {
+      for (const p of this.players) {
+        if (p.connected && p.clientId) this.sendCustomListToClient(p.clientId);
       }
     }
 
     renderEditorLists() {
-      const customItems = window.PartyContent.getAllCustomFlat();
-      document.getElementById("ed-custom-count").textContent = String(customItems.length);
+      const filterEl = document.getElementById("ed-filter-game");
+      const filterVal = filterEl ? filterEl.value : "all";
+      const allCustom = window.PartyContent.getAllCustomFlat("all");
+      const customItems = filterVal === "all" ? allCustom : allCustom.filter((x) => x.game === filterVal);
+      document.getElementById("ed-custom-count").textContent = `${customItems.length}${filterVal !== "all" ? `/${allCustom.length}` : ""}`;
       const cList = document.getElementById("ed-custom-list");
       if (customItems.length === 0) {
-        cList.innerHTML = `<div class="list-item"><div><strong>Sin contenido propio todavía</strong><small>Añade tu primera pregunta desde aquí o desde el móvil.</small></div></div>`;
+        cList.innerHTML = `<div class="list-item"><div><strong>${allCustom.length ? "Sin preguntas propias en este filtro" : "Sin contenido propio todavía"}</strong><small>Añade bromas internas o preguntas desde aquí o desde el móvil (botón ✏️).</small></div></div>`;
       } else {
         cList.innerHTML = customItems
           .map((item) => {
-            const title = item.q || item.word || item.text || "Elemento";
+            const title = item.q || item.word || item.text || (item.a ? `🔵 ${item.a} vs 🔴 ${item.b}` : "Elemento");
+            const enabled = item.enabled !== false;
+            const statusTag = !enabled
+              ? `<span style="color:#94a3b8;">⭕ Deshabilitada</span>`
+              : item.playedToday
+                ? `<span style="color:#60a5fa;">✅ Ya salió hoy (no repite hasta mañana)</span>`
+                : `<span style="color:#fde047;">🔥 Prioritaria hoy</span>`;
+            const extraMeta = item.hint ? `Pista: ${this._esc(item.hint)}` : item.kind === "yo_nunca" ? `🙋 Yo Nunca · ${item.sips || 1} 🍺` : item.sips ? `🍺 ${item.sips} tragos` : "";
             return `
-            <div class="list-item">
-              <div>
-                <strong>[${item.game}] ${this._esc(title)}</strong>
-                <small>${item.hint ? `Pista: ${this._esc(item.hint)}` : item.sips ? `🍺 ${item.sips} tragos` : "Personalizado"}</small>
+            <div class="list-item" style="${enabled ? "" : "opacity:0.55;"}">
+              <div style="min-width:0;">
+                <strong><span style="color:#fde047;">[${this._esc(item.gameLabel || item.game)}]</span> ${this._esc(title)}</strong>
+                <small>${statusTag}${extraMeta ? ` · ${extraMeta}` : ""}</small>
               </div>
-              <button class="tv-btn danger sm focusable" data-del-game="${item.game}" data-del-id="${item.id}">🗑️</button>
+              <div style="display:flex;align-items:center;gap:0.35rem;flex-shrink:0;">
+                <button class="tv-btn ${enabled ? "secondary diff-on" : "ghost"} sm focusable" data-tog-game="${item.game}" data-tog-id="${item.id}" title="${enabled ? "Deshabilitar" : "Habilitar"}">${enabled ? "✅ ON" : "⭕ OFF"}</button>
+                <button class="tv-btn danger sm focusable" data-del-game="${item.game}" data-del-id="${item.id}" title="Borrar">🗑️</button>
+              </div>
             </div>
           `;
           })
           .join("");
+        cList.querySelectorAll("[data-tog-id]").forEach((btn) => {
+          btn.onclick = () => window.PartyContent.toggleCustomItem(btn.dataset.togGame, btn.dataset.togId);
+        });
         cList.querySelectorAll("[data-del-id]").forEach((btn) => {
           btn.onclick = () => window.PartyContent.removeCustomItem(btn.dataset.delGame, btn.dataset.delId);
         });
@@ -1265,6 +1561,23 @@
           }
         };
       }
+      const ruleToggle = document.getElementById("btn-previa-rule-toggle");
+      if (ruleToggle) {
+        const syncRuleBtn = () => {
+          ruleToggle.textContent = this.previaRuleEnabled ? "🕵️ Regla Secreta (5m): ✅ ON" : "🕵️ Regla Secreta (5m): ⭕ OFF";
+          ruleToggle.classList.toggle("diff-on", this.previaRuleEnabled);
+        };
+        syncRuleBtn();
+        ruleToggle.onclick = () => {
+          this.previaRuleEnabled = !this.previaRuleEnabled;
+          syncRuleBtn();
+          if (this.previaRuleEnabled && this.inPreviaContext) {
+            this.startSecretRuleSystem();
+          } else {
+            this.stopSecretRuleSystem();
+          }
+        };
+      }
       document.getElementById("btn-lobby-back").onclick = () => this.goTo(this.selectedGame && this.selectedGame.isPrevia ? "previa" : "modes");
       document.getElementById("btn-editor-back").onclick = () => this.goTo("main");
       document.getElementById("btn-help-back").onclick = () => this.goTo("main");
@@ -1348,6 +1661,41 @@
           this.renderLobbyDrinkAnonButton();
         };
       }
+      const btnBombaOrder = document.getElementById("btn-lobby-bomba-order");
+      if (btnBombaOrder) {
+        btnBombaOrder.onclick = () => {
+          this.lobbyBombaOrder = this.lobbyBombaOrder === "order" ? "random" : "order";
+          this.renderLobbyBombaButtons();
+        };
+      }
+      const btnBombaNext = document.getElementById("btn-lobby-bomba-next");
+      if (btnBombaNext) {
+        btnBombaNext.onclick = () => {
+          this.lobbyBombaShowNext = !this.lobbyBombaShowNext;
+          this.renderLobbyBombaButtons();
+        };
+      }
+      const btnDuelosMode = document.getElementById("btn-lobby-duelos-mode");
+      if (btnDuelosMode) {
+        btnDuelosMode.onclick = () => {
+          this.lobbyDuelosPickMode = this.lobbyDuelosPickMode === "vote" ? "random" : "vote";
+          this.renderLobbyDuelosButton();
+        };
+      }
+      const btnQuinitoMode = document.getElementById("btn-lobby-quinito-mode");
+      if (btnQuinitoMode) {
+        btnQuinitoMode.onclick = () => {
+          this.lobbyQuinitoMode = this.lobbyQuinitoMode === "classic" ? "sum" : "classic";
+          this.renderLobbyQuinitoButton();
+        };
+      }
+      const btnAdvToggle = document.getElementById("btn-lobby-adv-toggle");
+      if (btnAdvToggle) {
+        btnAdvToggle.onclick = () => {
+          this.lobbyAdvOpen = !this.lobbyAdvOpen;
+          this.renderLobbyAdvancedPanel(this.selectedGame || window.PARTY_GAMES[0]);
+        };
+      }
 
       document.getElementById("btn-lobby-add-bot").onclick = () => this.addDemoBot();
       document.getElementById("btn-lobby-start").onclick = () => {
@@ -1366,6 +1714,11 @@
           buzzLength: buzzLens[this.lobbyBuzzLenIdx] || "short",
           timeSec: chosenTime,
           drinkAnonymous: Boolean(this.lobbyDrinkAnonymous),
+          bombaOrder: this.lobbyBombaOrder,
+          bombaShowNext: Boolean(this.lobbyBombaShowNext),
+          duelosPickMode: this.lobbyDuelosPickMode,
+          quinitoMode: this.lobbyQuinitoMode,
+          adv: this.getAdvancedValuesFor(g.id),
         });
       };
 
@@ -1384,6 +1737,16 @@
       document.getElementById("tab-editor-suggest").onclick = () => switchEditorTab("suggest");
       document.getElementById("tab-editor-suggest").addEventListener("tvfocus", () => switchEditorTab("suggest"));
       document.getElementById("ed-game-select").onchange = () => this.renderEditorFields();
+      const edFilter = document.getElementById("ed-filter-game");
+      if (edFilter) edFilter.onchange = () => this.renderEditorLists();
+      const edResetToday = document.getElementById("btn-ed-reset-today");
+      if (edResetToday) {
+        edResetToday.onclick = async () => {
+          await window.PartyContent.resetCustomPlayedToday();
+          if (window.PartyAudio) window.PartyAudio.playCorrect();
+          this.broadcastCustomListToMobiles();
+        };
+      }
 
       document.getElementById("btn-ed-save").onclick = async () => {
         const game = document.getElementById("ed-game-select").value;
@@ -1405,11 +1768,18 @@
         } else if (game === "codigo_secreto") {
           item = { word: mainText.toUpperCase().split(/\s+/)[0] };
         } else if (game === "drink") {
-          item = { kind: "reto", text: mainText, sips: Number(document.getElementById("ed-sips")?.value) || 2, level: 1 };
+          const dKind = document.getElementById("ed-drink-kind")?.value || "yo_nunca";
+          item = { kind: dKind, text: mainText, sips: Number(document.getElementById("ed-sips")?.value) || 2, level: 1 };
+        } else if (game === "prefieres") {
+          const bTxt = (document.getElementById("ed-pref-b")?.value || "").trim() || "La otra opción";
+          item = { a: mainText, b: bTxt };
+        } else if (game === "duelos" || game === "five_sec" || game === "bomba") {
+          item = { text: mainText };
         }
         await window.PartyContent.addCustomItem(game, item);
         document.getElementById("ed-main-text").value = "";
-        st.textContent = "✅ ¡Guardado!";
+        this.broadcastCustomListToMobiles();
+        st.textContent = "✅ ¡Guardado en esta TV!";
         setTimeout(() => (st.textContent = ""), 3000);
       };
 
@@ -1516,7 +1886,7 @@
     // ==================== PREVIA SURPRISE REFLEX ALERT (3–10 MIN · PAUSE/RESUME + SAFE TYPING/DRAWING DEFER) ====================
     scheduleNextReflex(customMs = null) {
       if (this.reflexScheduleTimer) { clearTimeout(this.reflexScheduleTimer); this.reflexScheduleTimer = null; }
-      if (!this.previaReflexEnabled || !this.inPreviaContext || this.reflexActive) return;
+      if (!this.previaReflexEnabled || !this.inPreviaContext || this.reflexActive || this.players.length === 0) return;
       // Random interval between 3 and 10 minutes (180s to 600s)
       const delayMs = typeof customMs === "number" ? customMs : (180 + Math.floor(Math.random() * 421)) * 1000;
       this.reflexScheduleTimer = setTimeout(() => {
@@ -1552,11 +1922,17 @@
     }
 
     checkPendingReflex() {
-      if (!this.reflexPending || this.reflexActive || !this.previaReflexEnabled || !this.inPreviaContext) return;
+      if (this.rulePendingAccuse && !this.ruleTrialActive && !this.reflexActive && this.inPreviaContext) {
+        if (!(this.runner.active && this.runner.isBusyForReflex())) {
+          this.tryLaunchRuleTrial();
+          return;
+        }
+      }
+      if (!this.reflexPending || this.reflexActive || this.ruleTrialActive || !this.previaReflexEnabled || !this.inPreviaContext) return;
       if (this.runner.active && this.runner.isBusyForReflex()) return;
       this.reflexPending = false;
       setTimeout(() => {
-        if (!this.reflexActive && this.previaReflexEnabled && this.inPreviaContext && !(this.runner.active && this.runner.isBusyForReflex())) {
+        if (!this.reflexActive && !this.ruleTrialActive && this.previaReflexEnabled && this.inPreviaContext && !(this.runner.active && this.runner.isBusyForReflex())) {
           this.startReflexAlert();
         }
       }, 350);
@@ -1987,6 +2363,352 @@
       if (reschedule && this.previaReflexEnabled && this.inPreviaContext) {
         this.scheduleNextReflex();
       }
+      if (this.rulePendingAccuse && !this.ruleTrialActive) {
+        this.tryLaunchRuleTrial();
+      }
+    }
+
+    ensurePreviaPassivesStarted() {
+      if (!this.inPreviaContext || this.players.length === 0) return;
+      if (this.previaReflexEnabled && !this.reflexActive && !this.reflexScheduleTimer) {
+        this.scheduleNextReflex();
+      }
+      if (this.previaRuleEnabled && !this.ruleState) {
+        this.startSecretRuleSystem();
+      }
+    }
+
+    // ==================== PREVIA PASSIVE REGLA SECRETA (1 MIN INITIAL COOLDOWN + 5 MIN CYCLE · 20% PEACE / POLICÍA / UNIVERSAL) ====================
+    startSecretRuleSystem() {
+      if (!this.previaRuleEnabled || !this.inPreviaContext || this.players.length === 0) return;
+      if (this.ruleCycleTimer) { clearTimeout(this.ruleCycleTimer); this.ruleCycleTimer = null; }
+      const COOLDOWN_MS = 60 * 1000; // 1 minute grace period so everyone joins before assigning the first Police/Rule
+      this.ruleState = {
+        kind: "cooldown",
+        rule: {
+          id: "cooldown",
+          title: "Esperando al grupo — Primera norma en 1 min",
+          desc: "Tiempo de cortesía para que se conecten todos antes de sortear la primera norma.",
+        },
+        policeId: null,
+        endsAt: Date.now() + COOLDOWN_MS,
+      };
+      this._updateRuleBanner();
+      this._broadcastRuleState();
+      if (this.ruleTickInterval) clearInterval(this.ruleTickInterval);
+      this.ruleTickInterval = setInterval(() => this._updateRuleBanner(), 1000);
+      this.ruleCycleTimer = setTimeout(() => {
+        this.ruleCycleTimer = null;
+        if (this.inPreviaContext && this.previaRuleEnabled && this.players.length > 0) {
+          this.rollNextSecretRule();
+        }
+      }, COOLDOWN_MS);
+    }
+
+    stopSecretRuleSystem() {
+      if (this.ruleCycleTimer) { clearTimeout(this.ruleCycleTimer); this.ruleCycleTimer = null; }
+      if (this.ruleTickInterval) { clearInterval(this.ruleTickInterval); this.ruleTickInterval = null; }
+      this.ruleState = null;
+      this.rulePendingAccuse = null;
+      if (this.ruleTrialActive) this.closeRuleTrial(false);
+      const banner = document.getElementById("previa-rule-banner");
+      if (banner) banner.classList.add("hidden");
+      this._broadcastRuleState();
+    }
+
+    rollNextSecretRule() {
+      if (this.ruleCycleTimer) { clearTimeout(this.ruleCycleTimer); this.ruleCycleTimer = null; }
+      if (!this.previaRuleEnabled || !this.inPreviaContext) return;
+
+      const DURATION_MS = 5 * 60 * 1000; // 5 minutes
+      const pack = (window.PARTY_PREVIA_PACK && window.PARTY_PREVIA_PACK.SECRET_RULES) || { police: [], universal: [] };
+      const r = Math.random();
+      const onlineHumans = this.players.filter((p) => p.connected && !p.bot);
+
+      if (r < 0.20) {
+        // 20% probability: 5 minutes of peace!
+        this.ruleState = {
+          kind: "peace",
+          rule: { id: "peace", title: "RESPIREN TRANQUILOS — Sin norma durante 5 min", desc: "Descanso oficial: nadie vigila ni hay reglas extra." },
+          policeId: null,
+          endsAt: Date.now() + DURATION_MS,
+        };
+      } else if (r < 0.60 && onlineHumans.length > 0 && pack.police.length > 0) {
+        // 40% probability: Secret Police Officer!
+        const cop = onlineHumans[Math.floor(Math.random() * onlineHumans.length)];
+        const rule = pack.police[Math.floor(Math.random() * pack.police.length)];
+        this.ruleState = {
+          kind: "police",
+          rule,
+          policeId: cop.id,
+          endsAt: Date.now() + DURATION_MS,
+        };
+      } else {
+        // Universal rule (no police — anyone tells Admin to trigger trial!)
+        const list = pack.universal.length ? pack.universal : pack.police;
+        const rule = list[Math.floor(Math.random() * list.length)] || { id: "u0", title: "Prohibido señalar con el dedo", desc: "Avisa al Admin si alguien señala." };
+        this.ruleState = {
+          kind: "universal",
+          rule,
+          policeId: null,
+          endsAt: Date.now() + DURATION_MS,
+        };
+      }
+
+      this._updateRuleBanner();
+      this._broadcastRuleState();
+
+      this.ruleCycleTimer = setTimeout(() => {
+        this.ruleCycleTimer = null;
+        if (this.inPreviaContext && this.previaRuleEnabled) {
+          this.rollNextSecretRule();
+        }
+      }, DURATION_MS);
+    }
+
+    _updateRuleBanner() {
+      const banner = document.getElementById("previa-rule-banner");
+      if (!banner) return;
+      if (!this.inPreviaContext || !this.previaRuleEnabled || !this.ruleState) {
+        banner.classList.add("hidden");
+        return;
+      }
+      const st = this.ruleState;
+      const remSec = Math.max(0, Math.ceil((st.endsAt - Date.now()) / 1000));
+      const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+      const ss = String(remSec % 60).padStart(2, "0");
+      banner.classList.remove("hidden", "peace", "police");
+      if (st.kind === "cooldown") {
+        banner.classList.add("peace");
+        document.getElementById("prb-badge").textContent = "⏳ CALENTANDO";
+      } else if (st.kind === "peace") {
+        banner.classList.add("peace");
+        document.getElementById("prb-badge").textContent = "🕊️ DESCANSO";
+      } else if (st.kind === "police") {
+        banner.classList.add("police");
+        document.getElementById("prb-badge").textContent = "👮 POLICÍA SECRETO";
+      } else {
+        document.getElementById("prb-badge").textContent = "📜 NORMA GLOBAL";
+      }
+      document.getElementById("prb-text").textContent = st.rule.title;
+      document.getElementById("prb-timer").textContent = `${mm}:${ss}`;
+    }
+
+    _broadcastRuleState() {
+      const targets = this.players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatar: p.avatar,
+        color: p.color,
+        connected: Boolean(p.connected || p.bot),
+      }));
+
+      for (const p of this.players) {
+        if (!p.connected || !p.clientId) continue;
+        if (!this.inPreviaContext || !this.previaRuleEnabled || !this.ruleState) {
+          this.sendToPlayer(p, { type: "rule_state", active: false });
+          continue;
+        }
+        const st = this.ruleState;
+        const isPolice = st.kind === "police" && st.policeId === p.id;
+        const canSnitch = isPolice || (st.kind === "universal" && p.id === this.adminId);
+        let trial = null;
+        if (this.ruleTrialActive && this.ruleTrial) {
+          const tr = this.ruleTrial;
+          const accused = this.getPlayerById(tr.targetId);
+          const accuser = this.getPlayerById(tr.accuserId);
+          trial = {
+            stage: tr.stage,
+            ruleTitle: tr.ruleTitle,
+            targetId: tr.targetId,
+            targetName: accused ? accused.name : "Jugador",
+            targetAvatar: accused ? accused.avatar : "👤",
+            accuserLabel: tr.wasSecretPolice ? "🕵️ El Policía Secreto" : (accuser ? `👑 ${accuser.name}` : "La sala"),
+            canVote: tr.stage === "vote" && p.id !== tr.targetId && !tr.votes[p.id],
+            myVote: tr.votes[p.id] || null,
+            verdict: tr.verdict,
+            guiltyCount: Object.values(tr.votes).filter((v) => v === "guilty").length,
+            innocentCount: Object.values(tr.votes).filter((v) => v === "innocent").length,
+            isAdmin: p.id === this.adminId,
+          };
+        }
+        this.sendToPlayer(p, {
+          type: "rule_state",
+          active: true,
+          kind: st.kind,
+          title: st.rule.title,
+          desc: st.rule.desc,
+          isPolice,
+          canSnitch,
+          pendingQueued: Boolean(this.rulePendingAccuse),
+          targets: targets.filter((t) => t.id !== p.id || st.kind === "universal"),
+          trial,
+        });
+      }
+    }
+
+    handleRuleAction(player, msg) {
+      if (!this.inPreviaContext || !this.previaRuleEnabled || !this.ruleState) return;
+      if (msg.action === "accuse") {
+        const st = this.ruleState;
+        const allowed = (st.kind === "police" && st.policeId === player.id) || (st.kind === "universal" && player.id === this.adminId);
+        if (!allowed || this.ruleTrialActive) return;
+        const target = this.getPlayerById(msg.targetId);
+        if (!target) return;
+        this.rulePendingAccuse = {
+          accuserId: player.id,
+          targetId: target.id,
+          ruleTitle: st.rule.title,
+          wasSecretPolice: st.kind === "police",
+        };
+        this._broadcastRuleState();
+        this.tryLaunchRuleTrial();
+        return;
+      }
+      if (msg.action === "vote" && this.ruleTrialActive && this.ruleTrial && this.ruleTrial.stage === "vote") {
+        const tr = this.ruleTrial;
+        if (player.id === tr.targetId || tr.votes[player.id]) return;
+        const v = msg.verdict === "guilty" ? "guilty" : "innocent";
+        tr.votes[player.id] = v;
+        if (window.PartyAudio) window.PartyAudio.playPop();
+        const voters = this.players.filter((p) => (p.connected || p.bot) && p.id !== tr.targetId);
+        this._renderRuleTrialModal();
+        this._broadcastRuleState();
+        if (voters.every((x) => tr.votes[x.id])) {
+          this._resolveRuleTrial();
+        }
+        return;
+      }
+      if (msg.action === "admin_next" && player.id === this.adminId && this.ruleTrialActive && this.ruleTrial) {
+        if (this.ruleTrial.stage === "vote") this._resolveRuleTrial();
+        else this.closeRuleTrial(true);
+      }
+    }
+
+    tryLaunchRuleTrial() {
+      if (!this.rulePendingAccuse || this.ruleTrialActive || this.reflexActive || !this.inPreviaContext) return;
+      if (this.runner.active && this.runner.isBusyForReflex()) return;
+      const req = this.rulePendingAccuse;
+      this.rulePendingAccuse = null;
+      this.ruleTrialActive = true;
+      this.ruleTrial = {
+        ...req,
+        stage: "vote",
+        votes: {},
+        verdict: null,
+      };
+      if (this.runner.active) this.runner.pauseForReflex();
+      if (window.PartyAudio) window.PartyAudio.playBuzz();
+
+      const modal = document.getElementById("modal-rule");
+      if (modal) modal.classList.remove("hidden");
+      this._renderRuleTrialModal();
+      this._broadcastRuleState();
+
+      // Bots auto-vote
+      (this.ruleBotTimers || []).forEach((id) => clearTimeout(id));
+      this.ruleBotTimers = [];
+      this.players
+        .filter((p) => p.bot && p.id !== req.targetId)
+        .forEach((bot) => {
+          const tid = setTimeout(() => {
+            if (this.ruleTrialActive && this.ruleTrial && this.ruleTrial.stage === "vote" && !this.ruleTrial.votes[bot.id]) {
+              this.handleRuleAction(bot, { action: "vote", verdict: Math.random() < 0.65 ? "guilty" : "innocent" });
+            }
+          }, 900 + Math.random() * 1500);
+          this.ruleBotTimers.push(tid);
+        });
+    }
+
+    _resolveRuleTrial() {
+      const tr = this.ruleTrial;
+      if (!tr || tr.stage !== "vote") return;
+      (this.ruleBotTimers || []).forEach((id) => clearTimeout(id));
+      this.ruleBotTimers = [];
+      const g = Object.values(tr.votes).filter((v) => v === "guilty").length;
+      const inn = Object.values(tr.votes).filter((v) => v === "innocent").length;
+      tr.stage = "result";
+      tr.verdict = g >= inn ? "guilty" : "innocent";
+
+      const target = this.getPlayerById(tr.targetId);
+      const accuser = this.getPlayerById(tr.accuserId);
+      if (tr.verdict === "guilty" && target) {
+        target.sips = (target.sips || 0) + 2;
+        if (window.PartyAudio) window.PartyAudio.playDrink();
+      } else if (tr.verdict === "innocent" && accuser) {
+        accuser.sips = (accuser.sips || 0) + 2;
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+      }
+      this._renderRuleTrialModal();
+      this._broadcastRuleState();
+    }
+
+    _renderRuleTrialModal() {
+      const body = document.getElementById("rule-modal-body");
+      const tr = this.ruleTrial;
+      if (!body || !tr) return;
+      const target = this.getPlayerById(tr.targetId);
+      const accuser = this.getPlayerById(tr.accuserId);
+      const g = Object.values(tr.votes).filter((v) => v === "guilty").length;
+      const inn = Object.values(tr.votes).filter((v) => v === "innocent").length;
+
+      if (tr.stage === "vote") {
+        body.innerHTML = `
+          <div class="pill-badge" style="background:#dc2626;color:#fff;">🚨 ¡CHIVATAZO! JUICIO RÁPIDO DE PREVIA</div>
+          <h2 style="margin:0.5rem 0 0.25rem;color:#fef08a;">${this._esc(tr.wasSecretPolice ? "👮 El Policía Secreto" : `👑 ${accuser ? accuser.name : "La sala"}`)} acusa a ${this._esc(target ? target.name : "Jugador")}</h2>
+          <p class="muted" style="font-size:1.15rem;color:#fff;margin-bottom:0.8rem;">Norma incumplida: <strong>«${this._esc(tr.ruleTitle)}»</strong></p>
+          <div style="display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:0.6rem 0;">
+            ${target ? this.renderCharHtml(target, "lg", "fail") : ""}
+            <div style="display:flex;gap:1rem;">
+              <div class="hl-pot-box" style="border-color:#ef4444;min-width:10rem;">
+                <div class="small-muted">⚖️ CULPABLE</div>
+                <div class="hl-pot-num" style="color:#fca5a5;">${g}</div>
+              </div>
+              <div class="hl-pot-box" style="border-color:#10b981;min-width:10rem;">
+                <div class="small-muted">😇 INOCENTE</div>
+                <div class="hl-pot-num" style="color:#6ee7b7;">${inn}</div>
+              </div>
+            </div>
+          </div>
+          <p class="small-muted">Votad desde vuestros móviles · Culpable bebe 2 🍺 · Si es inocente, bebe 2 🍺 quien acusó.</p>
+          <div class="stage-actions" style="margin-top:0.8rem;">
+            <button class="tv-btn primary focusable" id="btn-rule-resolve" data-autofocus="true">⚖️ Dictar sentencia ya</button>
+          </div>
+        `;
+        document.getElementById("btn-rule-resolve").onclick = () => this._resolveRuleTrial();
+      } else {
+        const guilty = tr.verdict === "guilty";
+        const loser = guilty ? target : accuser;
+        body.innerHTML = `
+          <div class="pill-badge" style="background:${guilty ? "#dc2626" : "#10b981"};color:#fff;">
+            ${guilty ? "⚖️ ¡VEREDICTO: CULPABLE!" : "😇 ¡VEREDICTO: INOCENTE!"}
+          </div>
+          <h2 style="margin:0.55rem 0 0.25rem;color:#fef08a;">
+            ${guilty
+              ? `🍺 ${this._esc(target ? target.name : "Acusado")} incumplió la norma y bebe 2 tragos`
+              : `🔥 ¡Falsa acusación! ${this._esc(accuser ? accuser.name : "El acusador")} bebe 2 tragos`}
+          </h2>
+          <p class="small-muted">Votos: ⚖️ ${g} Culpable vs 😇 ${inn} Inocente ${loser ? `· Total acumulado de ${this._esc(loser.name)}: ${loser.sips || 0} 🍺` : ""}</p>
+          <div style="margin:0.65rem 0;">${loser ? this.renderCharHtml(loser, "lg", "fail") : ""}</div>
+          <div class="stage-actions" style="margin-top:0.75rem;">
+            <button class="tv-btn primary lg focusable" id="btn-rule-close" data-autofocus="true">▶ Volver a la partida</button>
+          </div>
+        `;
+        document.getElementById("btn-rule-close").onclick = () => this.closeRuleTrial(true);
+      }
+      window.PartyDPad.setScope("#modal-rule", true);
+    }
+
+    closeRuleTrial(resumeGame = true) {
+      (this.ruleBotTimers || []).forEach((id) => clearTimeout(id));
+      this.ruleBotTimers = [];
+      this.ruleTrialActive = false;
+      this.ruleTrial = null;
+      const modal = document.getElementById("modal-rule");
+      if (modal) modal.classList.add("hidden");
+      this._broadcastRuleState();
+      if (resumeGame && this.runner.active) this.runner.resumeFromReflex();
+      if (!this.modalOpen && !this.reflexActive) window.PartyDPad.setScope(`#screen-${this.screen}`, false);
     }
 
     _esc(str) {

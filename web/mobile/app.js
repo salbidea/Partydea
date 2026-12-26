@@ -17,7 +17,11 @@
     { id: "pinturillo", label: "🎨 Pinturillo", prompt: "Palabra a dibujar (1 sola palabra)", placeholder: "Ej: Volcán (sin espacios)" },
     { id: "mente_vacuna", label: "🐄 Mente Vacuna", prompt: "Pregunta para Mente Vacuna", placeholder: "Ej: Una tapa imprescindible en España" },
     { id: "codigo_secreto", label: "🕵️‍♂️ Código Secreto", prompt: "Palabra clave (1 palabra)", placeholder: "Ej: FARO" },
-    { id: "drink", label: "🍻 Drink!", prompt: "Reto / Yo Nunca (Drink!)", placeholder: "Ej: Yo nunca he..." },
+    { id: "drink", label: "🍻 Yo Nunca / Previa", prompt: "Frase de Yo Nunca o Reto", placeholder: "Ej: Yo nunca he..." },
+    { id: "prefieres", label: "🔵🔴 ¿Qué Prefieres?", prompt: "Opción AZUL (¿Qué Prefieres?)", placeholder: "Ej: Hablar siempre gritando" },
+    { id: "duelos", label: "⚔️ Duelos", prompt: "Pregunta para Duelos (cara a cara)", placeholder: "Ej: ¿Quién de los dos liga más?" },
+    { id: "five_sec", label: "⏱️ 5 Segundos", prompt: "Reto rápido de 5 Segundos", placeholder: "Ej: Di 3 excusas para llegar tarde" },
+    { id: "bomba", label: "💣 La Bomba", prompt: "Categoría para Cultura Chupística / La Bomba", placeholder: "Ej: Cosas de un piso de estudiantes" },
   ];
 
   const SUG_GAMES = [
@@ -31,7 +35,7 @@
     "🎨 Pinturillo / Gartic",
     "🐄 Mente Vacuna",
     "🕵️‍♂️ Código Secreto",
-    "🍻 Drink!",
+    "🍻 Zona Previa",
   ];
 
   let ws = null;
@@ -234,6 +238,17 @@
     if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
   }
 
+  function updatePlayerScoreBadge() {
+    if (!player) return;
+    const el = $("pb-score");
+    if (!el) return;
+    if (player.isPrevia) {
+      el.textContent = `🍺 ${player.sips || 0} tragos`;
+    } else {
+      el.textContent = `🏆 ${player.wins || 0} · ${player.score || 0} pts`;
+    }
+  }
+
   function handleMessage(msg) {
     if (msg.type === "pong") {
       const rtt = Math.max(1, Math.round(performance.now() - Number(msg.t || 0)));
@@ -258,6 +273,8 @@
         avatar: msg.avatar,
         color: msg.color,
         score: msg.score || 0,
+        sips: msg.sips || 0,
+        isPrevia: Boolean(msg.isPrevia),
         wins: msg.wins || 0,
         isAdmin: Boolean(msg.isAdmin),
       };
@@ -275,7 +292,7 @@
       }, 900);
       $("pb-name").textContent = (player.isAdmin ? "👑 " : "") + player.name;
       $("pb-status").textContent = msg.reclaimed ? "🔄 ¡Puesto recuperado!" : player.isAdmin ? "👑 Anfitrión de la sala" : "Conectado a la TV";
-      $("pb-score").textContent = `🏆 ${player.wins} · ${player.score} pts`;
+      updatePlayerScoreBadge();
       vibrate(50);
       return;
     }
@@ -293,13 +310,19 @@
     if (msg.type === "score_update") {
       if (player) {
         if (typeof msg.score === "number") player.score = msg.score;
+        if (typeof msg.sips === "number") player.sips = msg.sips;
+        if (typeof msg.isPrevia === "boolean") player.isPrevia = msg.isPrevia;
         if (typeof msg.wins === "number") player.wins = msg.wins;
-        $("pb-score").textContent = `🏆 ${player.wins || 0} · ${player.score || 0} pts`;
+        updatePlayerScoreBadge();
       }
       return;
     }
     if (msg.type === "reflex_state") {
       renderReflexOverlay(msg);
+      return;
+    }
+    if (msg.type === "rule_state") {
+      renderRuleState(msg);
       return;
     }
     if (msg.type === "game_state") {
@@ -311,22 +334,28 @@
       }
       if (player) {
         if (typeof msg.score === "number") player.score = msg.score;
+        if (typeof msg.sips === "number") player.sips = msg.sips;
+        if (typeof msg.isPrevia === "boolean") player.isPrevia = msg.isPrevia;
         if (typeof msg.wins === "number") player.wins = msg.wins;
         if (typeof msg.isAdmin === "boolean") {
           player.isAdmin = msg.isAdmin;
           $("pb-name").textContent = (player.isAdmin ? "👑 " : "") + player.name;
           $("pb-status").textContent = player.isAdmin ? "👑 Anfitrión (Control TV)" : "Conectado a la TV";
         }
-        $("pb-score").textContent = `🏆 ${player.wins || 0} · ${player.score || 0} pts`;
+        updatePlayerScoreBadge();
       }
       renderAdminBar(msg.isAdmin ? msg.adminControls : null);
       if (joined) renderGameState(msg);
       return;
     }
     if (msg.type === "content_ack") {
-      $("med-msg").textContent = msg.ok ? "✅ ¡Añadido a la TV!" : "❌ Error al enviar";
+      $("med-msg").textContent = msg.ok ? "✅ ¡Guardado en la TV (prioritaria hoy)!" : "❌ Error al enviar";
       $("med-main").value = "";
       setTimeout(() => ($("med-msg").textContent = ""), 3000);
+      return;
+    }
+    if (msg.type === "custom_list_update") {
+      renderMobileCustomList(msg.items || []);
       return;
     }
     if (msg.type === "suggest_ack") {
@@ -374,6 +403,121 @@
         });
       };
     });
+  }
+
+  let lastRuleState = null;
+
+  function openRuleAccusePicker() {
+    if (!lastRuleState || !lastRuleState.canSnitch) return;
+    const ov = $("m-rule-overlay");
+    const card = $("m-rule-card");
+    if (!ov || !card) return;
+    const targets = lastRuleState.targets || [];
+    ov.classList.remove("hidden");
+    card.innerHTML = `
+      <h3 style="margin:0 0 4px;color:#fde047;">🚨 ¿Quién incumplió la norma?</h3>
+      <p class="small">«${esc(lastRuleState.title || "")}» — El juicio saltará en cuanto el juego pueda pausarse.</p>
+      <div class="vote-grid" style="margin-top:10px;">
+        ${targets.map((t) => `
+          <button type="button" class="vote-btn" data-accuse-id="${esc(t.id)}" style="--pcol:${esc(t.color || "#fbbf24")}">
+            <span class="v-av">${t.avatar}</span>
+            <span>${esc(t.name)}${t.connected ? "" : " (🔴)"}</span>
+          </button>
+        `).join("")}
+      </div>
+      <button type="button" id="btn-rule-cancel-pick" class="m-btn secondary" style="margin-top:12px;">Cancelar</button>
+    `;
+    card.querySelectorAll("[data-accuse-id]").forEach((b) => {
+      b.onclick = () => {
+        playMobileSound("buzz");
+        vibrate(60);
+        wsSend({ type: "rule_action", playerId: player ? player.id : null, action: "accuse", targetId: b.dataset.accuseId });
+        ov.classList.add("hidden");
+      };
+    });
+    $("btn-rule-cancel-pick").onclick = () => ov.classList.add("hidden");
+  }
+
+  function renderRuleState(st) {
+    lastRuleState = st;
+    const bar = $("m-rule-bar");
+    const badge = $("m-rule-badge");
+    const text = $("m-rule-text");
+    const snitchBtn = $("btn-m-rule-snitch");
+    const ov = $("m-rule-overlay");
+    const card = $("m-rule-card");
+    if (!bar) return;
+
+    if (!st || !st.active) {
+      bar.classList.add("hidden");
+      if (ov) ov.classList.add("hidden");
+      return;
+    }
+
+    bar.classList.remove("hidden", "police", "peace");
+    if (st.kind === "cooldown") {
+      bar.classList.add("peace");
+      badge.textContent = "⏳ REGLA SECRETA (1 min)";
+      text.textContent = "Esperando a que entre el grupo antes de la primera norma";
+    } else if (st.kind === "peace") {
+      bar.classList.add("peace");
+      badge.textContent = "🕊️ RESPIREN TRANQUILOS";
+      text.textContent = "Sin norma extra durante estos 5 minutos";
+    } else if (st.kind === "police") {
+      bar.classList.add("police");
+      badge.textContent = st.isPolice ? "👮 ¡ERES EL POLICÍA SECRETO!" : "👮 POLICÍA SECRETO VIGILANDO";
+      text.textContent = st.title || "";
+    } else {
+      badge.textContent = "📜 NORMA GLOBAL (5 min)";
+      text.textContent = st.title || "";
+    }
+
+    if (snitchBtn) {
+      snitchBtn.classList.toggle("hidden", !st.canSnitch || Boolean(st.trial));
+      snitchBtn.textContent = st.pendingQueued ? "⏳ Juicio en cola..." : (st.isPolice ? "🚨 ¡Chivarse!" : "🚨 Acusar");
+      snitchBtn.disabled = Boolean(st.pendingQueued);
+      snitchBtn.onclick = () => openRuleAccusePicker();
+    }
+
+    if (st.trial && ov && card) {
+      const tr = st.trial;
+      ov.classList.remove("hidden");
+      if (tr.stage === "vote") {
+        card.innerHTML = `
+          <div style="text-align:center;">
+            <h3 style="margin:0 0 4px;color:#fde047;">🚨 ¡JUICIO DE PREVIA!</h3>
+            <p class="small">${esc(tr.accuserLabel)} acusa a <strong>${tr.targetAvatar} ${esc(tr.targetName)}</strong></p>
+            <div class="da-rem-pill" style="margin:8px 0;">«${esc(tr.ruleTitle)}»</div>
+            ${tr.canVote ? `
+              <div class="yn-m-row">
+                <button type="button" id="btn-tr-guilty" class="yn-m-btn yes">⚖️ CULPABLE (2 🍺)</button>
+                <button type="button" id="btn-tr-innocent" class="yn-m-btn no">😇 INOCENTE</button>
+              </div>
+            ` : `<p class="small" style="color:#6ee7b7;">${tr.myVote ? `✅ Voto enviado (${tr.myVote === "guilty" ? "Culpable" : "Inocente"})` : "Eres el acusado — esperando sentencia del salón..."}</p>`}
+            ${tr.isAdmin ? `<button type="button" id="btn-tr-admin" class="m-btn secondary" style="margin-top:10px;">👑 Dictar sentencia ya</button>` : ""}
+          </div>
+        `;
+        if (tr.canVote) {
+          $("btn-tr-guilty").onclick = () => { playMobileSound("tap"); vibrate(40); wsSend({ type: "rule_action", playerId: player ? player.id : null, action: "vote", verdict: "guilty" }); };
+          $("btn-tr-innocent").onclick = () => { playMobileSound("tap"); vibrate(30); wsSend({ type: "rule_action", playerId: player ? player.id : null, action: "vote", verdict: "innocent" }); };
+        }
+        const ab = $("btn-tr-admin");
+        if (ab) ab.onclick = () => wsSend({ type: "rule_action", playerId: player ? player.id : null, action: "admin_next" });
+      } else {
+        const guilty = tr.verdict === "guilty";
+        card.innerHTML = `
+          <div style="text-align:center;padding:8px 0;">
+            <div class="dr-big-num ${guilty ? "" : "safe"}">${guilty ? "⚖️ ¡CULPABLE! (Bebe 2 🍺)" : "😇 ¡INOCENTE! (Acusador bebe 2 🍺)"}</div>
+            <p class="small">Votos: ${tr.guiltyCount} Culpable vs ${tr.innocentCount} Inocente</p>
+            ${tr.isAdmin ? `<button type="button" id="btn-tr-close" class="m-btn primary" style="margin-top:10px;">👑 ▶ Volver a la partida</button>` : `<p class="small">Volviendo a la partida...</p>`}
+          </div>
+        `;
+        const cb = $("btn-tr-close");
+        if (cb) cb.onclick = () => wsSend({ type: "rule_action", playerId: player ? player.id : null, action: "admin_next" });
+      }
+    } else if (ov && (!card.innerHTML || card.innerHTML.indexOf("btn-rule-cancel-pick") === -1)) {
+      ov.classList.add("hidden");
+    }
   }
 
   function renderReflexOverlay(st) {
@@ -1166,8 +1310,8 @@
     if (view === "cow_input") {
       stage.innerHTML = `
         <div class="card cow-card">
-          <h3>🐄 Mente Vacuna</h3>
-          ${st.hasPinkCow ? `<div class="pink-cow-banner">🩷 ¡Vaca Rosa en la ronda anterior (-1 pt)! ¡Intenta coincidir con la mayoría!</div>` : ""}
+          <h3>🐄 Mente Vacuna${st.isDrinkCow ? " · Previa" : ""}</h3>
+          ${st.hasPinkCow ? `<div class="pink-cow-banner">${st.isDrinkCow ? "🩷 ¡Te tocó la Vaca Rosa (bebes 3 tragos)! ¡Intenta coincidir con la mayoría!" : "🩷 ¡Vaca Rosa en la ronda anterior (-1 pt)! ¡Intenta coincidir con la mayoría!"}</div>` : ""}
           <p style="font-size:16px;font-weight:800;color:#fff;margin:8px 0 12px;">${esc(st.prompt || "")}</p>
           ${st.submitted
             ? `<div class="cow-sent">✅ Respuesta enviada: <strong>"${esc(st.submitted)}"</strong><br/><span class="small">Esperando al resto del rebaño...</span></div>`
@@ -1194,10 +1338,11 @@
     if (view === "cow_admin_reveal") {
       const list = st.entries || [];
       const step = st.adjStep || 1;
+      const isDrinkCow = Boolean(st.isDrinkCow);
       stage.innerHTML = `
         <div class="card cow-admin-card">
           <h3>⚖️ Árbitro Admin · Mente Vacuna</h3>
-          <p class="small">Si alguien puso un sinónimo que el juego no detectó (ej: fútbol / soccer), dale <strong>+${step}</strong> (o quita <strong>-${step}</strong>):</p>
+          <p class="small">${isDrinkCow ? "Si alguien puso un sinónimo que el juego no detectó, añádelo a la mayoría (+3 🍺 a repartir) o quítalo:" : `Si alguien puso un sinónimo que el juego no detectó (ej: fútbol / soccer), dale <strong>+${step}</strong> (o quita <strong>-${step}</strong>):`}</p>
           <div class="cow-adj-list">
             ${list
               .map(
@@ -1205,11 +1350,11 @@
               <div class="cow-adj-row">
                 <div class="cow-adj-info">
                   <strong>${e.avatar} ${esc(e.name)}</strong>
-                  <small>"${esc(e.raw)}" · ${st.isPopurri ? `${e.score} pts` : `${e.score}/${st.targetPts} pts`} ${e.adminAdj ? `(⚖️ ${e.adminAdj > 0 ? "+" + e.adminAdj : e.adminAdj})` : ""}</small>
+                  <small>"${esc(e.raw)}" · ${isDrinkCow ? (e.inMajority ? "🍺 Mayoría (reparte 3)" : "Sin reparto") : (st.isPopurri ? `${e.score} pts` : `${e.score}/${st.targetPts} pts`)} ${!isDrinkCow && e.adminAdj ? `(⚖️ ${e.adminAdj > 0 ? "+" + e.adminAdj : e.adminAdj})` : ""}</small>
                 </div>
                 <div class="cow-adj-btns">
-                  <button type="button" class="cow-adj-btn minus" data-adj-pid="${e.id}" data-adj-d="${-step}">-${step}</button>
-                  <button type="button" class="cow-adj-btn plus" data-adj-pid="${e.id}" data-adj-d="${step}">+${step}</button>
+                  <button type="button" class="cow-adj-btn minus" data-adj-pid="${e.id}" data-adj-d="${-step}">${isDrinkCow ? "−" : `-${step}`}</button>
+                  <button type="button" class="cow-adj-btn plus" data-adj-pid="${e.id}" data-adj-d="${step}">${isDrinkCow ? "+🍺" : `+${step}`}</button>
                 </div>
               </div>
             `
@@ -1365,13 +1510,13 @@
         const curH = horses.find((h) => h.id === chosenSuit) || horses[0];
         stage.innerHTML = `
           <div class="card">
-            <h3>${esc(st.title || "🐎 Carrera de Caballos")}</h3>
-            <p class="small">${esc(st.subtitle || "Elige caballo y apuesta 1–5 tragos")}</p>
+            <h3>${esc(st.title || "🐎 Carrera de Caballos (3 Etapas)")}</h3>
+            <p class="small">${esc(st.subtitle || "Elige tu caballo de la baraja española y apuesta 1–5 tragos")}</p>
             <div class="horse-m-grid">
               ${horses.map((h) => `
                 <button type="button" class="horse-m-btn ${chosenSuit === h.id ? "active" : ""}" data-hsuit="${esc(h.id)}" style="--hcol:${esc(h.color)}">
-                  <span class="hm-ico">${h.icon} ${h.horse}</span>
-                  <strong>${esc(h.name)}</strong>
+                  ${window.SpanishDeck ? window.SpanishDeck.renderCard({ suit: h.id, value: 11 }, { size: "xs" }) : ""}
+                  <strong>Caballo de ${esc(h.name)}</strong>
                 </button>
               `).join("")}
             </div>
@@ -1382,7 +1527,7 @@
               `).join("")}
             </div>
             <button type="button" id="btn-horse-confirm" class="m-btn primary lg" style="margin-top:14px;">
-              🏁 Apostar ${chosenAmt} 🍺 a ${curH ? `${curH.icon} ${esc(curH.name)}` : ""}
+              🏁 Apostar ${chosenAmt} 🍺 al Caballo de ${curH ? esc(curH.name) : ""}
             </button>
           </div>
         `;
@@ -1403,6 +1548,502 @@
         }
       };
       renderHorseForm();
+      return;
+    }
+
+    if (view === "yo_nunca_vote") {
+      const ch = st.choice || null;
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>${esc(st.title || "🙋 Yo Nunca...")}</h3>
+          <p style="font-size:17px;font-weight:800;color:#fff;margin:8px 0 6px;line-height:1.3;">${esc(st.subtitle || "")}</p>
+          <p class="small" style="color:#fde68a;">🍺 Si lo hiciste: ${st.sips || 1} trago${(st.sips || 1) > 1 ? "s" : ""}</p>
+          <div class="yn-m-row">
+            <button type="button" id="btn-yn-yes" class="yn-m-btn yes" ${ch === "yes" ? 'style="box-shadow:0 0 18px rgba(251,191,36,0.8);transform:scale(1.03);"' : ""}>
+              🍻 YO SÍ${ch === "yes" ? " ✓" : ""}
+            </button>
+            <button type="button" id="btn-yn-no" class="yn-m-btn no" ${ch === "no" ? 'style="box-shadow:0 0 18px rgba(52,211,153,0.8);transform:scale(1.03);"' : ""}>
+              😇 YO NO${ch === "no" ? " ✓" : ""}
+            </button>
+          </div>
+          ${ch ? `<p class="small" style="margin-top:10px;color:#6ee7b7;">✅ Voto registrado (${ch === "yes" ? "YO SÍ · bebes" : "YO NO · te libras"}). Puedes cambiarlo si te equivocaste.</p>` : ""}
+        </div>
+      `;
+      $("btn-yn-yes").onclick = () => { playMobileSound("tap"); vibrate(40); sendAction("yo_nunca", { choice: "yes" }); };
+      $("btn-yn-no").onclick = () => { playMobileSound("tap"); vibrate(25); sendAction("yo_nunca", { choice: "no" }); };
+      return;
+    }
+
+    if (view === "high_low") {
+      const cardHtml = window.SpanishDeck && st.card ? window.SpanishDeck.renderCard(st.card, { size: "md" }) : "";
+      const cardName = window.SpanishDeck && st.card ? window.SpanishDeck.cardLabel(st.card) : "";
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🃏 Mayor o Menor</h3>
+          <p class="small">La siguiente carta de la baraja española será...</p>
+          <div style="margin:10px auto;">${cardHtml}</div>
+          <div style="font-weight:900;font-size:15px;color:#fef3c7;margin-bottom:6px;">${esc(cardName)}</div>
+          <div class="da-rem-pill" style="margin-bottom:6px;">🔥 Si fallas bebes <strong>${st.penalty || 2} 🍺</strong>${st.streak > 0 ? ` · Racha: ${st.streak}` : ""}</div>
+          <div class="hl-m-row">
+            <button type="button" id="btn-hl-low" class="hl-m-btn low">⬇️ MENOR</button>
+            <button type="button" id="btn-hl-high" class="hl-m-btn high">⬆️ MAYOR</button>
+          </div>
+        </div>
+      `;
+      let locked = false;
+      const pick = (guess) => {
+        if (locked) return;
+        locked = true;
+        $("btn-hl-low").disabled = true;
+        $("btn-hl-high").disabled = true;
+        playMobileSound("tap");
+        vibrate(45);
+        sendAction("hl_guess", { guess });
+      };
+      $("btn-hl-low").onclick = () => pick("low");
+      $("btn-hl-high").onclick = () => pick("high");
+      return;
+    }
+
+    if (view === "quinito_roll") {
+      const canSingle = Boolean(st.canPickSingle && Array.isArray(st.currentDice) && st.currentDice.length === 2);
+      const [dL, dR] = canSingle ? st.currentDice : [null, null];
+      stage.innerHTML = `
+        <div class="card buzzer-wrap">
+          <h3>🎲 Quinito · ¡Tu turno!</h3>
+          <p class="small">${st.prevLabel ? `Tienes que superar: <strong style="color:#fde047;">${esc(st.prevLabel)}</strong> · ` : ""}Bote actual: <strong style="color:#fde047;">${st.pot || 1} 🍺</strong></p>
+          ${canSingle ? `
+            <div class="da-rem-pill ready" style="margin:6px 0 10px;">
+              🔓 Cubilete levantado a la vista: <strong>Izq: 🎲 ${dL}</strong> · <strong>Drch: 🎲 ${dR}</strong>
+            </div>
+            <p class="small" style="margin-bottom:8px;">Si tiras 1 dado, el otro queda <strong>a la vista en la TV</strong> y el que tiras va secreto al cubilete:</p>
+            <div class="yn-m-row" style="width:100%;margin-top:0;">
+              <button type="button" class="yn-m-btn no" data-qroll="left">⬅️ Meter Izq<br/><small>(dejar ${dR} visible)</small></button>
+              <button type="button" class="yn-m-btn no" data-qroll="right">➡️ Meter Drch<br/><small>(dejar ${dL} visible)</small></button>
+            </div>
+            <button type="button" class="m-btn primary lg" data-qroll="both" style="margin-top:10px;">🎲🎲 Meter AMBOS al cubilete</button>
+          ` : `
+            <button type="button" data-qroll="both" class="giant-buzzer">🎲🎲<br/>TIRAR</button>
+            <p class="small" style="margin-top:8px;">Solo tú verás el resultado bajo el cubilete.</p>
+          `}
+        </div>
+      `;
+      let fired = false;
+      stage.querySelectorAll("[data-qroll]").forEach((btn) => {
+        btn.onclick = () => {
+          if (fired) return;
+          fired = true;
+          stage.querySelectorAll("[data-qroll]").forEach((x) => (x.disabled = true));
+          playMobileSound("buzz");
+          vibrate([40, 40, 60]);
+          sendAction("quinito_roll", { mode: btn.dataset.qroll });
+        };
+      });
+      return;
+    }
+
+    if (view === "quinito_declare") {
+      const dice = st.dice || [1, 1];
+      const real = st.realHand || { label: "" };
+      const hands = st.hands || [];
+      const isSum = st.mode === "sum";
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🤫 Bajo el cubilete (Solo tú)</h3>
+          <div class="da-rem-pill ready" style="margin:6px 0 8px;">
+            🎲 Has sacado <strong>${dice[0]} y ${dice[1]}</strong> → <strong>${esc(real.label)}</strong>
+          </div>
+          <p class="small">${st.prevLabel ? `Debes anunciar algo mayor que <strong>${esc(st.prevLabel)}</strong>. ` : ""}Elige qué jugada anunciar (en verde tu tirada real; el resto es farol):</p>
+          <div class="quinito-hand-grid">
+            ${hands.map((h) => `
+              <button type="button" class="qh-btn ${h.isReal ? "real" : ""} ${h.quinito ? "quinito" : ""}" data-qhid="${esc(h.id)}" ${h.allowed ? "" : "disabled"}>
+                ${h.quinito ? (isSum ? "🔥 12" : "🔥 21") : esc(h.id)}
+              </button>
+            `).join("")}
+          </div>
+          <p class="small" style="margin-top:8px;color:#fde68a;">${isSum ? "Modo Número más alto: 2 → 12 (🔥 12 Doble Seis)" : "Orden clásico: 31..65 &lt; Parejas (11..66) &lt; 🔥 21 QUINITO"} · Bote: ${st.pot || 1} 🍺</p>
+        </div>
+      `;
+      let locked = false;
+      stage.querySelectorAll("[data-qhid]").forEach((b) => {
+        b.onclick = () => {
+          if (locked || b.disabled) return;
+          locked = true;
+          playMobileSound("tap");
+          vibrate(45);
+          stage.querySelectorAll("[data-qhid]").forEach((x) => (x.disabled = true));
+          sendAction("quinito_declare", { handId: b.dataset.qhid });
+        };
+      });
+      return;
+    }
+
+    if (view === "quinito_decide") {
+      const dec = st.declared || { label: "?" };
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🤔 ¿Verdad o farol?</h3>
+          <p class="small"><strong>${esc(st.fromName || "Rival")}</strong> te pasa el cubilete anunciando:</p>
+          <div class="dr-big-num" style="margin:8px 0;">🎲 ${esc(dec.label)}</div>
+          <p class="small" style="color:#fde68a;margin-bottom:12px;">Bote en juego: <strong>${st.pot || 1} 🍺</strong> (si levantas y era verdad, bebes tú; si mentía, bebe ${esc(st.fromName || "el rival")}).</p>
+          <button type="button" id="btn-q-lift" class="m-btn primary lg" style="background:linear-gradient(135deg,#dc2626,#991b1b);border-color:#fca5a5;">
+            🚨 ¡MENTIRA! Levantar cubilete
+          </button>
+          ${st.canBeat ? `
+            <button type="button" id="btn-q-believe" class="m-btn secondary lg" style="margin-top:10px;border-color:#6ee7b7;color:#a7f3d0;">
+              ✅ Me lo creo (tirar para superar)
+            </button>
+          ` : `<p class="small" style="margin-top:10px;color:#fca5a5;">🔥 ¡Anunció ${st.mode === "sum" ? "12 (DOBLE SEIS)" : "21 QUINITO"}! No se puede superar: debes levantar.</p>`}
+        </div>
+      `;
+      let locked = false;
+      const sendDec = (decision) => {
+        if (locked) return;
+        locked = true;
+        if ($("btn-q-lift")) $("btn-q-lift").disabled = true;
+        if ($("btn-q-believe")) $("btn-q-believe").disabled = true;
+        playMobileSound("tap");
+        vibrate(50);
+        sendAction("quinito_decide", { decision });
+      };
+      $("btn-q-lift").onclick = () => sendDec("lift");
+      if ($("btn-q-believe")) $("btn-q-believe").onclick = () => sendDec("believe");
+      return;
+    }
+
+    if (view === "bicho_hand") {
+      const hasDeck = Boolean(window.SpanishDeck && st.card);
+      const faceHtml = hasDeck ? window.SpanishDeck.renderCard(st.card, { size: "md" }) : "";
+      const backHtml = window.SpanishDeck ? window.SpanishDeck.renderBack({ size: "md" }) : "";
+      const cardName = hasDeck ? window.SpanishDeck.cardLabel(st.card) : "";
+      let revealed = false;
+
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🪲 El Bicho · Tu carta secreta</h3>
+          <p class="small">${st.isMyTurn ? "⚡ ¡Es TU turno! La carta más baja bebe 2 y la más alta manda 2." : `Turno de <strong>${esc(st.turnName || "...")}</strong>`}</p>
+          <div id="bicho-card-slot" style="margin:10px auto;cursor:pointer;">${backHtml}</div>
+          <div id="bicho-card-lbl" style="font-weight:900;font-size:15px;color:#fde68a;min-height:22px;">🔒 Toca la carta para mirarla</div>
+          ${st.lastMsg ? `<p class="small" style="margin:6px 0;color:#93c5fd;">${esc(st.lastMsg)}</p>` : ""}
+          ${st.isMyTurn ? `
+            <div class="yn-m-row" style="margin-top:12px;">
+              <button type="button" id="btn-bicho-keep" class="yn-m-btn no">✋ Me planto</button>
+              <button type="button" id="btn-bicho-swap" class="yn-m-btn yes">${st.isLast ? "🃏 Cambiar con mazo" : `🔄 Cambiar con ${esc(st.nextName || "siguiente")}`}</button>
+            </div>
+          ` : `<p class="small" style="margin-top:10px;">Espera tu turno · El As solo vence al Rey (12) · si hay números iguales pierde el 11 · el Rey bloquea.</p>`}
+        </div>
+      `;
+
+      const slot = $("bicho-card-slot");
+      const lbl = $("bicho-card-lbl");
+      if (slot) {
+        slot.onclick = () => {
+          revealed = !revealed;
+          playMobileSound("tap");
+          vibrate(20);
+          slot.innerHTML = revealed ? faceHtml : backHtml;
+          lbl.textContent = revealed ? `🃏 ${cardName} (toca para ocultar)` : "🔒 Toca la carta para mirarla";
+        };
+      }
+      if (st.isMyTurn) {
+        let locked = false;
+        const doMove = (move) => {
+          if (locked) return;
+          locked = true;
+          $("btn-bicho-keep").disabled = true;
+          $("btn-bicho-swap").disabled = true;
+          playMobileSound("tap");
+          vibrate(45);
+          sendAction("bicho_move", { move });
+        };
+        $("btn-bicho-keep").onclick = () => doMove("keep");
+        $("btn-bicho-swap").onclick = () => doMove("swap");
+      }
+      return;
+    }
+
+    if (view === "prefieres_vote") {
+      const ch = st.choice || null;
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🔵🔴 ¿Qué Prefieres?</h3>
+          <p class="small">La opción con <strong>menos votos</strong> bebe 2 tragos 🍺</p>
+          <div class="pref-m-stack">
+            <button type="button" id="btn-pref-a" class="pref-m-btn blue ${ch === "a" ? "chosen" : ""}">
+              🔵 ${esc(st.a || "")}${ch === "a" ? " ✓" : ""}
+            </button>
+            <button type="button" id="btn-pref-b" class="pref-m-btn red ${ch === "b" ? "chosen" : ""}">
+              🔴 ${esc(st.b || "")}${ch === "b" ? " ✓" : ""}
+            </button>
+          </div>
+          ${ch ? `<p class="small" style="margin-top:10px;color:#6ee7b7;">✅ Voto registrado. Esperando al resto...</p>` : ""}
+        </div>
+      `;
+      $("btn-pref-a").onclick = () => { playMobileSound("tap"); vibrate(35); sendAction("pref_vote", { choice: "a" }); };
+      $("btn-pref-b").onclick = () => { playMobileSound("tap"); vibrate(35); sendAction("pref_vote", { choice: "b" }); };
+      return;
+    }
+
+    if (view === "duelo_pick_rival") {
+      const list = st.players || [];
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>⚔️ ¡Has salido al Duelo!</h3>
+          <p class="small">Elige contra quién te enfrentas (o déjalo al azar):</p>
+          <div class="vote-grid" style="margin-top:8px;">
+            ${list.map((p) => `
+              <button type="button" class="vote-btn" data-rival-id="${esc(p.id)}" style="--pcol:${esc(p.color || "#fbbf24")}">
+                <span class="v-av">${p.avatar}</span>
+                <span>${esc(p.name)}</span>
+              </button>
+            `).join("")}
+          </div>
+          <button type="button" id="btn-duelo-rand-m" class="m-btn primary lg" style="margin-top:12px;">🎲 Elegir rival al azar</button>
+        </div>
+      `;
+      stage.querySelectorAll("[data-rival-id]").forEach((b) => {
+        b.onclick = () => { playMobileSound("tap"); vibrate(45); sendAction("duelo_pick_rival", { targetId: b.dataset.rivalId }); };
+      });
+      $("btn-duelo-rand-m").onclick = () => { playMobileSound("tap"); vibrate(45); sendAction("duelo_pick_rival", { random: true }); };
+      return;
+    }
+
+    if (view === "duelo_vote") {
+      const a = st.optA;
+      const b = st.optB;
+      const picked = st.myPick;
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>⚔️ Duelo · Pregunta ${st.roundNum || 1}/5</h3>
+          <div class="da-rem-pill" style="margin:6px 0;">Si coincidís todos beben 1 🍺 · Si falláis bebéis <strong>${st.failSips || 5} 🍺</strong></div>
+          <p style="font-size:17px;font-weight:900;color:#fff;margin:8px 0 12px;line-height:1.3;">${esc(st.question || "")}</p>
+          <div class="pref-m-stack">
+            <button type="button" id="btn-duelo-a" class="pref-m-btn blue ${picked === a.id ? "chosen" : ""}" style="text-align:center;">
+              ${a.avatar} ${esc(a.name)} ${a.isMe ? "(TÚ MISMO)" : "(EL OTRO)"}
+            </button>
+            <button type="button" id="btn-duelo-b" class="pref-m-btn red ${picked === b.id ? "chosen" : ""}" style="text-align:center;">
+              ${b.avatar} ${esc(b.name)} ${b.isMe ? "(TÚ MISMO)" : "(EL OTRO)"}
+            </button>
+          </div>
+          ${picked ? `<p class="small" style="margin-top:10px;color:#6ee7b7;">✅ Elección enviada. Esperando a tu rival...</p>` : ""}
+        </div>
+      `;
+      $("btn-duelo-a").onclick = () => { playMobileSound("tap"); vibrate(40); sendAction("duelo_pick", { targetId: a.id }); };
+      $("btn-duelo-b").onclick = () => { playMobileSound("tap"); vibrate(40); sendAction("duelo_pick", { targetId: b.id }); };
+      return;
+    }
+
+    if (view === "five_sec_ready") {
+      const isRun = st.mode === "run";
+      stage.innerHTML = `
+        <div class="card buzzer-wrap">
+          <h3>${isRun ? "🔥 ¡HABLA YA! (5,5 SEGUNDOS)" : "⏱️ ¡Te toca el reto de 5 Segundos!"}</h3>
+          <p style="font-size:17px;font-weight:900;color:#fef08a;margin:8px 0 12px;">
+            ${isRun ? `«${esc(st.prompt || "")}»` : "🔒 La pregunta saldrá al pulsar ¡EMPEZAR! (tendrás 5,5s)"}
+          </p>
+          <button type="button" id="btn-m-5s" class="giant-buzzer">${isRun ? "✅<br/>¡LO DIJE!" : "🔥<br/>¡EMPEZAR!"}</button>
+        </div>
+      `;
+      const btn = $("btn-m-5s");
+      let clicked = false;
+      btn.onclick = () => {
+        if (clicked) return;
+        clicked = true;
+        btn.disabled = true;
+        playMobileSound("buzz");
+        vibrate(60);
+        sendAction(isRun ? "fivesec_done" : "fivesec_start");
+      };
+      return;
+    }
+
+    if (view === "five_sec_vote") {
+      const mv = st.myVote;
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>⚖️ ¿Cuela lo de ${esc(st.targetName || "...")}?</h3>
+          <p style="font-size:15px;font-weight:800;color:#fef3c7;margin:6px 0;">«${esc(st.prompt || "")}»</p>
+          <p class="small">${st.timedOut ? "⏰ Se le acabó el tiempo (si no cuela bebe 3 🍺)" : "Si no cuela bebe 2 🍺"}</p>
+          <div class="yn-m-row">
+            <button type="button" id="btn-5s-pass" class="yn-m-btn no" ${mv === "pass" ? 'style="box-shadow:0 0 18px #34d399;"' : ""}>✅ ¡CUELA!${mv === "pass" ? " ✓" : ""}</button>
+            <button type="button" id="btn-5s-fail" class="yn-m-btn yes" ${mv === "fail" ? 'style="box-shadow:0 0 18px #fde047;"' : ""}>❌ NO CUELA${mv === "fail" ? " ✓" : ""}</button>
+          </div>
+        </div>
+      `;
+      $("btn-5s-pass").onclick = () => { playMobileSound("tap"); vibrate(30); sendAction("fivesec_vote", { vote: "pass" }); };
+      $("btn-5s-fail").onclick = () => { playMobileSound("tap"); vibrate(40); sendAction("fivesec_vote", { vote: "fail" }); };
+      return;
+    }
+
+    if (view === "bomba_holder") {
+      vibrate([80, 40, 80]);
+      stage.innerHTML = `
+        <div class="card buzzer-wrap">
+          <h3 style="color:#fde047;">💣 ¡TIENES LA BOMBA!</h3>
+          <p style="font-size:16px;font-weight:900;color:#fff;margin:4px 0 8px;">${esc(st.prompt || "")}</p>
+          <p class="small">Di una respuesta en voz alta y pulsa para pasarla:</p>
+          <button type="button" id="btn-m-bomba-pass" class="giant-buzzer bomba-pass-btn">💣<br/>¡PASAR!</button>
+        </div>
+      `;
+      const btn = $("btn-m-bomba-pass");
+      let fired = false;
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (fired) return;
+        fired = true;
+        btn.disabled = true;
+        playMobileSound("tap");
+        vibrate(55);
+        sendAction("bomba_pass");
+      }, { passive: false });
+      return;
+    }
+
+    if (view === "bomba_wait") {
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;padding:22px 14px;">
+          <div style="font-size:48px;margin-bottom:6px;">💣</div>
+          <h3>${esc(st.prompt || "La Bomba")}</h3>
+          <p style="font-size:16px;font-weight:800;color:#fde047;margin:8px 0;">La tiene: <strong>${esc(st.holderName || "...")}</strong></p>
+          ${st.isNext
+            ? `<div class="da-rem-pill" style="background:rgba(220,38,38,0.35);border-color:#f87171;">⚠️ ¡PREPÁRATE! Eres el SIGUIENTE en recibir la bomba</div>`
+            : (st.nextName ? `<p class="small">Siguiente: ${esc(st.nextName)}</p>` : `<p class="small">¡Atento, podría caer en tus manos!</p>`)}
+        </div>
+      `;
+      return;
+    }
+
+    if (view === "piramide_claim") {
+      const hand = st.hand || [];
+      const deckApi = window.SpanishDeck;
+      const lvl = st.level || 1;
+      const targets = st.targets || [];
+      let cardsVisible = true;
+
+      const renderPirHand = () => {
+        const box = $("pir-m-hand");
+        if (!box || !deckApi) return;
+        box.innerHTML = hand.map((c) => {
+          const isHit = st.activeCard && Number(c.value) === Number(st.activeCard.value);
+          return `<div style="display:inline-block;padding:2px;border-radius:10px;${cardsVisible && isHit ? "box-shadow:0 0 14px #34d399;border:2px solid #34d399;" : ""}">${cardsVisible ? deckApi.renderCard(c, { size: "sm" }) : deckApi.renderBack({ size: "sm" })}</div>`;
+        }).join("");
+      };
+
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🔺 ${st.isTower ? "Torre Pirámide" : "La Pirámide"} · Nivel ${lvl} (${lvl} 🍺)</h3>
+          <p class="small">Carta en mesa: <strong style="color:#fde047;">${esc(deckApi && st.activeCard ? deckApi.cardLabel(st.activeCard) : "")}</strong></p>
+          <div id="pir-m-hand" style="display:flex;justify-content:center;gap:8px;margin:8px 0;flex-wrap:wrap;"></div>
+          <button type="button" id="btn-pir-peek" class="chip-btn" style="margin-bottom:8px;">🙈 Ocultar mis cartas</button>
+          ${st.acted ? `
+            <div class="da-rem-pill ready">✅ Decisión enviada · Esperando al resto...</div>
+          ` : `
+            <div class="da-rem-pill ${st.hasMatch ? "ready" : ""}" style="margin-bottom:8px;">
+              ${st.hasMatch ? `✅ ¡TIENES UN ${st.activeCard ? st.activeCard.value : ""}! Puedes mandar ${lvl} 🍺` : `🎭 No tienes un ${st.activeCard ? st.activeCard.value : ""}, ¡pero puedes tirarte un farol!`}
+            </div>
+            <p class="small" style="margin-bottom:6px;">Elige a quién mandar <strong>${lvl} trago${lvl > 1 ? "s" : ""} 🍺</strong> (si te reta va a <strong>${lvl * 2} 🍺</strong>):</p>
+            <div class="vote-grid">
+              ${targets.map((t) => `
+                <button type="button" class="vote-btn" data-pir-to="${esc(t.id)}" style="--pcol:${esc(t.color || "#fbbf24")}">
+                  <span class="v-av">${t.avatar}</span>
+                  <span>${esc(t.name)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <button type="button" id="btn-pir-pass" class="m-btn secondary" style="margin-top:10px;">✋ Pasar (no mando nada)</button>
+          `}
+        </div>
+      `;
+      renderPirHand();
+      const peekBtn = $("btn-pir-peek");
+      if (peekBtn) {
+        peekBtn.onclick = () => {
+          cardsVisible = !cardsVisible;
+          peekBtn.textContent = cardsVisible ? "🙈 Ocultar mis cartas" : "👁️ Ver mis cartas";
+          renderPirHand();
+        };
+      }
+      if (!st.acted) {
+        let locked = false;
+        stage.querySelectorAll("[data-pir-to]").forEach((b) => {
+          b.onclick = () => {
+            if (locked) return;
+            locked = true;
+            playMobileSound("tap");
+            vibrate(45);
+            sendAction("pir_send", { targetId: b.dataset.pirTo });
+          };
+        });
+        const passBtn = $("btn-pir-pass");
+        if (passBtn) {
+          passBtn.onclick = () => {
+            if (locked) return;
+            locked = true;
+            playMobileSound("tap");
+            vibrate(25);
+            sendAction("pir_pass");
+          };
+        }
+      }
+      return;
+    }
+
+    if (view === "piramide_challenge") {
+      const deckApi = window.SpanishDeck;
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🔺 ¡Te mandan tragos en La Pirámide!</h3>
+          <p class="small"><strong>${st.fromAvatar} ${esc(st.fromName || "Rival")}</strong> dice tener un <strong style="color:#fde047;">${st.card ? st.card.value : "?"}</strong> (${esc(deckApi && st.card ? deckApi.cardLabel(st.card) : "")})</p>
+          <div class="dr-big-num" style="margin:8px 0;">🍺 ${st.sips || 1} TRAGO${(st.sips || 1) > 1 ? "S" : ""}</div>
+          <p class="small" style="color:#fde68a;margin-bottom:12px;">Si le retas y <strong>mentía</strong>, bebe él <strong>${st.doubleSips || 2} 🍺</strong>. Si <strong>decía la verdad</strong>, bebes tú <strong>${st.doubleSips || 2} 🍺</strong>.</p>
+          <button type="button" id="btn-pir-chal" class="m-btn primary lg" style="background:linear-gradient(135deg,#dc2626,#991b1b);border-color:#fca5a5;">
+            🚨 ¡MENTIRA! Retar por el DOBLE (${st.doubleSips || 2} 🍺)
+          </button>
+          <button type="button" id="btn-pir-bel" class="m-btn secondary lg" style="margin-top:10px;">
+            🍺 Me lo creo (bebo ${st.sips || 1} 🍺)
+          </button>
+        </div>
+      `;
+      let locked = false;
+      const sendDec = (decision) => {
+        if (locked) return;
+        locked = true;
+        $("btn-pir-chal").disabled = true;
+        $("btn-pir-bel").disabled = true;
+        playMobileSound("buzz");
+        vibrate(55);
+        sendAction("pir_decide", { decision });
+      };
+      $("btn-pir-chal").onclick = () => sendDec("challenge");
+      $("btn-pir-bel").onclick = () => sendDec("believe");
+      return;
+    }
+
+    if (view === "piramide_truth_choice") {
+      const deckApi = window.SpanishDeck;
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>✅ ¡Decías la verdad!</h3>
+          <p class="small">Tu rival bebe el DOBLE. Como has enseñado esta carta, elige qué hacer:</p>
+          <div style="margin:10px auto;">${deckApi && st.card ? deckApi.renderCard(st.card, { size: "md" }) : ""}</div>
+          <div class="yn-m-row">
+            <button type="button" id="btn-pir-draw-m" class="yn-m-btn yes" ${st.canDraw ? "" : "disabled"}>🃏 Robar otra nueva</button>
+            <button type="button" id="btn-pir-keep-m" class="yn-m-btn no">✋ Quedarme esta</button>
+          </div>
+        </div>
+      `;
+      let locked = false;
+      const sendTc = (choice) => {
+        if (locked) return;
+        locked = true;
+        $("btn-pir-draw-m").disabled = true;
+        $("btn-pir-keep-m").disabled = true;
+        playMobileSound("tap");
+        vibrate(40);
+        sendAction("pir_truth_choice", { choice });
+      };
+      $("btn-pir-draw-m").onclick = () => sendTc("draw");
+      $("btn-pir-keep-m").onclick = () => sendTc("keep");
       return;
     }
 
@@ -1751,7 +2392,16 @@
     } else if (selectedAddGame === "impostor") {
       ex.innerHTML = `<input type="text" id="med-hint" class="m-input" style="margin-top:8px" placeholder="Pista para el impostor (ej: Comida)" />`;
     } else if (selectedAddGame === "drink") {
-      ex.innerHTML = `<input type="number" id="med-sips" class="m-input" style="margin-top:8px" value="2" min="1" max="5" placeholder="Tragos" />`;
+      ex.innerHTML = `
+        <select id="med-drink-kind" class="m-input" style="margin-top:8px">
+          <option value="yo_nunca">🙋 Yo Nunca (2 columnas: Yo Sí / Yo No)</option>
+          <option value="verdad_o_trago">🔥 Verdad o Trago</option>
+          <option value="reto">🍻 Reto / Norma</option>
+        </select>
+        <input type="number" id="med-sips" class="m-input" style="margin-top:8px" value="2" min="1" max="5" placeholder="Tragos" />
+      `;
+    } else if (selectedAddGame === "prefieres") {
+      ex.innerHTML = `<input type="text" id="med-pref-b" class="m-input" style="margin-top:8px" placeholder="Opción ROJA (¿Qué Prefieres?)" />`;
     } else {
       ex.innerHTML = "";
     }
@@ -1765,6 +2415,42 @@
       b.onclick = () => {
         selectedSugGame = b.dataset.sg;
         renderMobileEditorUI();
+      };
+    });
+  }
+
+  function renderMobileCustomList(items) {
+    const box = $("mlist-items");
+    if (!box) return;
+    if (!items || items.length === 0) {
+      box.innerHTML = `<div class="dr-gift-item">Aún no hay preguntas personalizadas guardadas en esta TV.</div>`;
+      return;
+    }
+    box.innerHTML = items.map((it) => {
+      const st = !it.enabled ? "⭕ Desactivada" : it.playedToday ? "✅ Ya salió hoy" : "🔥 Prioritaria hoy";
+      return `
+        <div class="da-row" style="align-items:flex-start;flex-direction:column;gap:6px;${it.enabled ? "" : "opacity:0.55;"}">
+          <div style="width:100%;">
+            <div style="font-size:11.5px;font-weight:900;color:#fde047;">${esc(it.gameLabel || it.game)} · ${st}</div>
+            <div style="font-size:13.5px;font-weight:800;color:#fff;margin-top:2px;">${esc(it.title)}</div>
+          </div>
+          <div style="display:flex;gap:6px;width:100%;">
+            <button type="button" class="chip-btn ${it.enabled ? "active" : ""}" data-ml-tog-g="${esc(it.game)}" data-ml-tog-id="${esc(it.id)}" style="flex:1;">${it.enabled ? "✅ Activa" : "⭕ Deshabilitada"}</button>
+            <button type="button" class="chip-btn" data-ml-del-g="${esc(it.game)}" data-ml-del-id="${esc(it.id)}" style="border-color:#f87171;color:#fca5a5;">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    box.querySelectorAll("[data-ml-tog-id]").forEach((b) => {
+      b.onclick = () => {
+        playMobileSound("tap");
+        wsSend({ type: "mobile_toggle_custom", game: b.dataset.mlTogG, id: b.dataset.mlTogId });
+      };
+    });
+    box.querySelectorAll("[data-ml-del-id]").forEach((b) => {
+      b.onclick = () => {
+        playMobileSound("tap");
+        wsSend({ type: "mobile_delete_custom", game: b.dataset.mlDelG, id: b.dataset.mlDelId });
       };
     });
   }
@@ -1821,21 +2507,28 @@
     $("btn-open-meditor").onclick = () => {
       $("m-editor-modal").classList.remove("hidden");
       renderMobileEditorUI();
+      wsSend({ type: "mobile_get_custom" });
     };
     $("btn-close-meditor").onclick = () => $("m-editor-modal").classList.add("hidden");
 
-    $("mtab-add").onclick = () => {
-      $("mtab-add").classList.add("active");
-      $("mtab-sug").classList.remove("active");
-      $("mpane-add").classList.remove("hidden");
-      $("mpane-sug").classList.add("hidden");
+    const switchMTab = (which) => {
+      ["add", "list", "sug"].forEach((k) => {
+        const tb = $(`mtab-${k}`);
+        const pn = $(`mpane-${k}`);
+        if (tb) tb.classList.toggle("active", k === which);
+        if (pn) pn.classList.toggle("hidden", k !== which);
+      });
+      if (which === "list") wsSend({ type: "mobile_get_custom" });
     };
-    $("mtab-sug").onclick = () => {
-      $("mtab-sug").classList.add("active");
-      $("mtab-add").classList.remove("active");
-      $("mpane-sug").classList.remove("hidden");
-      $("mpane-add").classList.add("hidden");
-    };
+    $("mtab-add").onclick = () => switchMTab("add");
+    if ($("mtab-list")) $("mtab-list").onclick = () => switchMTab("list");
+    $("mtab-sug").onclick = () => switchMTab("sug");
+    if ($("btn-mlist-reset-today")) {
+      $("btn-mlist-reset-today").onclick = () => {
+        playMobileSound("tap");
+        wsSend({ type: "mobile_reset_custom_today" });
+      };
+    }
 
     $("btn-med-send").onclick = () => {
       const game = selectedAddGame;
@@ -1856,7 +2549,12 @@
       } else if (game === "codigo_secreto") {
         item = { word: main.toUpperCase().split(/\s+/)[0] };
       } else if (game === "drink") {
-        item = { kind: "reto", text: main, sips: Number($("med-sips")?.value) || 2, level: 1 };
+        const dKind = $("med-drink-kind")?.value || "yo_nunca";
+        item = { kind: dKind, text: main, sips: Number($("med-sips")?.value) || 2, level: 1 };
+      } else if (game === "prefieres") {
+        item = { a: main, b: ($("med-pref-b")?.value || "").trim() || "La otra opción" };
+      } else if (game === "duelos" || game === "five_sec" || game === "bomba") {
+        item = { text: main };
       }
       wsSend({ type: "mobile_add_content", game, item });
       playMobileSound("tap");

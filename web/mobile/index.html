@@ -83,6 +83,15 @@
       <div class="pb-score" id="pb-score">🏆 0 · 0 pts</div>
     </div>
 
+    <!-- PASSIVE REGLA SECRETA BAR (PREVIA ONLY · POLICÍA OR ADMIN CAN REPORT ANYTIME) -->
+    <div id="m-rule-bar" class="m-rule-bar hidden">
+      <div class="m-rule-info">
+        <strong id="m-rule-badge">🕵️ REGLA</strong>
+        <small id="m-rule-text"></small>
+      </div>
+      <button type="button" id="btn-m-rule-snitch" class="m-rule-snitch-btn hidden">🚨 ¡Chivarse!</button>
+    </div>
+
     <div id="controller-stage" class="controller-stage"></div>
 
     <!-- ADMIN TV REMOTE CONTROL BAR (Placed BELOW controller so Buzz 4 colors NEVER need scrolling!) -->
@@ -100,6 +109,11 @@
     <div class="m-modal-card reflex-m-card" id="m-reflex-card"></div>
   </div>
 
+  <!-- REGLA SECRETA ACCUSE / TRIAL OVERLAY (DOES NOT WIPE ACTIVE GAME VIEW!) -->
+  <div id="m-rule-overlay" class="m-modal rule-m-overlay hidden">
+    <div class="m-modal-card rule-m-card" id="m-rule-card"></div>
+  </div>
+
   <!-- MOBILE CONTENT EDITOR & SUGGESTIONS MODAL -->
   <div id="m-editor-modal" class="m-modal hidden">
     <div class="m-modal-card">
@@ -108,8 +122,9 @@
         <button id="btn-close-meditor" class="icon-btn">✕</button>
       </div>
       <div class="m-tabs">
-        <button id="mtab-add" class="m-tab active">➕ Añadir a la TV</button>
-        <button id="mtab-sug" class="m-tab">💡 Sugerir idea</button>
+        <button id="mtab-add" class="m-tab active">➕ Añadir</button>
+        <button id="mtab-list" class="m-tab">📋 Mi lista</button>
+        <button id="mtab-sug" class="m-tab">💡 Sugerir</button>
       </div>
 
       <div id="mpane-add">
@@ -120,6 +135,14 @@
         <div id="med-extra"></div>
         <button id="btn-med-send" class="m-btn primary">💾 Enviar a la TV</button>
         <div id="med-msg" class="m-feedback"></div>
+      </div>
+
+      <div id="mpane-list" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <small style="color:#fde68a;">Guardadas en esta TV · Prioridad hoy (no repiten el mismo día)</small>
+          <button type="button" id="btn-mlist-reset-today" class="chip-btn" style="flex-shrink:0;">🔄 Hoy</button>
+        </div>
+        <div id="mlist-items" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;"></div>
       </div>
 
       <div id="mpane-sug" class="hidden">
@@ -135,6 +158,7 @@
   </div>
 
   <script src="/tv/js/characters.js"></script>
+  <script src="/tv/js/spanish_deck.js"></script>
   <script src="/mobile/app.js"></script>
 </body>
 </html>

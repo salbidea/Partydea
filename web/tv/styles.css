@@ -1464,3 +1464,569 @@ body.beer-theme .focusable:focus {
 }
 .reflex-chip.first { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fef08a; }
 .reflex-chip.second { background: linear-gradient(135deg, #2563eb, #1e40af); border-color: #93c5fd; }
+
+/* ==================== AUTHENTIC SPANISH DECK CARDS (TV) ==================== */
+.sp-card { display: inline-block; flex-shrink: 0; border-radius: 0.7rem; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
+.sp-card-svg { display: block; width: 100%; height: auto; }
+.sp-size-xs { width: 3.1rem; }
+.sp-size-sm { width: 4.9rem; }
+.sp-size-md { width: 7.2rem; }
+.sp-size-lg { width: 9.8rem; }
+.sp-suit-svg { display: inline-block; vertical-align: middle; }
+.sp-card.flip-in { animation: popSplash 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+
+/* 3-Stage Horse Race Track (Salida + E1 + E2 + Meta = 4 cols) */
+.horse-lane.stages-3,
+.horse-setback-row.stages-3 {
+  grid-template-columns: 8.5rem repeat(4, 1fr);
+}
+.horse-lane.stages-3 .horse-cell { height: 4.4rem; }
+.horse-setback-row.stages-3 .setback-card { height: 4.5rem; padding: 0.15rem; background: transparent; border: none; }
+
+/* Yo Nunca Two Columns (Yo Sí vs Yo No) */
+.yn-two-cols {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; width: 100%; margin: 0.55rem 0;
+}
+.yn-col {
+  padding: 0.75rem 0.9rem; border-radius: 1rem; text-align: left;
+  background: rgba(0,0,0,0.34); border: 2px solid var(--border); min-height: 9rem;
+  display: flex; flex-direction: column; gap: 0.45rem;
+}
+.yn-col.yes { border-color: #f97316; background: linear-gradient(160deg, rgba(154,52,18,0.52), rgba(35,14,3,0.88)); }
+.yn-col.no  { border-color: #10b981; background: linear-gradient(160deg, rgba(6,95,70,0.52), rgba(35,14,3,0.88)); }
+.yn-col-head { font-size: 1rem; font-weight: 900; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+.yn-chip-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.yn-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.28rem 0.62rem;
+  border-radius: 99px; background: rgba(255,255,255,0.12); border: 1.5px solid var(--pcol, #fbbf24);
+  font-size: 0.85rem; font-weight: 800; color: #fff; animation: popSplash 0.22s ease;
+}
+
+/* Mayor o Menor (Spanish Deck) & Quinito & El Bicho */
+.hl-arena { display: flex; align-items: center; justify-content: center; gap: 1.4rem; margin: 0.45rem 0; flex-wrap: wrap; }
+.hl-pot-box {
+  padding: 0.75rem 1.2rem; border-radius: 1rem; background: rgba(0,0,0,0.42);
+  border: 2px solid #fde047; text-align: center; min-width: 12rem;
+}
+.hl-pot-num { font-size: 2.3rem; font-weight: 900; color: #fde047; line-height: 1.05; }
+.hl-turn-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0.35rem 0; }
+.hl-turn-pill { padding: 0.25rem 0.65rem; border-radius: 99px; background: rgba(255,255,255,0.08); border: 1.5px solid var(--border); font-size: 0.82rem; font-weight: 800; color: #fef3c7; }
+.hl-turn-pill.active { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fff; color: #fff; transform: scale(1.07); }
+
+.quinito-cup-stage { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin: 0.5rem 0; flex-wrap: wrap; }
+.quinito-cup-box {
+  padding: 1rem 1.6rem; border-radius: 1.2rem; background: rgba(0,0,0,0.46);
+  border: 2.5px solid #fde047; text-align: center; min-width: 15rem;
+}
+.quinito-dice-big { font-size: 3.4rem; letter-spacing: 0.4rem; line-height: 1.1; }
+.quinito-declared { font-size: 1.7rem; font-weight: 900; color: #fde047; margin-top: 0.25rem; }
+
+.bicho-table {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; width: 100%; margin: 0.45rem 0;
+}
+.bicho-seat {
+  padding: 0.55rem 0.7rem; border-radius: 0.95rem; background: rgba(0,0,0,0.42);
+  border: 2px solid var(--pcol, var(--border)); display: flex; flex-direction: column;
+  align-items: center; gap: 0.3rem; min-width: 7.4rem;
+}
+.bicho-seat.active { border-color: #fef08a; box-shadow: 0 0 22px rgba(254,240,138,0.65); transform: scale(1.05); }
+.bicho-seat.loser  { border-color: #ef4444; background: rgba(127,29,29,0.72); }
+.bicho-seat.winner { border-color: #10b981; background: rgba(6,78,59,0.72); }
+.bicho-name { font-size: 0.85rem; font-weight: 900; color: #fff; }
+.bicho-tag  { font-size: 0.74rem; font-weight: 900; color: #fde047; }
+
+/* ==================== PREVIA AVATAR SIP STRIP & BADGES ==================== */
+.previa-sip-strip {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;
+  width: 100%; margin-top: 0.45rem;
+}
+.previa-av-card {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.4rem; border-radius: 0.9rem;
+  background: rgba(24, 10, 2, 0.72); border: 1.8px solid var(--pcol, rgba(251,191,36,0.45));
+  color: #fff; min-width: 7.4rem;
+}
+.previa-av-card.offline { opacity: 0.62; border-style: dashed; }
+.previa-av-card .pav-info { display: flex; flex-direction: column; text-align: left; line-height: 1.12; }
+.previa-av-card .pav-name { font-size: 0.8rem; font-weight: 900; color: #fff; }
+.previa-av-card .pav-sips {
+  font-size: 0.75rem; font-weight: 900; color: #fde047;
+  background: rgba(245,158,11,0.22); padding: 0.08rem 0.38rem; border-radius: 99px;
+  display: inline-block; margin-top: 0.14rem; width: fit-content;
+}
+
+/* ==================== PERSISTENT REGLA SECRETA BANNER & TRIAL MODAL ==================== */
+.previa-rule-banner {
+  position: fixed; bottom: 0.55rem; left: 1.1rem; z-index: 66;
+  display: flex; align-items: center; gap: 0.55rem; max-width: 58vw;
+  padding: 0.42rem 0.85rem; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(28, 12, 3, 0.94), rgba(69, 26, 3, 0.94));
+  border: 2px solid #fde047; box-shadow: 0 8px 26px rgba(0,0,0,0.55);
+  color: #fffbeb; font-size: 0.86rem; font-weight: 800; pointer-events: none;
+}
+.previa-rule-banner.peace {
+  border-color: #34d399;
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.92), rgba(4, 47, 46, 0.92));
+}
+.previa-rule-banner.police {
+  border-color: #f87171;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.94), rgba(30, 27, 75, 0.94));
+}
+.prb-badge {
+  background: rgba(255,255,255,0.16); padding: 0.16rem 0.5rem; border-radius: 99px;
+  font-size: 0.76rem; font-weight: 900; color: #fde047; white-space: nowrap;
+}
+.prb-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prb-timer {
+  font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 900;
+  color: #fde68a; background: rgba(0,0,0,0.35); padding: 0.14rem 0.45rem; border-radius: 8px;
+}
+
+.rule-backdrop {
+  z-index: 105 !important;
+  background: radial-gradient(circle at center, rgba(127, 29, 29, 0.86), rgba(9, 13, 32, 0.95)) !important;
+}
+.rule-card {
+  max-width: 58rem !important; width: 92vw !important;
+  border: 3px solid #fde047 !important;
+  background: linear-gradient(160deg, rgba(69, 10, 10, 0.96), rgba(15, 23, 42, 0.98)) !important;
+  text-align: center; padding: 1.4rem 1.8rem !important;
+}
+
+/* ==================== ¿QUÉ PREFIERES? (AZUL VS ROJO) ==================== */
+.pref-arena {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: stretch;
+  width: 100%; max-width: 64rem; margin: 0.5rem auto;
+}
+.pref-side {
+  padding: 1.25rem 1.35rem; border-radius: 1.25rem; border: 3px solid transparent;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 0.65rem;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.42); position: relative; overflow: hidden;
+}
+.pref-side.blue {
+  background: linear-gradient(155deg, rgba(29, 78, 216, 0.88), rgba(15, 23, 66, 0.94));
+  border-color: #60a5fa;
+}
+.pref-side.red {
+  background: linear-gradient(155deg, rgba(220, 38, 38, 0.88), rgba(69, 10, 10, 0.94));
+  border-color: #f87171;
+}
+.pref-side.loser { box-shadow: 0 0 32px rgba(251, 191, 36, 0.85); border-color: #fde047; }
+.pref-side.safe  { opacity: 0.78; }
+.pref-tag { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.06em; color: #fef08a; }
+.pref-txt { font-size: 1.35rem; font-weight: 900; color: #fff; line-height: 1.25; }
+.pref-vs {
+  align-self: center; font-size: 2rem; font-weight: 900; color: #fde047;
+  text-shadow: 0 4px 18px rgba(0,0,0,0.6);
+}
+.pref-pct { font-size: 2rem; font-weight: 900; color: #fff; }
+
+/* ==================== DUELOS (CARA A CARA VS · 5 RONDAS) ==================== */
+.duelo-arena {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.2rem; align-items: center;
+  width: 100%; max-width: 60rem; margin: 0.45rem auto;
+}
+.duelo-fighter {
+  padding: 1rem 1.2rem; border-radius: 1.25rem; background: rgba(24, 10, 2, 0.78);
+  border: 3px solid var(--pcol, #fbbf24); display: flex; flex-direction: column;
+  align-items: center; gap: 0.4rem; box-shadow: 0 14px 36px rgba(0,0,0,0.48);
+}
+.duelo-fighter.voted { border-color: #34d399; box-shadow: 0 0 26px rgba(52,211,153,0.45); }
+.duelo-fighter-name { font-size: 1.45rem; font-weight: 900; color: #fff; }
+.duelo-fighter-pick {
+  font-size: 0.9rem; font-weight: 900; padding: 0.28rem 0.75rem; border-radius: 99px;
+  background: rgba(255,255,255,0.14); color: #fde68a;
+}
+.duelo-vs-badge {
+  font-size: 2.8rem; font-weight: 900; color: #fde047;
+  text-shadow: 0 0 24px rgba(251,191,36,0.75);
+}
+.duelo-streak-bar {
+  display: flex; justify-content: center; gap: 0.5rem; margin: 0.35rem 0;
+}
+.duelo-dot {
+  width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 2.5px solid rgba(255,255,255,0.3);
+  background: rgba(0,0,0,0.42); display: flex; align-items: center; justify-content: center;
+  font-size: 0.95rem; font-weight: 900; color: #cbd5e1;
+}
+.duelo-dot.ok   { background: #10b981; border-color: #a7f3d0; color: #fff; }
+.duelo-dot.now  { border-color: #fde047; color: #fde047; box-shadow: 0 0 14px rgba(253,224,71,0.7); transform: scale(1.1); }
+.duelo-dot.fail { background: #dc2626; border-color: #fca5a5; color: #fff; }
+
+/* ==================== 5 SEGUNDOS (CUENTA ATRÁS BRUTAL) ==================== */
+.fivesec-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  width: 100%; max-width: 56rem; margin: 0 auto;
+}
+.fivesec-clock {
+  font-size: 5.2rem; font-weight: 900; line-height: 1; color: #fef08a;
+  text-shadow: 0 0 36px rgba(239,68,68,0.85);
+  transition: transform 0.12s ease;
+}
+.fivesec-clock.danger { color: #ef4444; animation: fiveSecPulse 0.45s ease-in-out infinite alternate; }
+@keyframes fiveSecPulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.16); }
+}
+.fivesec-bar-track {
+  width: 100%; max-width: 38rem; height: 1.35rem; border-radius: 99px;
+  background: rgba(0,0,0,0.5); border: 2px solid #fde047; overflow: hidden;
+}
+.fivesec-bar-fill {
+  height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+  transition: width 0.08s linear;
+}
+
+/* ==================== CULTURA CHUPÍSTICA / LA BOMBA ==================== */
+.bomba-arena {
+  display: flex; align-items: center; justify-content: center; gap: 1.8rem;
+  width: 100%; max-width: 62rem; margin: 0.45rem auto; flex-wrap: wrap;
+}
+.bomba-holder-box {
+  padding: 1.2rem 2rem; border-radius: 1.5rem;
+  background: linear-gradient(155deg, rgba(153, 27, 27, 0.85), rgba(35, 14, 3, 0.94));
+  border: 3.5px solid #fde047; box-shadow: 0 0 42px rgba(239, 68, 68, 0.65);
+  display: flex; align-items: center; gap: 1.3rem; min-width: 24rem;
+}
+.bomba-icon-live {
+  font-size: 5rem; line-height: 1;
+  animation: bombThrob 0.48s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 22px rgba(251,146,60,0.9));
+}
+@keyframes bombThrob {
+  from { transform: scale(0.94) rotate(-5deg); }
+  to   { transform: scale(1.12) rotate(5deg); }
+}
+.bomba-holder-name { font-size: 2rem; font-weight: 900; color: #fff; line-height: 1.1; }
+.bomba-next-box {
+  padding: 0.85rem 1.25rem; border-radius: 1.15rem;
+  background: rgba(24, 10, 2, 0.72); border: 2px dashed rgba(253, 224, 71, 0.65);
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-width: 11.5rem;
+}
+.bomba-letter-pill {
+  display: inline-block; padding: 0.15rem 0.65rem; border-radius: 0.6rem;
+  background: linear-gradient(135deg, #f59e0b, #dc2626); color: #fff;
+  border: 2px solid #fef08a; font-size: 1.45rem; font-weight: 900; margin-left: 0.3rem;
+}
+.bomba-exploded {
+  font-size: 5.2rem; animation: popSplash 0.35s ease;
+}
+
+/* ==================== LA PIRÁMIDE / TORRE CENTRAL ==================== */
+.pir-layout {
+  display: grid; grid-template-columns: 1.55fr 0.95fr; gap: 1.1rem; align-items: center;
+  width: 100%; max-width: 68rem; margin: 0.35rem auto;
+}
+.pir-pyramid {
+  display: flex; flex-direction: column; align-items: center; gap: 0.32rem;
+  padding: 0.55rem 0.7rem; border-radius: 1.15rem;
+  background: rgba(24, 10, 2, 0.55); border: 2px solid rgba(251, 191, 36, 0.38);
+}
+.pir-row { display: flex; align-items: center; justify-content: center; gap: 0.42rem; }
+.pir-lvl-tag {
+  font-size: 0.74rem; font-weight: 900; color: #fde047; min-width: 4.1rem; text-align: right;
+  padding-right: 0.35rem; opacity: 0.85;
+}
+.pir-slot {
+  border-radius: 9px; padding: 2px; transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.pir-slot.current {
+  transform: scale(1.12);
+  box-shadow: 0 0 22px rgba(253, 224, 71, 0.95);
+  background: rgba(253, 224, 71, 0.28);
+}
+.pir-slot.past { opacity: 0.58; }
+
+.pir-tower {
+  display: flex; justify-content: center; align-items: flex-end; gap: 0.9rem; flex-wrap: wrap;
+  padding: 0.7rem; border-radius: 1.15rem;
+  background: rgba(24, 10, 2, 0.55); border: 2px solid rgba(251, 191, 36, 0.42);
+}
+.pir-tower-floor {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+  padding: 0.45rem 0.55rem; border-radius: 0.9rem;
+  background: rgba(0, 0, 0, 0.32); border: 2px solid transparent;
+}
+.pir-tower-floor.current {
+  border-color: #fde047; box-shadow: 0 0 24px rgba(253, 224, 71, 0.65);
+  background: rgba(245, 158, 11, 0.22); transform: scale(1.06);
+}
+.pir-tower-floor.past { opacity: 0.58; }
+
+.pir-side-panel {
+  padding: 0.85rem 1rem; border-radius: 1.15rem;
+  background: rgba(24, 10, 2, 0.74); border: 2px solid #fde047;
+  display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+}
+.pir-claims-list {
+  display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-height: 8.5rem; overflow-y: auto;
+}
+.pir-claim-pill {
+  padding: 0.32rem 0.65rem; border-radius: 10px; background: rgba(245, 158, 11, 0.22);
+  border: 1.5px solid #fbbf24; font-size: 0.86rem; font-weight: 800; color: #fff;
+}
+.pir-challenge-stage {
+  display: flex; align-items: center; justify-content: center; gap: 1.4rem;
+  margin: 0.5rem 0; flex-wrap: wrap;
+}
+.pir-hand-reveal {
+  display: flex; justify-content: center; gap: 0.55rem; margin: 0.45rem 0;
+}
+
+/* ==================== CLASSIC SPANISH GREEN FELT CARD TABLE (LUDOTEKA STYLE) ==================== */
+.felt-table-wrap {
+  position: relative; width: 100%; max-width: 74rem; height: 73vh; min-height: 29rem;
+  margin: 0 auto; border-radius: 1.8rem; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%, #157a3c 0%, #0d5a2b 52%, #07381a 100%);
+  border: 6px solid #5c3317;
+  box-shadow:
+    inset 0 0 0 3px rgba(250, 204, 21, 0.45),
+    inset 0 0 70px rgba(0, 0, 0, 0.55),
+    0 18px 46px rgba(0, 0, 0, 0.65);
+}
+.felt-table-wrap::before {
+  content: ""; position: absolute; inset: 14px; border-radius: 1.25rem;
+  border: 1.5px solid rgba(253, 224, 71, 0.22); pointer-events: none;
+}
+
+.felt-hud-top {
+  position: absolute; top: 0.55rem; left: 50%; transform: translateX(-50%); z-index: 12;
+  display: flex; align-items: center; gap: 0.55rem; max-width: 90%;
+  padding: 0.28rem 0.9rem; border-radius: 99px;
+  background: rgba(5, 28, 14, 0.82); border: 1.5px solid rgba(253, 224, 71, 0.55);
+  color: #fef3c7; font-size: 0.86rem; font-weight: 900; white-space: nowrap;
+}
+
+.felt-seat {
+  position: absolute; transform: translate(-50%, -50%); z-index: 8;
+  display: flex; flex-direction: column; align-items: center; gap: 0.22rem;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+.felt-seat.active {
+  z-index: 14;
+  filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.85));
+}
+.felt-seat.active .felt-nameplate {
+  border-color: #fef08a; background: linear-gradient(135deg, #b45309, #78350f);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.7);
+}
+.felt-seat.loser .felt-nameplate  { border-color: #ef4444; background: rgba(153, 27, 27, 0.92); }
+.felt-seat.winner .felt-nameplate { border-color: #34d399; background: rgba(6, 95, 70, 0.92); }
+
+.felt-nameplate {
+  display: flex; align-items: center; gap: 0.38rem;
+  padding: 0.22rem 0.62rem; border-radius: 999px;
+  background: rgba(6, 22, 15, 0.88); border: 2px solid var(--pcol, #94a3b8);
+  color: #fff; font-size: 0.82rem; font-weight: 900; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+.felt-sip-pill {
+  background: rgba(245, 158, 11, 0.28); color: #fde047;
+  padding: 0.06rem 0.38rem; border-radius: 99px; font-size: 0.74rem; font-weight: 900;
+}
+.felt-hand {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  min-height: 44px;
+}
+.felt-hand.compact .sp-card { margin-left: -10px; }
+.felt-hand.compact .sp-card:first-child { margin-left: 0; }
+.felt-status-bubble {
+  padding: 0.14rem 0.52rem; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.92); color: #0f172a;
+  font-size: 0.72rem; font-weight: 900; box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  animation: popSplash 0.25s ease;
+}
+.felt-status-bubble.warn { background: #fde047; color: #451a03; }
+.felt-status-bubble.bad  { background: #ef4444; color: #fff; }
+.felt-status-bubble.ok   { background: #10b981; color: #fff; }
+
+.felt-center {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 9;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+  max-width: 62%; text-align: center;
+}
+.felt-center-banner {
+  padding: 0.38rem 0.95rem; border-radius: 0.85rem;
+  background: rgba(5, 24, 12, 0.82); border: 1.5px solid rgba(253, 224, 71, 0.45);
+  color: #fff; font-size: 0.96rem; font-weight: 800; line-height: 1.25;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+.felt-actions-bar {
+  position: absolute; bottom: 0.55rem; left: 50%; transform: translateX(-50%); z-index: 16;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+
+/* Smooth GPU-accelerated Flying Elements (Cards, Bombs, Dice Cup, Drinks) */
+.fly-actor {
+  position: absolute; z-index: 40; pointer-events: none;
+  transform: translate(-50%, -50%);
+  will-change: left, top, transform;
+}
+@keyframes cardFlip3D {
+  0%   { transform: perspective(600px) rotateY(92deg) scale(0.88); opacity: 0.4; }
+  60%  { transform: perspective(600px) rotateY(-8deg) scale(1.06); opacity: 1; }
+  100% { transform: perspective(600px) rotateY(0deg) scale(1); opacity: 1; }
+}
+.card-flip-3d { animation: cardFlip3D 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes cupShake {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
+  20%      { transform: translate(-50%, -50%) translate(-7px, -4px) rotate(-14deg) scale(1.12); }
+  40%      { transform: translate(-50%, -50%) translate(8px, 3px) rotate(14deg) scale(1.12); }
+  60%      { transform: translate(-50%, -50%) translate(-6px, 4px) rotate(-10deg) scale(1.1); }
+  80%      { transform: translate(-50%, -50%) translate(6px, -3px) rotate(10deg) scale(1.08); }
+}
+.quinito-flying-cup {
+  position: absolute; z-index: 25; pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: left 0.58s cubic-bezier(0.22, 1, 0.36, 1), top 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex; flex-direction: column; align-items: center;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65));
+}
+.quinito-flying-cup.shaking { animation: cupShake 0.48s ease-in-out 2; }
+.qfc-ico { font-size: 2.8rem; line-height: 1; }
+.qfc-lbl {
+  font-size: 0.72rem; font-weight: 900; color: #451a03; background: #fde047;
+  padding: 0.08rem 0.45rem; border-radius: 99px; margin-top: 2px; white-space: nowrap;
+}
+
+/* Interactive 3D Center Quinito Cup + 2 Dice (Lift, Cover Left, Cover Right, Cover Both) */
+.q-table-cup-stage {
+  position: relative; width: 15.5rem; height: 8.4rem;
+  display: flex; align-items: flex-end; justify-content: center; gap: 1.4rem;
+  padding-bottom: 0.65rem; margin: 0.15rem auto;
+}
+.q-die-slot {
+  position: relative; width: 4.4rem; height: 4.4rem; border-radius: 0.9rem;
+  background: linear-gradient(145deg, #ffffff, #e2e8f0);
+  border: 2.5px solid #cbd5e1; color: #0f172a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+  transition: transform 0.35s ease, opacity 0.25s ease, box-shadow 0.3s ease;
+}
+.q-die-slot.secret {
+  background: rgba(15, 23, 42, 0.55); border: 2px dashed rgba(253,224,71,0.45);
+  color: #fde047;
+}
+.q-die-slot.exposed {
+  border-color: #34d399; box-shadow: 0 0 22px rgba(52,211,153,0.65), 0 8px 18px rgba(0,0,0,0.45);
+}
+.q-die-face { font-size: 3rem; line-height: 1; }
+.q-die-tag {
+  position: absolute; bottom: -1.15rem; left: 50%; transform: translateX(-50%);
+  font-size: 0.66rem; font-weight: 900; white-space: nowrap;
+  padding: 0.06rem 0.42rem; border-radius: 99px;
+  background: rgba(6, 78, 59, 0.92); color: #a7f3d0; border: 1px solid #34d399;
+}
+.q-die-slot.secret .q-die-tag {
+  background: rgba(120, 53, 15, 0.92); color: #fde68a; border-color: #f59e0b;
+}
+
+.q-cup-lid {
+  position: absolute; bottom: 0.5rem; left: 50%; z-index: 12; pointer-events: none;
+  width: 11.2rem; height: 5.2rem; border-radius: 1.5rem 1.5rem 0.65rem 0.65rem;
+  background: linear-gradient(160deg, #92400e 0%, #451a03 65%, #270e02 100%);
+  border: 3px solid #f59e0b;
+  box-shadow: inset 0 6px 14px rgba(254,240,138,0.25), 0 12px 26px rgba(0,0,0,0.65);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fef3c7; font-weight: 900; font-size: 0.84rem;
+  transform: translateX(-50%) translateY(0) rotate(0deg);
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.q-cup-lid.state-lifted {
+  transform: translateX(-50%) translateY(-5.2rem) rotate(-14deg) scale(0.92);
+  opacity: 0.88;
+}
+.q-cup-lid.state-cover-both {
+  left: 50%; width: 11.2rem;
+  transform: translateX(-50%) translateY(0) rotate(0deg);
+}
+.q-cup-lid.state-cover-left {
+  left: 31%; width: 5.3rem;
+  transform: translateX(-50%) translateY(0) rotate(0deg);
+}
+.q-cup-lid.state-cover-right {
+  left: 69%; width: 5.3rem;
+  transform: translateX(-50%) translateY(0) rotate(0deg);
+}
+@keyframes qLidShake {
+  0%, 100% { margin-left: 0; }
+  20%      { margin-left: -9px; }
+  40%      { margin-left: 9px; }
+  60%      { margin-left: -7px; }
+  80%      { margin-left: 7px; }
+}
+.q-cup-lid.shaking { animation: qLidShake 0.38s ease-in-out 2; }
+
+/* Collapsible Per-Game Advanced Characteristics in Lobby */
+.lobby-adv-wrap {
+  width: 100%; display: flex; flex-direction: column; gap: 0.45rem;
+}
+.lobby-adv-panel {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 0.45rem; padding: 0.65rem 0.75rem; border-radius: 0.9rem;
+  background: rgba(7, 15, 38, 0.78); border: 1.5px solid rgba(251, 191, 36, 0.38);
+  max-height: 11.5rem; overflow-y: auto;
+}
+body.beer-theme .lobby-adv-panel {
+  background: rgba(38, 15, 2, 0.78); border-color: rgba(253, 224, 71, 0.5);
+}
+.adv-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
+  font-size: 0.8rem; color: #fef3c7; font-weight: 800;
+}
+.adv-item .tv-btn { padding: 0.3rem 0.55rem; font-size: 0.78rem; white-space: nowrap; }
+
+/* Persistent Circular Bomb Arena + Smoothly Gliding Bomb Token */
+.bomba-ring-arena {
+  position: relative; width: 100%; max-width: 72rem; height: 69vh; min-height: 27rem;
+  margin: 0 auto; border-radius: 1.8rem; overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(127, 29, 29, 0.52), rgba(20, 8, 2, 0.88) 72%);
+  border: 3px solid rgba(253, 224, 71, 0.55);
+  box-shadow: inset 0 0 60px rgba(0,0,0,0.65), 0 14px 40px rgba(0,0,0,0.55);
+}
+.bomba-flying-token {
+  position: absolute; z-index: 30; pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s ease;
+  font-size: 3.8rem; line-height: 1;
+  filter: drop-shadow(0 0 24px rgba(251, 146, 60, 0.95));
+}
+.bomba-flying-token.passing { transform: translate(-50%, -50%) scale(1.28) rotate(14deg); }
+.bomba-flying-token .bf-inner {
+  display: inline-block; animation: bombThrob 0.45s ease-in-out infinite alternate;
+}
+
+/* Smooth Continuous Horse Race Gallop & Recoil */
+.horse-track-rail {
+  position: relative; flex: 1; height: 4.5rem; border-radius: 0.85rem;
+  background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(245,158,11,0.16) 85%, rgba(253,224,71,0.34));
+  border: 1.5px solid rgba(251,191,36,0.32); overflow: visible;
+}
+.horse-stage-mark {
+  position: absolute; top: 0; bottom: 0; width: 2px;
+  border-left: 2px dashed rgba(255,255,255,0.22); pointer-events: none;
+}
+.horse-runner-sprite {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  transition: left 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 5; will-change: left, transform;
+}
+@keyframes horseGallop {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  30%      { transform: translate(-50%, -62%) rotate(-6deg) scale(1.08); }
+  65%      { transform: translate(-50%, -44%) rotate(5deg) scale(1.04); }
+}
+@keyframes horseRecoil {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  35%      { transform: translate(-50%, -50%) rotate(14deg) scale(0.92); filter: brightness(1.3) hue-rotate(-25deg); }
+}
+.horse-runner-sprite.gallop { animation: horseGallop 0.56s ease; }
+.horse-runner-sprite.recoil { animation: horseRecoil 0.52s ease; }

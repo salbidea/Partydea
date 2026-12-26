@@ -307,30 +307,31 @@
 
   const PREVIA_CATALOG = [
     {
-      id: "drink_horses",
-      name: "Carrera de Caballos",
-      icon: "🐎",
+      id: "drink",
+      name: "Popurrí Borracho",
+      icon: "🍻",
       accent: "#f59e0b",
-      tag: "🍺 Apuestas · 7 Etapas",
+      tag: "🍺 MIX PREVIA · +18",
       isPrevia: true,
       supportsDifficulty: false,
       minPlayers: 2,
       playersLabel: "2–24 jugadores",
-      duration: "5–15 min",
-      desc: "Elige caballo y apuesta 1–5 tragos. 7 etapas con 6 retrocesos sorpresa: 1º reparte ×2, 2º mitad (bebe 1 si impar), 3º nada, 4º bebe.",
-      configLabel: "Carreras",
+      duration: "Sin límite",
+      desc: "Mix total: Yo Nunca, ¿Qué Prefieres?, Duelos, 5 Segundos, La Bomba, La Pirámide (Torre 4 pisos), Caballos (3 etapas), Mayor o Menor, Quinito y El Bicho.",
+      configLabel: "Rondas",
       defaultConfigIdx: 1,
       configOptions: [
-        { value: 1, label: "🐎 1 carrera rápida" },
-        { value: 3, label: "🏆 3 carreras" },
-        { value: 5, label: "🔥 5 carreras" },
-        { value: 99, label: "∞ Sin límite" },
+        { value: 8, label: "🍺 8 rondas (Calentar)" },
+        { value: 12, label: "🔥 12 rondas (Fiesta)" },
+        { value: 18, label: "💀 18 rondas (Larga)" },
+        { value: 30, label: "∞ Maratón (30)" },
       ],
       defaultTimeIdx: 1,
       timeOptions: [
-        { value: 650, label: "⚡ Rápida" },
-        { value: 1050, label: "⏱ Normal" },
-        { value: 1500, label: "🥁 Con suspense" },
+        { value: 12, label: "⚡ 12s" },
+        { value: 20, label: "⏱ 20s (Normal)" },
+        { value: 35, label: "🛋️ 35s" },
+        { value: 0, label: "∞ Sin tiempo" },
       ],
     },
     {
@@ -361,40 +362,191 @@
       ],
     },
     {
-      id: "drink",
-      name: "Cartas de Previa",
-      icon: "🍻",
-      accent: "#f97316",
-      tag: "🍺 Clásico · +18",
+      id: "drink_quinito",
+      name: "Quinito: Mayor o Menor",
+      icon: "🎲",
+      accent: "#ef4444",
+      tag: "🍺 Cubilete · Farol",
       isPrevia: true,
       supportsDifficulty: false,
       minPlayers: 2,
       playersLabel: "2–24 jugadores",
-      duration: "Sin límite",
-      desc: "Yo Nunca, Verdad o Trago, Más Probable y pulsadores de reflejos pensados para calentar la previa.",
-      configLabel: "Intensidad",
+      duration: "5–15 min",
+      desc: "2 dados en cubilete secreto: anuncia una jugada mayor (o tírate un farol). El siguiente decide si se lo cree o levanta el cubilete.",
+      configLabel: "Rondas",
       defaultConfigIdx: 1,
       configOptions: [
-        { value: 1, label: "🍺 Suave" },
-        { value: 2, label: "🔥 Fiesta" },
-        { value: 3, label: "💀 Caos" },
+        { value: 5, label: "🎲 5 rondas" },
+        { value: 8, label: "🎲 8 rondas" },
+        { value: 12, label: "🔥 12 rondas" },
       ],
-      defaultTimeIdx: 1,
+      defaultTimeIdx: 0,
       timeOptions: [
-        { value: 12, label: "⚡ 12s" },
-        { value: 20, label: "⏱ 20s (Normal)" },
-        { value: 35, label: "🛋️ 35s" },
+        { value: 0, label: "∞ Sin tiempo" },
+        { value: 25, label: "⏱ 25s/turno" },
+      ],
+    },
+    {
+      id: "drink_bicho",
+      name: "El Bicho",
+      icon: "🪲",
+      accent: "#10b981",
+      tag: "🍺 Baraja Española",
+      isPrevia: true,
+      supportsDifficulty: false,
+      minPlayers: 2,
+      playersLabel: "2–24 jugadores",
+      duration: "5–15 min",
+      desc: "Cada uno recibe 1 carta boca abajo. Cambia con el siguiente o plántate (el Rey bloquea). ¡La carta más baja bebe 2 y la mayor reparte 2!",
+      configLabel: "Rondas",
+      defaultConfigIdx: 1,
+      configOptions: [
+        { value: 5, label: "🪲 5 rondas" },
+        { value: 8, label: "🪲 8 rondas" },
+        { value: 12, label: "🔥 12 rondas" },
+      ],
+      defaultTimeIdx: 0,
+      timeOptions: [
+        { value: 0, label: "∞ Sin tiempo" },
+        { value: 25, label: "⏱ 25s/turno" },
+      ],
+    },
+    {
+      id: "drink_duelos",
+      name: "Duelos",
+      icon: "⚔️",
+      accent: "#f97316",
+      tag: "🍺 Cara a Cara · 5 Rondas",
+      isPrevia: true,
+      supportsDifficulty: false,
+      minPlayers: 2,
+      playersLabel: "2–24 jugadores",
+      duration: "6–15 min",
+      desc: "2 duelistas cara a cara en 5 preguntas picantes. Si coinciden en a quién votar, sobreviven y todos beben 1; si fallan, beben 5 − acertadas.",
+      configLabel: "Duelos",
+      defaultConfigIdx: 1,
+      configOptions: [
+        { value: 3, label: "⚔️ 3 duelos" },
+        { value: 5, label: "⚔️ 5 duelos" },
+        { value: 8, label: "🔥 8 duelos" },
+      ],
+      defaultTimeIdx: 0,
+      timeOptions: [
+        { value: 0, label: "∞ Sin tiempo" },
+        { value: 20, label: "⏱ 20s/preg" },
+      ],
+    },
+    {
+      id: "drink_bomba",
+      name: "Cultura Chupística / Bomba",
+      icon: "💣",
+      accent: "#dc2626",
+      tag: "🍺 Tiempo Oculto · Mando o Móvil",
+      isPrevia: true,
+      supportsDifficulty: false,
+      minPlayers: 2,
+      playersLabel: "2–24 jugadores",
+      duration: "5–15 min",
+      desc: "Categorías libres o por letra (sin W). Pasa la bomba (30–60s ocultos) desde el móvil o solo con el mando TV (OK pasa · ↑ vuelve al anterior).",
+      configLabel: "Rondas",
+      defaultConfigIdx: 1,
+      configOptions: [
+        { value: 4, label: "💣 4 bombas" },
+        { value: 6, label: "💣 6 bombas" },
+        { value: 10, label: "🔥 10 bombas" },
+      ],
+      defaultTimeIdx: 0,
+      timeOptions: [
+        { value: 0, label: "💣 Oculto (30–60s)" },
+      ],
+    },
+    {
+      id: "drink_piramide",
+      name: "La Pirámide",
+      icon: "🔺",
+      accent: "#eab308",
+      tag: "🍺 Baraja Española · Farol ×2",
+      isPrevia: true,
+      supportsDifficulty: false,
+      minPlayers: 2,
+      playersLabel: "2–24 jugadores",
+      duration: "8–18 min",
+      desc: "2 cartas por jugador y pirámide de 4 o 5 niveles. Manda tragos diciendo la verdad o faroleando; si te retan y pillan o fallan, ¡se bebe el DOBLE!",
+      configLabel: "Pirámide",
+      defaultConfigIdx: 1,
+      configOptions: [
+        { value: 3, label: "🔺 3 niveles (6 cartas)" },
+        { value: 4, label: "🔺 4 niveles (10 cartas)" },
+        { value: 5, label: "🔥 5 niveles (15 cartas)" },
+        { value: 6, label: "💀 6 niveles (21 cartas)" },
+      ],
+      defaultTimeIdx: 0,
+      timeOptions: [
         { value: 0, label: "∞ Sin tiempo" },
       ],
     },
   ];
 
   const HORSE_SUITS = [
-    { id: "oros",    name: "Oros",    icon: "🪙", horse: "🐎", color: "#f59e0b" },
-    { id: "copas",   name: "Copas",   icon: "🍷", horse: "🐎", color: "#ef4444" },
-    { id: "espadas", name: "Espadas", icon: "⚔️", horse: "🐎", color: "#3b82f6" },
-    { id: "bastos",  name: "Bastos",  icon: "🪵", horse: "🐎", color: "#10b981" },
+    { id: "oros",    name: "Oros",    color: "#f59e0b" },
+    { id: "copas",   name: "Copas",   color: "#ef4444" },
+    { id: "espadas", name: "Espadas", color: "#3b82f6" },
+    { id: "bastos",  name: "Bastos",  color: "#10b981" },
   ];
+
+  // Authentic Spanish Quinito hand ranking (lowest rank=0 -> highest rank=20)
+  const QUINITO_HANDS = [
+    { id: "31", d1: 3, d2: 1, rank: 0,  label: "31" },
+    { id: "32", d1: 3, d2: 2, rank: 1,  label: "32" },
+    { id: "41", d1: 4, d2: 1, rank: 2,  label: "41" },
+    { id: "42", d1: 4, d2: 2, rank: 3,  label: "42" },
+    { id: "43", d1: 4, d2: 3, rank: 4,  label: "43" },
+    { id: "51", d1: 5, d2: 1, rank: 5,  label: "51" },
+    { id: "52", d1: 5, d2: 2, rank: 6,  label: "52" },
+    { id: "53", d1: 5, d2: 3, rank: 7,  label: "53" },
+    { id: "54", d1: 5, d2: 4, rank: 8,  label: "54" },
+    { id: "61", d1: 6, d2: 1, rank: 9,  label: "61" },
+    { id: "62", d1: 6, d2: 2, rank: 10, label: "62" },
+    { id: "63", d1: 6, d2: 3, rank: 11, label: "63" },
+    { id: "64", d1: 6, d2: 4, rank: 12, label: "64" },
+    { id: "65", d1: 6, d2: 5, rank: 13, label: "65" },
+    { id: "11", d1: 1, d2: 1, rank: 14, label: "Pareja 1-1", pair: true },
+    { id: "22", d1: 2, d2: 2, rank: 15, label: "Pareja 2-2", pair: true },
+    { id: "33", d1: 3, d2: 3, rank: 16, label: "Pareja 3-3", pair: true },
+    { id: "44", d1: 4, d2: 4, rank: 17, label: "Pareja 4-4", pair: true },
+    { id: "55", d1: 5, d2: 5, rank: 18, label: "Pareja 5-5", pair: true },
+    { id: "66", d1: 6, d2: 6, rank: 19, label: "Pareja 6-6", pair: true },
+    { id: "21", d1: 2, d2: 1, rank: 20, label: "21 ¡QUINITO!", quinito: true },
+  ];
+  // Second Quinito mode: Highest Sum 2..12!
+  const QUINITO_SUM_HANDS = Array.from({ length: 11 }, (_, i) => {
+    const val = i + 2;
+    return {
+      id: String(val),
+      rank: i,
+      label: val === 12 ? "12 ¡DOBLE SEIS!" : String(val),
+      quinito: val === 12,
+    };
+  });
+  const DIE_FACES = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+  function getQuinitoHandsList(mode) {
+    return mode === "sum" ? QUINITO_SUM_HANDS : QUINITO_HANDS;
+  }
+
+  function getQuinitoHandForMode(mode, d1, d2) {
+    if (mode === "sum") {
+      const s = Number(d1) + Number(d2);
+      return QUINITO_SUM_HANDS.find((h) => h.id === String(s)) || QUINITO_SUM_HANDS[0];
+    }
+    return getQuinitoHand(d1, d2);
+  }
+
+  function getQuinitoHand(a, b) {
+    const d1 = Math.max(a, b), d2 = Math.min(a, b);
+    const key = `${d1}${d2}`;
+    return QUINITO_HANDS.find((h) => h.id === key) || QUINITO_HANDS[0];
+  }
 
   const ANON_DRINK_PHRASES = [
     "💘 Tu admirador secreto quiere que disfrutes",
@@ -506,8 +658,71 @@
       this.stageEl = null;
     }
 
+    isPreviaGame() {
+      return ["drink", "drink_cow", "drink_quinito", "drink_bicho", "drink_horses", "drink_duelos", "drink_bomba", "drink_prefieres", "drink_fivesec", "drink_piramide"].includes(this.gameId);
+    }
+
+    _renderPreviaSipStrip() {
+      const players = this.host.players || [];
+      if (!players.length) return "";
+      return `
+        <div class="previa-sip-strip">
+          ${players.map((p) => `
+            <div class="previa-av-card ${p.connected || p.bot ? "" : "offline"}" style="--pcol:${p.color}">
+              ${this.host.renderCharHtml(p, "xs", p.connected || p.bot ? "idle" : "fail")}
+              <div class="pav-info">
+                <span class="pav-name">${escapeHtml(p.name)}</span>
+                <span class="pav-sips">🍺 ${p.sips || 0}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    /** Computes clean perimeter seat coordinates (x%, y%) around a green felt table / ring arena */
+    _calcPerimeterSeats(count, rx = 40, ry = 37) {
+      if (count <= 1) return [{ x: 50, y: 84 }];
+      if (count === 2) return [{ x: 50, y: 84 }, { x: 50, y: 17 }];
+      if (count === 3) return [{ x: 50, y: 84 }, { x: 13, y: 36 }, { x: 87, y: 36 }];
+      if (count === 4) return [{ x: 50, y: 84 }, { x: 11, y: 50 }, { x: 50, y: 17 }, { x: 89, y: 50 }];
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        // Start at bottom (90 deg = PI/2) and go clockwise
+        const ang = Math.PI / 2 + (i * 2 * Math.PI) / count;
+        out.push({
+          x: Number((50 + Math.cos(ang) * rx).toFixed(1)),
+          y: Number((51 + Math.sin(ang) * ry).toFixed(1)),
+        });
+      }
+      return out;
+    }
+
+    /** Smoothly flies an HTML element from fromPos {x,y}% to toPos {x,y}% inside a container */
+    _flyActor(containerEl, fromPos, toPos, html, durationMs = 500, extraTransform = "") {
+      if (!containerEl || !fromPos || !toPos) return;
+      const el = document.createElement("div");
+      el.className = "fly-actor";
+      el.style.left = `${fromPos.x}%`;
+      el.style.top = `${fromPos.y}%`;
+      el.style.transition = `left ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), top ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${durationMs}ms ease, opacity 180ms ease`;
+      el.innerHTML = html;
+      containerEl.appendChild(el);
+      void el.offsetWidth;
+      requestAnimationFrame(() => {
+        el.style.left = `${toPos.x}%`;
+        el.style.top = `${toPos.y}%`;
+        if (extraTransform) el.style.transform = `translate(-50%, -50%) ${extraTransform}`;
+      });
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 190);
+      }, durationMs);
+    }
+
     getEffectiveMode() {
       if (this.gameId === "popurri") return this.state.subMode;
+      if (this.gameId === "drink" && this.state.drinkSubMode) return this.state.drinkSubMode;
       if (this.gameId === "pinturillo" && this.state.variant === "gartic") return "gartic";
       if (this.gameId === "drink_cow") return "mente_vacuna";
       return this.gameId;
@@ -545,15 +760,26 @@
     clearTimers() {
       if (this.timer) { clearInterval(this.timer); this.timer = null; }
       if (this.transitionTimer) { clearTimeout(this.transitionTimer); this.transitionTimer = null; }
+      if (this.bombaTimer) { clearTimeout(this.bombaTimer); this.bombaTimer = null; }
+      if (this.bombaTickTimer) { clearTimeout(this.bombaTickTimer); this.bombaTickTimer = null; }
+      if (this.fiveSecInterval) { clearInterval(this.fiveSecInterval); this.fiveSecInterval = null; }
       this.botTimers.forEach((id) => clearTimeout(id));
       this.botTimers = [];
       this._timerArgs = null;
     }
 
     isBusyForReflex() {
-      // Never interrupt while a game countdown timer is actively running, or while typing/drawing/allocating drinks (even in ∞ Sin tiempo)
-      if (this.timer) return true;
-      return ["COW_INPUT", "DRAW_ACTIVE", "GARTIC_PROMPT", "GARTIC_DRAW", "GARTIC_GUESS", "DRINK_ASSIGN", "DRINK_LEDGER"].includes(this.phase);
+      // Never interrupt while a game countdown timer is actively running, or while typing/drawing/allocating drinks/5s clock/live bomb
+      if (this.timer || this.fiveSecInterval || this.bombaTimer) return true;
+      return ["COW_INPUT", "DRAW_ACTIVE", "GARTIC_PROMPT", "GARTIC_DRAW", "GARTIC_GUESS", "DRINK_ASSIGN", "DRINK_LEDGER", "FIVE_SEC_RUN", "BOMBA_LIVE"].includes(this.phase);
+    }
+
+    onArrowUp() {
+      if (this.phase === "BOMBA_LIVE") {
+        this._undoBomba();
+        return true;
+      }
+      return false;
     }
 
     pauseForReflex() {
@@ -639,6 +865,7 @@
         winsAwarded: false,
         customTime: typeof lobbyOpts.timeSec === "number" ? lobbyOpts.timeSec : null,
         drinkAnonymous: Boolean(lobbyOpts.drinkAnonymous),
+        adv: (lobbyOpts && lobbyOpts.adv && typeof lobbyOpts.adv === "object") ? { ...lobbyOpts.adv } : {},
       };
       this.stageEl = document.getElementById("game-stage");
       if (window.PartyFX) window.PartyFX.stopShower();
@@ -731,15 +958,35 @@
         this.state.subMode = null;
         this.nextPopurriRound();
       } else if (gameId === "drink") {
-        this.state.intensity = Number(configValue) || 2;
-        const pool = window.PartyContent.getPool("drink", [1, 2, 3]).filter((c) => (c.level || 1) <= this.state.intensity);
-        this.state.deck = shuffle(pool.length ? pool : window.PartyContent.getPool("drink", [1, 2, 3]));
-        this.maxRounds = Math.min(12, this.state.deck.length);
+        this.maxRounds = Number(configValue) || 12;
+        this.state.deck = window.PartyContent.getPool("drink", [1, 2, 3]);
+        this.state.drinkQueue = [];
+        this.state.drinkLastSub = null;
+        this.state.drinkSubMode = null;
         this.nextDrinkRound();
       } else if (gameId === "drink_horses") {
         this.startHorseRaceGame(Number(configValue) || 3);
       } else if (gameId === "drink_cow") {
         this.startMenteVacuna(Number(configValue) || 8, true);
+      } else if (gameId === "drink_quinito") {
+        this.maxRounds = Number(configValue) || 8;
+        this.state.quinitoMode = lobbyOpts.quinitoMode || "classic";
+        this.startQuinitoRound();
+      } else if (gameId === "drink_bicho") {
+        this.maxRounds = Number(configValue) || 8;
+        this.startBichoRound();
+      } else if (gameId === "drink_duelos") {
+        this.maxRounds = Number(configValue) || 5;
+        this.state.duelosPickMode = lobbyOpts.duelosPickMode || "vote";
+        this.startDueloRound();
+      } else if (gameId === "drink_bomba") {
+        this.maxRounds = Number(configValue) || 6;
+        this.state.bombaOrder = lobbyOpts.bombaOrder || "order";
+        this.state.bombaShowNext = lobbyOpts.bombaShowNext !== false;
+        this.state.usedBombaPrompts = new Set();
+        this.startBombaRound();
+      } else if (gameId === "drink_piramide") {
+        this.startPiramideGame(Math.max(3, Math.min(6, Number(configValue) || 4)), false);
       }
     }
 
@@ -932,9 +1179,11 @@
       if (payload) {
         this.host.sendToPlayer(player, {
           type: "game_state",
-          stateKey: `${this.gameId || ""}|${this.state.subMode || ""}|${this.phase || ""}|${this.round || 0}|${this.state.garticVoteIdx ?? ""}`,
+          stateKey: `${this.gameId || ""}|${this.state.subMode || this.state.drinkSubMode || ""}|${this.phase || ""}|${this.round || 0}|${this.state.garticVoteIdx ?? ""}`,
           phase: this.phase || "",
           score: player.score,
+          sips: player.sips || 0,
+          isPrevia: this.isPreviaGame(),
           wins: player.wins || 0,
           isAdmin: player.id === this.host.adminId,
           adminControls: player.id === this.host.adminId ? this.getAdminControls() : null,
@@ -1066,6 +1315,14 @@
       else if (effMode === "codigo_secreto") this._onCodenamesAction(player, msg);
       else if (effMode === "drink") this._onDrinkAction(player, msg);
       else if (effMode === "drink_horses") this._onHorseAction(player, msg);
+      else if (effMode === "drink_highlow") this._onHighLowAction(player, msg);
+      else if (effMode === "drink_quinito") this._onQuinitoAction(player, msg);
+      else if (effMode === "drink_bicho") this._onBichoAction(player, msg);
+      else if (effMode === "drink_prefieres") this._onPrefieresAction(player, msg);
+      else if (effMode === "drink_duelos") this._onDueloAction(player, msg);
+      else if (effMode === "drink_fivesec") this._onFiveSecAction(player, msg);
+      else if (effMode === "drink_bomba") this._onBombaAction(player, msg);
+      else if (effMode === "drink_piramide") this._onPiramideAction(player, msg);
     }
 
     _buildMobilePayloadFor(player) {
@@ -1131,18 +1388,288 @@
             const h = HORSE_SUITS.find((x) => x.id === myBet.suit) || HORSE_SUITS[0];
             return {
               view: "waiting",
-              title: `✅ Apuesta: ${h.icon} ${h.name} · ${myBet.amount} 🍺`,
+              title: `✅ Apuesta: Caballo de ${h.name} · ${myBet.amount} 🍺`,
               subtitle: "Esperando al resto de jugadores para dar la salida...",
             };
           }
           return {
             view: "horse_bet",
-            title: "🐎 Carrera de Caballos",
-            subtitle: "Elige tu caballo y cuántos tragos apuestas (1 a 5)",
+            title: "🐎 Carrera de Caballos (3 Etapas)",
+            subtitle: "Elige tu caballo de la baraja española y apuesta 1 a 5 tragos",
             horses: HORSE_SUITS,
           };
         }
         return { view: "waiting", title: "🐎 ¡CARRERA EN DIRECTO!", subtitle: "¡Anima a tu caballo mirando la TV!" };
+      }
+
+      if (effMode === "drink_highlow") {
+        if (this.phase === "HL_TURN") {
+          const curP = this.state.hlTurnOrder && this.state.hlTurnOrder[this.state.hlIdx % this.state.hlTurnOrder.length];
+          if (curP && curP.id === player.id) {
+            return {
+              view: "high_low",
+              card: this.state.hlCurrentCard,
+              penalty: Math.max(2, this.state.hlTurnNum || 1),
+              streak: (this.state.hlTurnNum || 1) - 1,
+            };
+          }
+          return {
+            view: "waiting",
+            title: `🃏 Turno de ${curP ? curP.name : "..."}`,
+            subtitle: `Bote si falla: ${Math.max(2, this.state.hlTurnNum || 1)} tragos · ¡Mira la carta en la TV!`,
+          };
+        }
+        return { view: "waiting", title: "🃏 Mayor o Menor", subtitle: "Mira el resultado en la TV" };
+      }
+
+      if (effMode === "drink_quinito") {
+        const q = this.state.quinito;
+        if (!q) return { view: "waiting", title: "🎲 Quinito", subtitle: "Preparando..." };
+        const actor = this.host.getPlayerById(q.actorId);
+        if (this.phase === "QUINITO_ROLL") {
+          if (player.id === q.actorId) {
+            return {
+              view: "quinito_roll",
+              mode: q.mode || "classic",
+              pot: q.pot,
+              minRank: q.declared ? q.declared.rank : -1,
+              prevLabel: q.declared ? q.declared.label : null,
+              currentDice: q.realDice || null,
+              canPickSingle: Boolean(q.realDice && q.realDice.length === 2),
+            };
+          }
+          return { view: "waiting", title: `🎲 Tira ${actor ? actor.name : "..."}`, subtitle: `Bote actual: ${q.pot} 🍺` };
+        }
+        if (this.phase === "QUINITO_DECLARE") {
+          if (player.id === q.actorId) {
+            const minRank = q.declared ? q.declared.rank : -1;
+            const handsList = getQuinitoHandsList(q.mode);
+            return {
+              view: "quinito_declare",
+              mode: q.mode || "classic",
+              dice: q.realDice,
+              realHand: q.realHand,
+              pot: q.pot,
+              prevLabel: q.declared ? q.declared.label : null,
+              hands: handsList.map((h) => ({ ...h, allowed: h.rank > minRank, isReal: h.id === q.realHand.id })),
+            };
+          }
+          return { view: "waiting", title: `🤫 ${actor ? actor.name : "..."} mira bajo el cubilete`, subtitle: "¿Dirá la verdad o se tirará un farol?" };
+        }
+        if (this.phase === "QUINITO_DECIDE") {
+          if (player.id === q.challengerId) {
+            const prevP = this.host.getPlayerById(q.actorId);
+            const maxRank = getQuinitoHandsList(q.mode).length - 1;
+            return {
+              view: "quinito_decide",
+              mode: q.mode || "classic",
+              fromName: prevP ? prevP.name : "Rival",
+              declared: q.declared,
+              pot: q.pot,
+              canBeat: q.declared && q.declared.rank < maxRank,
+            };
+          }
+          const ch = this.host.getPlayerById(q.challengerId);
+          return { view: "waiting", title: `🤔 Decide ${ch ? ch.name : "..."}`, subtitle: `${actor ? actor.name : "..."} anunció ${q.declared ? q.declared.label : ""} (Bote: ${q.pot} 🍺)` };
+        }
+        return { view: "waiting", title: "🎲 Quinito", subtitle: "Mira el cubilete en la TV" };
+      }
+
+      if (effMode === "drink_bicho") {
+        const b = this.state.bicho;
+        if (!b) return { view: "waiting", title: "🪲 El Bicho", subtitle: "Repartiendo cartas..." };
+        const myCard = b.cards[player.id];
+        if (this.phase === "BICHO_TURN") {
+          const curP = b.order[b.idx];
+          const isMyTurn = curP && curP.id === player.id;
+          const isLast = b.idx === b.order.length - 1;
+          const nextP = !isLast ? b.order[b.idx + 1] : null;
+          return {
+            view: "bicho_hand",
+            card: myCard,
+            isMyTurn,
+            isLast,
+            nextName: nextP ? nextP.name : null,
+            turnName: curP ? curP.name : "...",
+            lastMsg: b.lastMsg || "",
+          };
+        }
+        return { view: "waiting", title: "🪲 El Bicho", subtitle: "¡Cartas boca arriba en la TV!" };
+      }
+
+      if (effMode === "drink_prefieres") {
+        const pr = this.state.prefieres;
+        if (this.phase === "PREF_VOTE" && pr) {
+          return {
+            view: "prefieres_vote",
+            a: pr.q.a,
+            b: pr.q.b,
+            choice: pr.votes[player.id] || null,
+          };
+        }
+        return { view: "waiting", title: "🔵🔴 ¿Qué Prefieres?", subtitle: "Mira los resultados en la TV" };
+      }
+
+      if (effMode === "drink_duelos") {
+        const d = this.state.duelo;
+        if (!d) return { view: "waiting", title: "⚔️ Duelos", subtitle: "Preparando..." };
+        if (this.phase === "DUELO_NOMINATE") {
+          const voted = d.nomVotes && d.nomVotes[player.id];
+          return {
+            view: "vote_player",
+            title: "⚔️ ¿Quién quieres que salga al Duelo?",
+            subtitle: voted ? "Voto enviado ✅ · Los 2 más votados se enfrentan" : "Elige a un jugador para el duelo",
+            players: activePlayers,
+            votedId: voted || null,
+          };
+        }
+        if (this.phase === "DUELO_PICK_RIVAL") {
+          if (player.id === d.pickerId) {
+            return {
+              view: "duelo_pick_rival",
+              players: activePlayers.filter((p) => p.id !== player.id),
+            };
+          }
+          const pk = this.host.getPlayerById(d.pickerId);
+          return { view: "waiting", title: `⚔️ ${pk ? pk.name : "Un jugador"} elige rival...`, subtitle: "¡Cruza los dedos!" };
+        }
+        if (this.phase === "DUELO_VOTE") {
+          const isA = player.id === d.fighterA.id;
+          const isB = player.id === d.fighterB.id;
+          if (isA || isB) {
+            return {
+              view: "duelo_vote",
+              question: d.question,
+              roundNum: d.subRound,
+              streak: d.streak,
+              failSips: Math.max(1, 5 - d.streak),
+              myPick: d.picks[player.id] || null,
+              optA: { id: d.fighterA.id, name: d.fighterA.name, avatar: d.fighterA.avatar, isMe: isA },
+              optB: { id: d.fighterB.id, name: d.fighterB.name, avatar: d.fighterB.avatar, isMe: isB },
+            };
+          }
+          return {
+            view: "waiting",
+            title: `⚔️ Duelo ${d.subRound}/5: ${d.fighterA.name} vs ${d.fighterB.name}`,
+            subtitle: "Si coinciden en el mismo nombre, toda la sala bebe 1 🍺 · Si fallan, beben ellos",
+          };
+        }
+        return { view: "waiting", title: "⚔️ Duelos", subtitle: "Mira la TV para el resultado" };
+      }
+
+      if (effMode === "drink_fivesec") {
+        const fs = this.state.fiveSec;
+        if (!fs) return { view: "waiting", title: "⏱️ 5 Segundos", subtitle: "Preparando..." };
+        const isTarget = player.id === fs.target.id;
+        if (this.phase === "FIVE_SEC_READY") {
+          if (isTarget) {
+            return { view: "five_sec_ready", prompt: null, mode: "ready" };
+          }
+          return { view: "waiting", title: `⏱️ 5 Segundos para ${fs.target.name}`, subtitle: "🔒 El reto se descubrirá en cuanto pulse ¡EMPEZAR! (5,5s)" };
+        }
+        if (this.phase === "FIVE_SEC_RUN") {
+          if (isTarget) {
+            return { view: "five_sec_ready", prompt: fs.prompt, mode: "run" };
+          }
+          return { view: "waiting", title: `🔥 ¡ESCUCHA A ${fs.target.name.toUpperCase()}!`, subtitle: fs.prompt };
+        }
+        if (this.phase === "FIVE_SEC_VOTE") {
+          if (isTarget) {
+            return { view: "waiting", title: "⚖️ El salón está juzgando tu respuesta...", subtitle: "¿Cuela o no cuela?" };
+          }
+          return {
+            view: "five_sec_vote",
+            targetName: fs.target.name,
+            prompt: fs.prompt,
+            timedOut: Boolean(fs.timedOut),
+            myVote: fs.votes[player.id] || null,
+          };
+        }
+        return { view: "waiting", title: "⏱️ 5 Segundos", subtitle: "Mira la TV" };
+      }
+
+      if (effMode === "drink_bomba") {
+        const bm = this.state.bomba;
+        if (!bm) return { view: "waiting", title: "💣 La Bomba", subtitle: "Preparando..." };
+        if (this.phase === "BOMBA_LIVE") {
+          const holder = bm.players[bm.holderIdx];
+          const nextP = bm.players[bm.nextIdx];
+          if (holder && holder.id === player.id) {
+            return {
+              view: "bomba_holder",
+              prompt: bm.prompt.text,
+              letter: bm.prompt.letter,
+              passes: bm.passes,
+            };
+          }
+          return {
+            view: "bomba_wait",
+            prompt: bm.prompt.text,
+            holderName: holder ? holder.name : "...",
+            isNext: Boolean(bm.showNext && nextP && nextP.id === player.id),
+            nextName: bm.showNext && nextP ? nextP.name : null,
+          };
+        }
+        return { view: "waiting", title: "💥 ¡BOOOOM!", subtitle: "Mira la TV para ver a quién le explotó" };
+      }
+
+      if (effMode === "drink_piramide") {
+        const pr = this.state.piramide;
+        if (!pr) return { view: "waiting", title: "🔺 La Pirámide", subtitle: "Repartiendo cartas..." };
+        const myHand = pr.hands[player.id] || [];
+        const curSlot = pr.slots[pr.curIdx];
+        if (this.phase === "PIR_CLAIM" && curSlot) {
+          const acted = Boolean(pr.acted[player.id]);
+          const hasMatch = myHand.some((c) => Number(c.value) === Number(curSlot.card.value));
+          return {
+            view: "piramide_claim",
+            hand: myHand,
+            activeCard: curSlot.card,
+            level: curSlot.level,
+            isTower: Boolean(pr.isTower),
+            hasMatch,
+            acted,
+            targets: activePlayers.filter((p) => p.id !== player.id),
+          };
+        }
+        if (this.phase === "PIR_CHALLENGE" && pr.activeClaim) {
+          const cl = pr.activeClaim;
+          if (player.id === cl.toId) {
+            const fromP = this.host.getPlayerById(cl.fromId);
+            return {
+              view: "piramide_challenge",
+              fromName: fromP ? fromP.name : "Rival",
+              fromAvatar: fromP ? fromP.avatar : "🎭",
+              card: curSlot ? curSlot.card : null,
+              sips: cl.sips,
+              doubleSips: cl.sips * 2,
+            };
+          }
+          const fromP = this.host.getPlayerById(cl.fromId);
+          const toP = this.host.getPlayerById(cl.toId);
+          return {
+            view: "waiting",
+            title: `⚖️ ${toP ? toP.name : "..."} decide si reta a ${fromP ? fromP.name : "..."}`,
+            subtitle: `En juego: ${cl.sips} 🍺 (o ${cl.sips * 2} 🍺 si hay reto)`,
+          };
+        }
+        if (this.phase === "PIR_TRUTH_CHOICE" && pr.truthChoice) {
+          const tc = pr.truthChoice;
+          if (player.id === tc.playerId) {
+            return {
+              view: "piramide_truth_choice",
+              card: tc.shownCard,
+              canDraw: tc.canDraw,
+            };
+          }
+          const fp = this.host.getPlayerById(tc.playerId);
+          return {
+            view: "waiting",
+            title: `✅ ¡Era verdad! ${fp ? fp.name : "..."} decide...`,
+            subtitle: "¿Roba una carta nueva del mazo o se queda con la suya?",
+          };
+        }
+        return { view: "waiting", title: "🔺 La Pirámide", subtitle: "Mira la TV para ver el resultado" };
       }
 
       if (effMode === "buzz") {
@@ -1665,6 +2192,7 @@
             title: "🐄 Mente Vacuna",
             prompt: this.state.currentCow ? this.state.currentCow.q : "",
             hasPinkCow: this.state.pinkCowHolderId === player.id,
+            isDrinkCow: Boolean(this.state.drinkCowMode),
             submitted: submitted || null,
             targetPts: this.state.targetPts || 8,
           };
@@ -1673,6 +2201,7 @@
           return {
             view: "cow_admin_reveal",
             isPopurri: this.gameId === "popurri",
+            isDrinkCow: Boolean(this.state.drinkCowMode),
             adjStep: this.gameId === "popurri" ? 90 : 1,
             prompt: this.state.currentCow ? this.state.currentCow.q : "",
             targetPts: this.state.targetPts || 8,
@@ -1682,6 +2211,8 @@
               avatar: c.player.avatar,
               raw: c.raw,
               score: c.player.score,
+              sips: c.player.sips || 0,
+              inMajority: Boolean(this.state.cowDrinkMajorityIds && this.state.cowDrinkMajorityIds.has(c.player.id)),
               delta: c.delta,
               adminAdj: (this.state.cowAdminAdj && this.state.cowAdminAdj[c.player.id]) || 0,
             })),
@@ -1752,15 +2283,21 @@
           const voted = this.state.votes && this.state.votes[player.id];
           return { view: "vote_player", title: "🍻 ¿Quién bebe?", subtitle: voted ? "Voto enviado ✅" : card.text, players: activePlayers, votedId: voted || null };
         }
+        if (this.phase === "DRINK_YO_NUNCA") {
+          const choice = this.state.ynChoices && this.state.ynChoices[player.id];
+          return {
+            view: "yo_nunca_vote",
+            title: "🙋 Yo Nunca...",
+            subtitle: card.text,
+            sips: card.sips || 1,
+            choice: choice || null,
+          };
+        }
         if (this.phase === "DRINK_CARD") {
-          if (card.kind === "yo_nunca") {
-            const drank = this.state.drankIds && this.state.drankIds.has(player.id);
-            return { view: "drink_confirm", title: "🍻 Yo Nunca...", subtitle: card.text, buttonLabel: drank ? "¡Trago contado! 🍺" : `¡Yo sí! Bebo ${card.sips} trago(s)`, disabled: drank };
-          }
           if (card.kind === "verdad_o_trago" && this.state.targetId === player.id) {
             return { view: "options", title: "🔥 ¡Verdad o Trago!", subtitle: card.text, options: ["✅ Confieso la verdad", `🍻 Bebo ${card.sips} tragos`] };
           }
-          return { view: "drink_confirm", title: "🍻 Drink! Previas", subtitle: card.text, buttonLabel: "🍺 Sumar 1 trago", disabled: false };
+          return { view: "drink_confirm", title: "🍻 Popurrí Borracho", subtitle: card.text, buttonLabel: "🍺 Sumar 1 trago", disabled: false };
         }
       }
 
@@ -5994,31 +6531,36 @@
       window.PartyDPad.setScope("#screen-game", true);
     }
 
-    // ==================== 7B. CARRERA DE CABALLOS (PREVIA · 7 ETAPAS + 6 RETROCESOS) ====================
-    startHorseRaceGame(totalRaces = 3) {
-      this.maxRounds = totalRaces;
-      this.round = 0;
-      this.state.horsePaceMs = typeof this.state.customTime === "number" && this.state.customTime >= 400 ? this.state.customTime : 1050;
+    // ==================== 7B. CARRERA DE CABALLOS (3 ETAPAS + 2 RETROCESOS · BARAJA ESPAÑOLA REAL) ====================
+    startHorseRaceGame(totalRaces = 1, inPopurriBorracho = false) {
+      this.state.horseInPopurri = Boolean(inPopurriBorracho);
+      if (!inPopurriBorracho) {
+        this.maxRounds = totalRaces;
+        this.round = 0;
+      }
+      this.state.horsePaceMs = 980;
       this.nextHorseRace();
     }
 
     nextHorseRace() {
       this.clearTimers();
-      this.round++;
-      if (this.round > this.maxRounds) return this.showPodium(true);
+      const inPop = Boolean(this.state.horseInPopurri);
+      if (!inPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium(true);
+      }
 
       this.phase = "HORSE_BET";
       this.state.horseBets = {};
       this.setTimerBadge(null);
-      this.setRoundBadge(this.maxRounds >= 99 ? `🐎 Carrera #${this.round}` : `🐎 Carrera ${this.round} / ${this.maxRounds}`);
+      this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🐎 Caballos (3 etapas)` : `🐎 Carrera ${this.round} / ${this.maxRounds}`);
       if (window.PartyAudio) window.PartyAudio.playDrink();
 
       this._renderHorseBetLobby();
       this.broadcastAllMobileStates();
 
-      // Bots automatically pick a horse and bet 1-5 drinks
       this.host.getActivePlayers().filter((p) => p.bot).forEach((bot) => {
-        this.scheduleBot(1200 + Math.random() * 2400, () => {
+        this.scheduleBot(1100 + Math.random() * 2000, () => {
           if (this.phase === "HORSE_BET" && !this.state.horseBets[bot.id]) {
             const suit = HORSE_SUITS[Math.floor(Math.random() * HORSE_SUITS.length)].id;
             const amount = 1 + Math.floor(Math.random() * 5);
@@ -6032,18 +6574,23 @@
       const players = this.host.getActivePlayers();
       const bets = this.state.horseBets || {};
       const placed = Object.keys(bets).length;
+      const deckApi = window.SpanishDeck;
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage horse-stage">
-          <div class="pill-badge">🐎 CARRERA DE CABALLOS · APUESTAS (1–5 TRAGOS)</div>
-          <h2 class="stage-title" style="margin:0.1rem 0;">¡Elige tu caballo y apuesta desde el móvil!</h2>
+          <div class="pill-badge">🐎 CARRERA DE CABALLOS (3 ETAPAS) · APUESTAS (1–5 TRAGOS)</div>
+          <h2 class="stage-title" style="margin:0.1rem 0;">¡Elige tu Caballo de la baraja española y apuesta!</h2>
           <p class="stage-sub" style="margin:0;">🥇 1º: reparte ×2 · 🥈 2º: reparte mitad (bebe 1 si impar) · 🥉 3º: 0 · 💀 4º: bebe su apuesta</p>
           <div class="horse-bet-grid">
             ${HORSE_SUITS.map((h) => {
               const backers = players.filter((p) => bets[p.id] && bets[p.id].suit === h.id);
+              const knightHtml = deckApi ? deckApi.renderCard({ suit: h.id, value: 11 }, { size: "xs" }) : "";
               return `
                 <div class="horse-bet-col" style="--hcol:${h.color}">
-                  <h4>${h.icon} ${h.name} ${h.horse}</h4>
+                  <div style="display:flex;align-items:center;justify-content:center;gap:0.45rem;">
+                    ${knightHtml}
+                    <h4>Caballo de ${h.name}</h4>
+                  </div>
                   ${backers.length
                     ? backers.map((p) => `<div class="horse-bet-chip"><span>${p.avatar} ${escapeHtml(p.name)}</span><strong>${bets[p.id].amount} 🍺</strong></div>`).join("")
                     : `<div class="small-muted" style="text-align:center;">Sin apuestas aún</div>`}
@@ -6073,7 +6620,7 @@
         if (total >= this.host.getActivePlayers().length) {
           this.transitionTimer = setTimeout(() => {
             if (this.active && this.phase === "HORSE_BET") this.launchHorseTrack();
-          }, 800);
+          }, 750);
         }
       }
     }
@@ -6081,7 +6628,6 @@
     launchHorseTrack() {
       this.clearTimers();
       this.phase = "HORSE_RACE";
-      // Assign a default random bet for any player who didn't pick before start
       this.host.getActivePlayers().forEach((p) => {
         if (!this.state.horseBets[p.id]) {
           this.state.horseBets[p.id] = {
@@ -6091,147 +6637,139 @@
         }
       });
 
-      // Authentic 40-card deck (9 remaining per suit): 6 face-down setback cards + 30 draw pile
-      const fullDeck = shuffle([
-        ...Array(9).fill("oros"),
-        ...Array(9).fill("copas"),
-        ...Array(9).fill("espadas"),
-        ...Array(9).fill("bastos"),
-      ]);
-      const setbackCards = fullDeck.splice(0, 6).map((suit, i) => ({ stage: i + 1, suit, flipped: false }));
+      // Authentic 40-card Spanish deck minus the 4 Knights (11): setback cards (stages 1..goal-1) + draw pile!
+      const goalStages = Math.max(3, Math.min(6, Number(this.state.adv?.horseStages) || 3));
+      const rawDeck = (window.SpanishDeck ? window.SpanishDeck.createDeck() : []).filter((c) => c.value !== 11);
+      const setbackCards = rawDeck.splice(0, goalStages - 1).map((card, i) => ({ stage: i + 1, card, suit: card.suit, flipped: false }));
 
+      this.state.horseGoal = goalStages;
       this.state.horses = HORSE_SUITS.map((h) => ({ ...h, pos: 0 }));
-      this.state.horseDeck = fullDeck;
+      this.state.horseDeck = rawDeck;
       this.state.horseSetbacks = setbackCards;
       this.state.horseFinishOrder = [];
-      this.state.horseLastCard = { text: "🏁 ¡SALIDA! Todos en la línea de partida", isSetback: false };
+      this.state.horseLastCard = { text: `🏁 ¡SALIDA! ${goalStages} etapas hasta la meta`, card: null, isSetback: false };
       this.state.horsePendingSetbackStage = null;
 
       if (window.PartyAudio) {
         window.PartyAudio.setMusicMode("quiz_fast");
         window.PartyAudio.playModeTransition();
       }
-      this._renderHorseTrack();
+      this._mountHorseTrack();
+      this._updateHorseTrack(null, false);
       this.broadcastAllMobileStates();
-      this._scheduleNextHorseStep(900);
+      this._scheduleNextHorseStep(850);
     }
 
     _scheduleNextHorseStep(delayMs) {
       this.transitionTimer = setTimeout(() => {
         if (this.active && this.phase === "HORSE_RACE") this._stepHorseRace();
-      }, delayMs || this.state.horsePaceMs || 1050);
+      }, delayMs || this.state.horsePaceMs || 980);
     }
 
     _stepHorseRace() {
       if (this.phase !== "HORSE_RACE") return;
       const horses = this.state.horses;
       const finished = this.state.horseFinishOrder;
+      const GOAL = this.state.horseGoal || 3;
 
-      // 1. If a setback flip is pending (all 4 horses reached/passed stage S), execute the setback now!
       if (this.state.horsePendingSetbackStage) {
         const sIdx = this.state.horsePendingSetbackStage - 1;
         const sb = this.state.horseSetbacks[sIdx];
         this.state.horsePendingSetbackStage = null;
         if (sb && !sb.flipped) {
           sb.flipped = true;
-          // Prefer the dealt card's horse if still racing; otherwise pick a random unfinished horse so every setback creates drama!
           const activeHorses = horses.filter((h) => !finished.includes(h.id));
           let victim = activeHorses.find((h) => h.id === sb.suit);
           if (!victim && activeHorses.length > 0) {
             victim = activeHorses[Math.floor(Math.random() * activeHorses.length)];
             sb.suit = victim.id;
+            sb.card = { ...sb.card, suit: victim.id, suitName: victim.name };
           }
           if (victim) {
             victim.pos = Math.max(0, victim.pos - 1);
             this.state.horseLastCard = {
-              text: `🔄 ¡RETROCESO ETAPA ${sb.stage}! ${victim.icon} ${victim.name} retrocede 1 paso`,
+              text: `🔄 ¡RETROCESO ETAPA ${sb.stage}! Sale ${sb.card ? sb.card.name : victim.name} → ${victim.name} retrocede`,
+              card: sb.card,
               isSetback: true,
             };
             if (window.PartyAudio) window.PartyAudio.playWrong();
             if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.28)");
           }
         }
-        this._renderHorseTrack();
+        this._updateHorseTrack(this.state.horseLastCard && this.state.horseLastCard.card ? this.state.horseLastCard.card.suit : null, true);
         this._scheduleNextHorseStep();
         return;
       }
 
-      // 2. Draw next card from deck (reshuffle active suits if deck empties)
       const racingIds = horses.filter((h) => !finished.includes(h.id)).map((h) => h.id);
       if (racingIds.length <= 1) {
         this._finishHorseRace();
         return;
       }
 
-      let drawnSuit = null;
-      while (!drawnSuit) {
-        if (this.state.horseDeck.length === 0) {
-          this.state.horseDeck = shuffle([
-            ...Array(6).fill("oros"),
-            ...Array(6).fill("copas"),
-            ...Array(6).fill("espadas"),
-            ...Array(6).fill("bastos"),
-          ]);
+      let drawnCard = null;
+      while (!drawnCard) {
+        if (!this.state.horseDeck || this.state.horseDeck.length === 0) {
+          this.state.horseDeck = (window.SpanishDeck ? window.SpanishDeck.createDeck() : []).filter((c) => c.value !== 11);
         }
         const cand = this.state.horseDeck.shift();
-        if (racingIds.includes(cand)) drawnSuit = cand;
+        if (cand && racingIds.includes(cand.suit)) drawnCard = cand;
       }
 
-      const runner = horses.find((h) => h.id === drawnSuit);
-      runner.pos = Math.min(7, runner.pos + 1);
+      const runner = horses.find((h) => h.id === drawnCard.suit);
+      runner.pos = Math.min(GOAL, runner.pos + 1);
       if (window.PartyAudio) window.PartyAudio.playCardFlip();
 
-      if (runner.pos >= 7 && !finished.includes(runner.id)) {
+      if (runner.pos >= GOAL && !finished.includes(runner.id)) {
         finished.push(runner.id);
         const medals = ["🥇 1º", "🥈 2º", "🥉 3º"];
         this.state.horseLastCard = {
-          text: `${medals[finished.length - 1] || "🏁"} ¡${runner.icon} ${runner.name} CRUZA LA META!`,
+          text: `${medals[finished.length - 1] || "🏁"} ¡Caballo de ${runner.name} CRUZA LA META!`,
+          card: drawnCard,
           isSetback: false,
         };
         if (window.PartyAudio) window.PartyAudio.playCorrect();
         if (window.PartyFX) window.PartyFX.burst(36, 0.85, 0.45);
 
-        // Once 3 horses finish, the 4th is immediately determined!
         if (finished.length >= 3) {
           const last = horses.find((h) => !finished.includes(h.id));
           if (last) finished.push(last.id);
-          this._renderHorseTrack();
+          this._updateHorseTrack(runner.id, false);
           this.transitionTimer = setTimeout(() => {
             if (this.active && this.phase === "HORSE_RACE") this._finishHorseRace();
-          }, 1400);
+          }, 1300);
           return;
         }
       } else {
         this.state.horseLastCard = {
-          text: `🃏 Sale ${runner.icon} ${runner.name} — ¡avanza a etapa ${runner.pos}/7!`,
+          text: `Sale ${drawnCard.name} — Caballo de ${runner.name} avanza (${runner.pos}/${GOAL})`,
+          card: drawnCard,
           isSetback: false,
         };
       }
 
-      // 3. Check if ALL 4 horses have reached/passed an unflipped setback stage (1..6)!
       const nextUnflipped = this.state.horseSetbacks.find((sb) => !sb.flipped && horses.every((h) => h.pos >= sb.stage));
-      if (nextUnflipped) {
-        this.state.horsePendingSetbackStage = nextUnflipped.stage;
-      }
+      if (nextUnflipped) this.state.horsePendingSetbackStage = nextUnflipped.stage;
 
-      this._renderHorseTrack();
+      this._updateHorseTrack(runner.id, false);
       this._scheduleNextHorseStep(nextUnflipped ? Math.max(700, Math.round(this.state.horsePaceMs * 0.85)) : this.state.horsePaceMs);
     }
 
-    _renderHorseTrack() {
+    _mountHorseTrack() {
       const horses = this.state.horses || [];
       const bets = this.state.horseBets || {};
       const players = this.host.getActivePlayers();
-      const finished = this.state.horseFinishOrder || [];
       const setbacks = this.state.horseSetbacks || [];
-      const last = this.state.horseLastCard || { text: "🏁 Carrera en curso...", isSetback: false };
-      const rankLabels = ["🥇 1º", "🥈 2º", "🥉 3º", "💀 4º"];
+      const deckApi = window.SpanishDeck;
 
       this.stageEl.innerHTML = `
-        <div class="game-card horse-stage">
+        <div class="game-card horse-stage" id="horse-stage-mounted">
           <div class="horse-top-strip">
-            <div class="pill-badge" style="margin:0;">🐎 CARRERA DE CABALLOS · 7 ETAPAS</div>
-            <div class="horse-drawn-card ${last.isSetback ? "setback" : ""}">${escapeHtml(last.text)}</div>
+            <div class="pill-badge" style="margin:0;">🐎 CARRERA DE CABALLOS · 3 ETAPAS</div>
+            <div class="horse-drawn-card" id="horse-drawn-box">
+              <div id="horse-drawn-card-slot"></div>
+              <span id="horse-drawn-text">🏁 ¡SALIDA! 3 etapas hasta la meta</span>
+            </div>
             <button class="tv-btn secondary sm focusable" id="btn-horse-speed" data-autofocus="true">
               ${this.state.horsePaceMs <= 700 ? "⚡ Velocidad: Turbo" : "⚡ Acelerar"}
             </button>
@@ -6239,44 +6777,42 @@
           <div class="horse-track-wrap">
             ${horses
               .map((h) => {
-                const fIdx = finished.indexOf(h.id);
                 const backers = players
                   .filter((p) => bets[p.id] && bets[p.id].suit === h.id)
                   .map((p) => `${p.name}(${bets[p.id].amount})`)
                   .join(", ");
+                const knightCard = deckApi ? deckApi.renderCard({ suit: h.id, value: 11 }, { size: "xs" }) : h.name;
                 return `
-                  <div class="horse-lane" style="--hcol:${h.color}">
-                    <div class="horse-lane-meta">
-                      <div class="horse-lane-title">${h.icon} ${h.name}</div>
+                  <div class="horse-lane" style="--hcol:${h.color};display:flex;align-items:center;gap:0.75rem;">
+                    <div class="horse-lane-meta" style="width:11rem;flex-shrink:0;">
+                      <div class="horse-lane-title">${deckApi ? deckApi.renderSuitSvg(h.id, 18) : ""} ${h.name}</div>
                       <div class="horse-lane-bets">${escapeHtml(backers || "Sin apuestas")}</div>
                     </div>
-                    ${Array.from({ length: 8 }, (_, col) => {
-                      const here = h.pos === col;
-                      return `
-                        <div class="horse-cell ${col === 7 ? "finish" : ""}">
-                          ${here ? `<div class="horse-token">${h.icon}${h.horse}</div>` : (col === 7 ? "🏁" : "")}
-                          ${here && fIdx >= 0 ? `<span class="horse-rank-badge">${rankLabels[fIdx]}</span>` : ""}
-                        </div>
-                      `;
-                    }).join("")}
+                    <div class="horse-track-rail">
+                      <div class="horse-stage-mark" style="left:36%;"></div>
+                      <div class="horse-stage-mark" style="left:64%;"></div>
+                      <div class="horse-stage-mark" style="left:90%;border-left:3px solid #fde047;"></div>
+                      <span style="position:absolute;right:0.6rem;top:50%;transform:translateY(-50%);font-size:1.5rem;opacity:0.45;">🏁</span>
+                      <div class="horse-runner-sprite" id="horse-sprite-${h.id}" style="left:10%;">
+                        ${knightCard}
+                        <span class="horse-rank-badge" id="horse-rank-${h.id}" style="display:none;"></span>
+                      </div>
+                    </div>
                   </div>
                 `;
               })
               .join("")}
-            <div class="horse-setback-row">
-              <div class="horse-setback-lbl">🔄 Retrocesos:</div>
-              <div style="text-align:center;font-size:0.72rem;color:#fde68a;font-weight:800;">SALIDA</div>
+            <div class="horse-setback-row stages-3">
+              <div class="horse-setback-lbl">🔄 Retrocesos (2):</div>
+              <div style="text-align:center;font-size:0.76rem;color:#fde68a;font-weight:800;">SALIDA</div>
               ${setbacks
-                .map((sb) => {
-                  const hs = HORSE_SUITS.find((x) => x.id === sb.suit);
-                  return `
-                    <div class="setback-card ${sb.flipped ? "flipped" : ""}">
-                      ${sb.flipped ? `<span>${hs ? hs.icon : "🃏"} -1</span>` : `<span>🂠 E${sb.stage}</span>`}
-                    </div>
-                  `;
-                })
+                .map((sb) => `
+                  <div class="setback-card" id="horse-sb-${sb.stage}">
+                    ${deckApi ? deckApi.renderBack({ size: "xs", label: `E${sb.stage}` }) : `E${sb.stage}`}
+                  </div>
+                `)
                 .join("")}
-              <div style="text-align:center;font-size:0.76rem;color:#fde047;font-weight:900;">🏁 META</div>
+              <div style="text-align:center;font-size:0.78rem;color:#fde047;font-weight:900;">🏁 META</div>
             </div>
           </div>
         </div>
@@ -6284,11 +6820,59 @@
       const spBtn = document.getElementById("btn-horse-speed");
       if (spBtn) {
         spBtn.onclick = () => {
-          this.state.horsePaceMs = this.state.horsePaceMs <= 700 ? 1050 : 520;
+          this.state.horsePaceMs = this.state.horsePaceMs <= 700 ? 980 : 520;
           spBtn.textContent = this.state.horsePaceMs <= 700 ? "⚡ Velocidad: Turbo" : "⚡ Acelerar";
         };
       }
       window.PartyDPad.setScope("#screen-game", false);
+    }
+
+    _updateHorseTrack(movedSuit = null, isSetback = false) {
+      if (!document.getElementById("horse-stage-mounted")) this._mountHorseTrack();
+      const horses = this.state.horses || [];
+      const finished = this.state.horseFinishOrder || [];
+      const setbacks = this.state.horseSetbacks || [];
+      const last = this.state.horseLastCard || { text: "🏁 Carrera en curso...", card: null, isSetback: false };
+      const rankLabels = ["🥇 1º", "🥈 2º", "🥉 3º", "💀 4º"];
+      const deckApi = window.SpanishDeck;
+      const GOAL = this.state.horseGoal || 3;
+      const pctForPos = (pos) => Math.round(10 + (Math.max(0, Math.min(GOAL, pos)) / GOAL) * 80);
+
+      const drawnBox = document.getElementById("horse-drawn-box");
+      const drawnSlot = document.getElementById("horse-drawn-card-slot");
+      const drawnTxt = document.getElementById("horse-drawn-text");
+      if (drawnBox) drawnBox.classList.toggle("setback", Boolean(last.isSetback));
+      if (drawnSlot && last.card && deckApi) {
+        drawnSlot.innerHTML = deckApi.renderCard(last.card, { size: "xs", className: "card-flip-3d" });
+      }
+      if (drawnTxt) drawnTxt.textContent = last.text;
+
+      horses.forEach((h) => {
+        const sp = document.getElementById(`horse-sprite-${h.id}`);
+        if (sp) {
+          sp.style.left = `${pctForPos(h.pos)}%`;
+          if (h.id === movedSuit) {
+            sp.classList.remove("gallop", "recoil");
+            void sp.offsetWidth;
+            sp.classList.add(isSetback ? "recoil" : "gallop");
+          }
+        }
+        const rk = document.getElementById(`horse-rank-${h.id}`);
+        const fIdx = finished.indexOf(h.id);
+        if (rk && fIdx >= 0) {
+          rk.style.display = "";
+          rk.textContent = rankLabels[fIdx];
+        }
+      });
+
+      setbacks.forEach((sb) => {
+        const sbEl = document.getElementById(`horse-sb-${sb.stage}`);
+        if (sbEl && sb.flipped && !sbEl.dataset.flipped) {
+          sbEl.dataset.flipped = "1";
+          sbEl.classList.add("flipped");
+          if (deckApi) sbEl.innerHTML = deckApi.renderCard(sb.card, { size: "xs", className: "card-flip-3d" });
+        }
+      });
     }
 
     _finishHorseRace() {
@@ -6301,11 +6885,10 @@
       this.host.getActivePlayers().forEach((p) => {
         const b = bets[p.id];
         if (!b) return;
-        const rank = order.indexOf(b.suit) + 1; // 1, 2, 3, or 4
+        const rank = order.indexOf(b.suit) + 1;
         if (rank === 1) {
           toAssign[p.id] = b.amount * 2;
         } else if (rank === 2) {
-          // 2nd place distributes half (rounded up) and drinks 1 if odd to level it!
           toAssign[p.id] = Math.ceil(b.amount / 2);
           if (b.amount % 2 === 1) {
             selfDrinks[p.id] = { amount: 1, reason: `2º caballo (apuesta impar de ${b.amount})` };
@@ -6313,41 +6896,2545 @@
         } else if (rank === 4) {
           selfDrinks[p.id] = { amount: b.amount, reason: `4º caballo (${b.amount} apostados)` };
         }
-        // rank === 3 -> 0 self, 0 assign
       });
 
       const podiumTxt = order
         .map((sid, i) => {
           const h = HORSE_SUITS.find((x) => x.id === sid);
-          return `${["🥇", "🥈", "🥉", "💀"][i]} ${h ? `${h.icon} ${h.name}` : sid}`;
+          return `${["🥇", "🥈", "🥉", "💀"][i]} ${h ? h.name : sid}`;
         })
         .join("  ·  ");
 
+      const inPop = Boolean(this.state.horseInPopurri);
       const hasMore = this.round < this.maxRounds;
       this.startDrinkAssignPhase({
         selfDrinks,
         toAssign,
         title: `🏁 Resultado: ${podiumTxt}`,
         subtitle: "Los ganadores (1º ×2 y 2º mitad) reparten sus tragos EN SECRETO desde el móvil.",
-        nextLabel: hasMore ? "🐎 Siguiente carrera ▶" : "🏆 Ver Podio de la Previa",
-        onComplete: () => (hasMore ? this.nextHorseRace() : this.showPodium(true)),
+        nextLabel: inPop ? "Siguiente ronda 🍻 ▶" : (hasMore ? "🐎 Siguiente carrera ▶" : "🏆 Resumen de la Previa"),
+        onComplete: () => {
+          if (inPop) { this.state.drinkSubMode = null; this.nextDrinkRound(); }
+          else if (hasMore) this.nextHorseRace();
+          else this.showPodium(true);
+        },
       });
     }
 
-    // ==================== 7. DRINK! PREVIAS (CARTAS CLÁSICAS) ====================
+    // ==================== 7C. MAYOR O MENOR (BARAJA ESPAÑOLA REAL + BOTE 2,2,3,4..N+1) ====================
+    startHighLowRound() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const deck = window.SpanishDeck ? window.SpanishDeck.createDeck() : [];
+      const firstCard = deck.shift();
+      this.state.hlDeck = deck;
+      this.state.hlCurrentCard = firstCard;
+      this.state.hlPrevCard = null;
+      this.state.hlTurnOrder = shuffle(this.host.getActivePlayers().filter((p) => p.connected || p.bot));
+      if (this.state.hlTurnOrder.length === 0) this.state.hlTurnOrder = shuffle(this.host.getActivePlayers());
+      this.state.hlSeats = this._calcPerimeterSeats(this.state.hlTurnOrder.length, 41, 36);
+      this.state.hlIdx = 0;
+      this.state.hlTurnNum = 1; // 1st->2, 2nd->2, 3rd->3, 4th->4, wraps to 1st->N+1!
+      this.state.hlLog = "Carta inicial descubierta — ¡elige MAYOR o MENOR!";
+      this.phase = "HL_TURN";
+      this._mountHighLowFelt();
+      this._renderHighLow();
+      this._maybeBotHighLow();
+    }
+
+    _mountHighLowFelt() {
+      const order = this.state.hlTurnOrder || [];
+      const seats = this.state.hlSeats || this._calcPerimeterSeats(order.length, 41, 36);
+      const deckApi = window.SpanishDeck;
+      this.setRoundBadge(`Popurrí Borracho ${this.round}/${this.maxRounds} · Mayor o Menor`);
+      this.stageEl.innerHTML = `
+        <div class="felt-table-wrap" id="hl-felt">
+          <div class="felt-hud-top">🃏 MAYOR O MENOR · BARAJA ESPAÑOLA (1–12) · BOTE ACUMULATIVO</div>
+          ${order.map((p, i) => `
+            <div class="felt-seat" id="hl-seat-${p.id}" style="left:${seats[i].x}%;top:${seats[i].y}%;--pcol:${p.color};">
+              <div class="felt-nameplate">
+                <span>${p.avatar} ${escapeHtml(p.name)}</span>
+                <span class="felt-sip-pill" id="hl-sips-${p.id}">🍺 ${p.sips || 0}</span>
+              </div>
+              <div class="felt-status-bubble" id="hl-st-${p.id}" style="display:none;"></div>
+            </div>
+          `).join("")}
+          <div class="felt-center">
+            <div style="display:flex;align-items:center;justify-content:center;gap:1.1rem;">
+              <div id="hl-deck-slot">${deckApi ? deckApi.renderBack({ size: "sm", label: "MAZO" }) : ""}</div>
+              <div id="hl-card-slot"></div>
+              <div class="hl-pot-box" style="min-width:9.5rem;padding:0.55rem 0.9rem;">
+                <div class="small-muted">SI FALLAS</div>
+                <div class="hl-pot-num" id="hl-pot-val" style="font-size:2rem;">2 🍺</div>
+                <div class="small-muted" id="hl-streak-val">Racha: 0</div>
+              </div>
+            </div>
+            <div class="felt-center-banner" id="hl-log-box"></div>
+          </div>
+          <div class="felt-actions-bar" id="hl-actions"></div>
+        </div>
+      `;
+    }
+
+    _maybeBotHighLow() {
+      if (this.phase !== "HL_TURN") return;
+      const order = this.state.hlTurnOrder || [];
+      const curP = order[this.state.hlIdx % Math.max(1, order.length)];
+      if (curP && curP.bot) {
+        this.scheduleBot(1600, () => {
+          if (this.phase === "HL_TURN") {
+            const pick = (this.state.hlCurrentCard?.rank || 5) <= 5 ? "high" : "low";
+            this._onHighLowAction(curP, { action: "hl_guess", guess: pick });
+          }
+        });
+      }
+    }
+
+    _renderHighLow(failedInfo = null) {
+      if (!document.getElementById("hl-felt")) this._mountHighLowFelt();
+      const order = this.state.hlTurnOrder || [];
+      const curIdx = this.state.hlIdx % Math.max(1, order.length);
+      const curP = order[curIdx];
+      const penalty = Math.max(2, this.state.hlTurnNum || 1);
+      const deckApi = window.SpanishDeck;
+
+      const cardSlot = document.getElementById("hl-card-slot");
+      if (cardSlot && deckApi && this.state.hlCurrentCard) {
+        cardSlot.innerHTML = deckApi.renderCard(this.state.hlCurrentCard, { size: "md", className: "card-flip-3d" });
+      }
+      const potVal = document.getElementById("hl-pot-val");
+      const streakVal = document.getElementById("hl-streak-val");
+      const logBox = document.getElementById("hl-log-box");
+      if (potVal) potVal.textContent = `${penalty} 🍺`;
+      if (streakVal) streakVal.textContent = `Racha: ${(this.state.hlTurnNum || 1) - 1}`;
+      if (logBox) {
+        logBox.textContent = failedInfo
+          ? `💥 ¡FALLÓ ${failedInfo.player.name}! BEBE ${failedInfo.penalty} TRAGOS 🍺 · ${this.state.hlLog || ""}`
+          : `Turno de ${curP ? curP.name : "..."} — ${this.state.hlLog || ""}`;
+      }
+
+      order.forEach((p, i) => {
+        const seat = document.getElementById(`hl-seat-${p.id}`);
+        if (seat) {
+          seat.classList.toggle("active", !failedInfo && i === curIdx);
+          seat.classList.toggle("loser", Boolean(failedInfo && failedInfo.player.id === p.id));
+        }
+        const sipEl = document.getElementById(`hl-sips-${p.id}`);
+        if (sipEl) sipEl.textContent = `🍺 ${p.sips || 0}`;
+        const stEl = document.getElementById(`hl-st-${p.id}`);
+        if (stEl) {
+          if (failedInfo && failedInfo.player.id === p.id) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble bad";
+            stEl.textContent = `💥 Bebe ${failedInfo.penalty} 🍺`;
+          } else if (!failedInfo && i === curIdx) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble warn";
+            stEl.textContent = "⬆️ ¿Mayor o Menor? ⬇️";
+          } else {
+            stEl.style.display = "none";
+          }
+        }
+      });
+
+      const actEl = document.getElementById("hl-actions");
+      if (actEl) {
+        if (failedInfo) {
+          actEl.innerHTML = `<button class="tv-btn primary focusable" id="btn-hl-next" data-autofocus="true">Siguiente ronda 🍻 ▶</button>`;
+          document.getElementById("btn-hl-next").onclick = () => {
+            this.state.drinkSubMode = null;
+            this.nextDrinkRound();
+          };
+        } else {
+          actEl.innerHTML = "";
+        }
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", Boolean(failedInfo));
+    }
+
+    _onHighLowAction(player, msg) {
+      if (this.phase !== "HL_TURN" || msg.action !== "hl_guess") return;
+      const order = this.state.hlTurnOrder || [];
+      const curP = order[this.state.hlIdx % Math.max(1, order.length)];
+      if (!curP || curP.id !== player.id) return;
+      const guess = msg.guess === "low" ? "low" : "high";
+
+      if (!this.state.hlDeck || this.state.hlDeck.length === 0) {
+        this.state.hlDeck = window.SpanishDeck ? window.SpanishDeck.createDeck() : [];
+      }
+      const prev = this.state.hlCurrentCard;
+      const next = this.state.hlDeck.shift();
+      this.state.hlPrevCard = prev;
+      this.state.hlCurrentCard = next;
+      if (window.PartyAudio) window.PartyAudio.playCardFlip();
+
+      const penalty = Math.max(2, this.state.hlTurnNum || 1);
+      const isTie = next.rank === prev.rank;
+      const isRight = isTie || (guess === "high" ? next.rank > prev.rank : next.rank < prev.rank);
+
+      if (isRight) {
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        this.state.hlLog = isTie
+          ? `🤝 ¡Salió ${next.name} (igual que ${prev.name})! ${player.name} se salva — el bote sube a ${Math.max(2, this.state.hlTurnNum + 1)} 🍺`
+          : `✅ ¡${player.name} acertó (${guess === "high" ? "MAYOR" : "MENOR"}) con ${next.name}! Sube el bote a ${Math.max(2, this.state.hlTurnNum + 1)} 🍺`;
+        this.state.hlTurnNum++;
+        this.state.hlIdx = (this.state.hlIdx + 1) % order.length;
+        this._renderHighLow();
+        this._maybeBotHighLow();
+      } else {
+        this.phase = "HL_FAIL";
+        player.sips = (player.sips || 0) + penalty;
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
+        this.state.hlLog = `Dijo ${guess === "high" ? "MAYOR" : "MENOR"} sobre ${prev.name} y salió ${next.name}. Acumulado de ${player.name}: ${player.sips} 🍺`;
+        this._renderHighLow({ player, penalty });
+      }
+    }
+
+    // ==================== 7D. QUINITO (2 MODOS: CLÁSICO 21 QUINITO O NÚMERO MÁS ALTO 2→12 · TAPETE VERDE ANIMADO) ====================
+    startQuinitoRound() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const inPop = this.gameId === "drink";
+      if (!inPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium(true);
+      }
+      const order = shuffle(this.host.getActivePlayers().filter((p) => p.connected || p.bot));
+      const pool = order.length ? order : shuffle(this.host.getActivePlayers());
+      const adv = this.state.adv || {};
+      const popMode = adv.quinitoPopMode || "mix";
+      const mode = inPop
+        ? (popMode === "mix" ? (Math.random() < 0.5 ? "sum" : "classic") : popMode)
+        : (this.state.quinitoMode || "classic");
+      const seats = this._calcPerimeterSeats(pool.length, 41, 36);
+      this.state.quinito = {
+        mode,
+        order: pool,
+        seats,
+        idx: 0,
+        actorId: pool[0].id,
+        challengerId: pool[1 % pool.length].id,
+        pot: Number(adv.quinitoStartPot) || 1,
+        stepPot: Number(adv.quinitoStepPot) || 1,
+        bonusSips: Number(adv.quinitoBonusSips) || 2,
+        declared: null,
+        realDice: null,
+        realHand: null,
+        exposedSide: null, // null (both covered) | 'left' (left exposed, right covered) | 'right' (right exposed, left covered)
+        cupLifted: false,
+        log: mode === "sum"
+          ? "Modo Número más alto (2→12): tira ambos dados bajo el cubilete."
+          : "Modo Clásico (31..65 < Parejas < 21 Quinito): tira ambos dados bajo el cubilete.",
+      };
+      this.phase = "QUINITO_ROLL";
+      this._mountQuinitoTable();
+      this._updateQuinitoTable(null, false);
+      this._maybeBotQuinito();
+    }
+
+    _mountQuinitoTable() {
+      const q = this.state.quinito;
+      const inPop = this.gameId === "drink";
+      const modeLbl = q.mode === "sum" ? "🔢 NÚMERO MÁS ALTO (2 → 12)" : "🎲 CLÁSICO (31..65 < PAREJAS < 🔥 21)";
+      this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🎲 Quinito` : `🎲 Quinito · Ronda ${this.round}/${this.maxRounds}`);
+
+      this.stageEl.innerHTML = `
+        <div class="felt-table-wrap" id="quinito-felt">
+          <div class="felt-hud-top">🎲 QUINITO · ${modeLbl}</div>
+          ${q.order.map((p, i) => `
+            <div class="felt-seat" id="q-seat-${p.id}" style="left:${q.seats[i].x}%;top:${q.seats[i].y}%;--pcol:${p.color};">
+              <div class="felt-nameplate">
+                <span>${p.avatar} ${escapeHtml(p.name)}</span>
+                <span class="felt-sip-pill" id="q-sips-${p.id}">🍺 ${p.sips || 0}</span>
+              </div>
+              <div class="felt-status-bubble" id="q-st-${p.id}" style="display:none;"></div>
+            </div>
+          `).join("")}
+          <div class="quinito-flying-cup" id="quinito-flying-cup" style="left:${q.seats[0].x}%;top:${Math.max(24, q.seats[0].y - 11)}%;">
+            <span class="qfc-ico">🥤</span>
+            <span class="qfc-lbl" id="q-cup-lbl">🎲🎲</span>
+          </div>
+          <div class="felt-center">
+            <div class="quinito-cup-box" style="min-width:18rem;padding:0.65rem 1.25rem;">
+              <div class="q-table-cup-stage">
+                <div class="q-die-slot secret" id="q-die-left">
+                  <span class="q-die-face">❓</span>
+                  <span class="q-die-tag">IZQ</span>
+                </div>
+                <div class="q-die-slot secret" id="q-die-right">
+                  <span class="q-die-face">❓</span>
+                  <span class="q-die-tag">DRCH</span>
+                </div>
+                <div class="q-cup-lid state-cover-both" id="q-cup-lid">
+                  <span style="font-size:1.55rem;line-height:1;">🥤</span>
+                  <span id="q-lid-txt">CUBILETE</span>
+                </div>
+              </div>
+              <div class="quinito-declared" id="q-center-declared" style="font-size:1.3rem;margin-top:0.45rem;">Sin jugada aún</div>
+              <div class="small-muted" style="margin-top:0.15rem;">Bote: <strong id="q-center-pot" style="color:#fde047;font-size:1.12rem;">1 🍺</strong></div>
+            </div>
+            <div class="felt-center-banner" id="q-center-log"></div>
+          </div>
+          <div class="felt-actions-bar" id="q-actions"></div>
+        </div>
+      `;
+    }
+
+    _updateQuinitoTable(revealInfo = null, shakeCup = false) {
+      const q = this.state.quinito;
+      if (!document.getElementById("quinito-felt")) this._mountQuinitoTable();
+      const inPop = this.gameId === "drink";
+      const actor = this.host.getPlayerById(q.actorId);
+      const chal = this.host.getPlayerById(q.challengerId);
+
+      // Move flying cup smoothly to the player currently holding or judging the cup!
+      const cupHolderId = this.phase === "QUINITO_DECIDE" ? q.challengerId : q.actorId;
+      const cupIdx = Math.max(0, q.order.findIndex((p) => p.id === cupHolderId));
+      const seatPos = q.seats[cupIdx] || { x: 50, y: 50 };
+      const cupEl = document.getElementById("quinito-flying-cup");
+      if (cupEl) {
+        if (revealInfo) {
+          cupEl.style.left = "50%";
+          cupEl.style.top = "37%";
+        } else {
+          // Slightly toward center from the player's edge seat
+          const cx = seatPos.x + (50 - seatPos.x) * 0.28;
+          const cy = seatPos.y + (50 - seatPos.y) * 0.28;
+          cupEl.style.left = `${cx}%`;
+          cupEl.style.top = `${cy}%`;
+        }
+        cupEl.classList.remove("shaking");
+        if (shakeCup) {
+          void cupEl.offsetWidth;
+          cupEl.classList.add("shaking");
+        }
+        const clbl = document.getElementById("q-cup-lbl");
+        if (clbl) clbl.textContent = revealInfo && q.realHand ? q.realHand.label : (q.declared ? q.declared.label : "🎲🎲");
+      }
+
+      q.order.forEach((p) => {
+        const seat = document.getElementById(`q-seat-${p.id}`);
+        if (seat) {
+          seat.classList.toggle("active", !revealInfo && p.id === cupHolderId);
+        }
+        const sipEl = document.getElementById(`q-sips-${p.id}`);
+        if (sipEl) sipEl.textContent = `🍺 ${p.sips || 0}`;
+        const stEl = document.getElementById(`q-st-${p.id}`);
+        if (stEl) {
+          if (!revealInfo && p.id === q.actorId && this.phase === "QUINITO_ROLL") {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble warn";
+            stEl.textContent = "🎲 Tirando...";
+          } else if (!revealInfo && p.id === q.actorId && this.phase === "QUINITO_DECLARE") {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble warn";
+            stEl.textContent = "🤫 Mirando dados...";
+          } else if (!revealInfo && p.id === q.challengerId && this.phase === "QUINITO_DECIDE") {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble bad";
+            stEl.textContent = "🤔 ¿Verdad o mentira?";
+          } else {
+            stEl.style.display = "none";
+          }
+        }
+      });
+
+      const dieL = document.getElementById("q-die-left");
+      const dieR = document.getElementById("q-die-right");
+      const lidEl = document.getElementById("q-cup-lid");
+      const lidTxt = document.getElementById("q-lid-txt");
+      const decEl = document.getElementById("q-center-declared");
+      const potEl = document.getElementById("q-center-pot");
+      const logEl = document.getElementById("q-center-log");
+      const actEl = document.getElementById("q-actions");
+
+      // Show animated cup lift (on reveal OR after believing so everyone sees the dice before choosing 1 or 2!)
+      const lifted = Boolean(revealInfo || q.cupLifted);
+      const hasDice = Array.isArray(q.realDice) && q.realDice.length === 2;
+      const showLeftFace = hasDice && (lifted || q.exposedSide === "left");
+      const showRightFace = hasDice && (lifted || q.exposedSide === "right");
+
+      if (dieL) {
+        dieL.className = `q-die-slot ${showLeftFace ? "exposed" : "secret"}`;
+        dieL.innerHTML = `<span class="q-die-face">${showLeftFace ? DIE_FACES[q.realDice[0]] : "❓"}</span><span class="q-die-tag">${showLeftFace ? (lifted ? `IZQ (${q.realDice[0]})` : `👁️ A LA VISTA`) : "🔒 SECRETO"}</span>`;
+      }
+      if (dieR) {
+        dieR.className = `q-die-slot ${showRightFace ? "exposed" : "secret"}`;
+        dieR.innerHTML = `<span class="q-die-face">${showRightFace ? DIE_FACES[q.realDice[1]] : "❓"}</span><span class="q-die-tag">${showRightFace ? (lifted ? `DRCH (${q.realDice[1]})` : `👁️ A LA VISTA`) : "🔒 SECRETO"}</span>`;
+      }
+      if (lidEl) {
+        lidEl.classList.remove("state-lifted", "state-cover-both", "state-cover-left", "state-cover-right", "shaking");
+        if (lifted) {
+          lidEl.classList.add("state-lifted");
+          if (lidTxt) lidTxt.textContent = revealInfo ? "¡LEVANTADO!" : "A LA VISTA";
+        } else if (q.exposedSide === "left") {
+          lidEl.classList.add("state-cover-right");
+          if (lidTxt) lidTxt.textContent = "SECRETO";
+        } else if (q.exposedSide === "right") {
+          lidEl.classList.add("state-cover-left");
+          if (lidTxt) lidTxt.textContent = "SECRETO";
+        } else {
+          lidEl.classList.add("state-cover-both");
+          if (lidTxt) lidTxt.textContent = "CUBILETE";
+        }
+        if (shakeCup) {
+          void lidEl.offsetWidth;
+          lidEl.classList.add("shaking");
+        }
+      }
+      if (decEl) {
+        decEl.textContent = revealInfo
+          ? `Real: ${q.realHand ? q.realHand.label : ""}`
+          : (q.cupLifted && q.realHand
+            ? `🔓 Destapados: ${q.realDice[0]} y ${q.realDice[1]} · Supera ${q.declared ? q.declared.label : ""}`
+            : (q.declared ? `Anunciado: ${q.declared.label}` : "Sin jugada aún"));
+      }
+      if (potEl) potEl.textContent = `${q.pot} 🍺`;
+      if (logEl) {
+        logEl.textContent = revealInfo
+          ? `${revealInfo.headline} · ${revealInfo.detail}`
+          : (this.phase === "QUINITO_DECIDE"
+            ? `${actor ? actor.name : "..."} anuncia «${q.declared ? q.declared.label : ""}» — ¿${chal ? chal.name : "..."} se lo cree o levanta?`
+            : q.log);
+      }
+
+      if (actEl) {
+        if (revealInfo) {
+          actEl.innerHTML = `<button class="tv-btn primary focusable" id="btn-q-next" data-autofocus="true">${inPop ? "Siguiente ronda 🍻 ▶" : (this.round < this.maxRounds ? "Siguiente ronda Quinito ▶" : "🏆 Resumen de la Previa")}</button>`;
+          document.getElementById("btn-q-next").onclick = () => {
+            if (revealInfo.quinitoBonusWinner) {
+              const winP = revealInfo.quinitoBonusWinner;
+              const maxLbl = q.mode === "sum" ? "DOBLE SEIS (12)" : "QUINITO (2-1)";
+              this.startDrinkAssignPhase({
+                selfDrinks: {},
+                toAssign: { [winP.id]: q.bonusSips || 2 },
+                title: `🔥 ¡${winP.name} sacó ${maxLbl} REAL y manda ${q.bonusSips || 2} tragos!`,
+                subtitle: "Reparto secreto desde el móvil.",
+                nextLabel: inPop ? "Siguiente ronda 🍻 ▶" : "Siguiente ronda Quinito ▶",
+                onComplete: () => {
+                  if (inPop) { this.state.drinkSubMode = null; this.nextDrinkRound(); }
+                  else this.startQuinitoRound();
+                },
+              });
+              return;
+            }
+            if (inPop) { this.state.drinkSubMode = null; this.nextDrinkRound(); }
+            else this.startQuinitoRound();
+          };
+        } else {
+          actEl.innerHTML = "";
+        }
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", Boolean(revealInfo));
+    }
+
+    _maybeBotQuinito() {
+      const q = this.state.quinito;
+      if (!q) return;
+      const handsList = getQuinitoHandsList(q.mode);
+      const maxRank = handsList.length - 1;
+      if (this.phase === "QUINITO_ROLL") {
+        const act = this.host.getPlayerById(q.actorId);
+        if (act && act.bot) {
+          this.scheduleBot(1300, () => {
+            if (this.phase === "QUINITO_ROLL") {
+              let mode = "both";
+              if (q.realDice && q.realDice.length === 2) {
+                const [l, r] = q.realDice;
+                if (q.mode === "sum") {
+                  mode = l >= 5 && r < 4 ? "right" : (r >= 5 && l < 4 ? "left" : "both");
+                } else {
+                  if (l === 1 || l === 2 || l === 6) mode = "right";
+                  else if (r === 1 || r === 2 || r === 6) mode = "left";
+                  else mode = ["left", "right", "both"][Math.floor(Math.random() * 3)];
+                }
+              }
+              this._onQuinitoAction(act, { action: "quinito_roll", mode });
+            }
+          });
+        }
+      } else if (this.phase === "QUINITO_DECLARE") {
+        const act = this.host.getPlayerById(q.actorId);
+        if (act && act.bot) {
+          this.scheduleBot(1400, () => {
+            if (this.phase === "QUINITO_DECLARE") {
+              const minRank = q.declared ? q.declared.rank : -1;
+              const targetRank = Math.min(maxRank, minRank + 1 + Math.floor(Math.random() * 2));
+              const pick = q.realHand.rank > minRank
+                ? q.realHand.id
+                : (handsList.find((h) => h.rank === targetRank) || handsList[maxRank]).id;
+              this._onQuinitoAction(act, { action: "quinito_declare", handId: pick });
+            }
+          });
+        }
+      } else if (this.phase === "QUINITO_DECIDE") {
+        const ch = this.host.getPlayerById(q.challengerId);
+        if (ch && ch.bot) {
+          this.scheduleBot(1600, () => {
+            if (this.phase === "QUINITO_DECIDE") {
+              const callBluff = (q.declared && q.declared.rank >= maxRank - 1) || Math.random() < 0.35;
+              this._onQuinitoAction(ch, { action: "quinito_decide", decision: callBluff ? "lift" : "believe" });
+            }
+          });
+        }
+      }
+    }
+
+    _onQuinitoAction(player, msg) {
+      const q = this.state.quinito;
+      if (!q) return;
+      const handsList = getQuinitoHandsList(q.mode);
+      const maxRank = handsList.length - 1;
+
+      if (this.phase === "QUINITO_ROLL" && msg.action === "quinito_roll" && player.id === q.actorId) {
+        const mode = (msg.mode === "left" || msg.mode === "right") && q.realDice && q.realDice.length === 2 ? msg.mode : "both";
+        const rDie = () => 1 + Math.floor(Math.random() * 6);
+        let dLeft, dRight;
+        q.cupLifted = false;
+        if (mode === "left") {
+          dLeft = rDie();
+          dRight = q.realDice[1];
+          q.exposedSide = "right"; // Right die stays visibly exposed on the table; Left goes into the cup!
+          q.log = `🎲 ${player.name} deja el ${dRight} (Drch) A LA VISTA y mete el Izq al cubilete...`;
+        } else if (mode === "right") {
+          dLeft = q.realDice[0];
+          dRight = rDie();
+          q.exposedSide = "left"; // Left die stays visibly exposed on the table; Right goes into the cup!
+          q.log = `🎲 ${player.name} deja el ${dLeft} (Izq) A LA VISTA y mete el Drch al cubilete...`;
+        } else {
+          dLeft = rDie();
+          dRight = rDie();
+          q.exposedSide = null; // Both dice go under the cup in secret!
+          q.log = `🎲🎲 ${player.name} mete AMBOS dados bajo el cubilete y agita...`;
+        }
+        q.realDice = [dLeft, dRight];
+        q.realHand = getQuinitoHandForMode(q.mode, dLeft, dRight);
+        this.phase = "QUINITO_DECLARE";
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+        this._updateQuinitoTable(null, true);
+        this._maybeBotQuinito();
+        return;
+      }
+
+      if (this.phase === "QUINITO_DECLARE" && msg.action === "quinito_declare" && player.id === q.actorId) {
+        const hand = handsList.find((h) => h.id === msg.handId);
+        const minRank = q.declared ? q.declared.rank : -1;
+        if (!hand || hand.rank <= minRank) return;
+        q.declared = hand;
+        q.challengerId = q.order[(q.idx + 1) % q.order.length].id;
+        q.log = `${player.name} desliza el cubilete anunciando «${hand.label}»...`;
+        this.phase = "QUINITO_DECIDE";
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this._updateQuinitoTable(null, false);
+        this._maybeBotQuinito();
+        return;
+      }
+
+      if (this.phase === "QUINITO_DECIDE" && msg.action === "quinito_decide" && player.id === q.challengerId) {
+        if (msg.decision === "believe" && q.declared && q.declared.rank < maxRank) {
+          q.pot += (q.stepPot || 1);
+          q.idx = (q.idx + 1) % q.order.length;
+          q.actorId = q.order[q.idx].id;
+          q.challengerId = q.order[(q.idx + 1) % q.order.length].id;
+          q.cupLifted = true; // Physically lift the cup on TV so EVERYONE sees the real dice (no cheating!)
+          q.exposedSide = null;
+          q.log = `🔓 ${player.name} se lo creyó y levanta el cubilete (${q.realDice ? `${q.realDice[0]} y ${q.realDice[1]}` : ""}) — ¡elige qué dado dejar fuera y cuál tirar para superar «${q.declared.label}»!`;
+          this.phase = "QUINITO_ROLL";
+          if (window.PartyAudio) window.PartyAudio.playCardFlip();
+          this._updateQuinitoTable(null, false);
+          this._maybeBotQuinito();
+        } else {
+          this.phase = "QUINITO_REVEAL";
+          q.cupLifted = true;
+          const actor = this.host.getPlayerById(q.actorId);
+          const wasTruth = q.realHand && q.declared && q.realHand.rank >= q.declared.rank;
+          const realMax = Boolean(q.realHand && q.realHand.quinito);
+          if (wasTruth) {
+            const drinks = q.pot + (realMax ? 1 : 0);
+            player.sips = (player.sips || 0) + drinks;
+            if (window.PartyAudio) window.PartyAudio.playCorrect();
+            if (window.PartyFX) window.PartyFX.burst(38, 0.5, 0.4);
+            this._updateQuinitoTable({
+              headline: `✅ ¡ERA VERDAD (${q.realHand.label})! ${player.name} bebe ${drinks} 🍺`,
+              detail: `${actor ? actor.name : ""} no mentía — ${player.name} paga el bote (${player.sips} 🍺 acumulados).`,
+              quinitoBonusWinner: realMax ? actor : null,
+            });
+          } else {
+            if (actor) actor.sips = (actor.sips || 0) + q.pot;
+            if (window.PartyAudio) window.PartyAudio.playWrong();
+            if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
+            this._updateQuinitoTable({
+              headline: `🚨 ¡PILLADO FAROL! ${actor ? actor.name : ""} tenía ${q.realHand ? q.realHand.label : "?"} y bebe ${q.pot} 🍺`,
+              detail: `¡Bien visto por ${player.name}! ${actor ? `${actor.name} lleva ${actor.sips} 🍺.` : ""}`,
+              quinitoBonusWinner: null,
+            });
+          }
+        }
+      }
+    }
+
+    // ==================== 7E. EL BICHO (TAPETE VERDE REAL + INTERCAMBIO ANIMADO DE CARTAS + 3D FLIP) ====================
+    startBichoRound() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const inPop = this.gameId === "drink";
+      if (!inPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium(true);
+      }
+      const deck = window.SpanishDeck ? window.SpanishDeck.createDeck() : [];
+      const order = shuffle(this.host.getActivePlayers().filter((p) => p.connected || p.bot));
+      const pool = order.length ? order : shuffle(this.host.getActivePlayers());
+      const cards = {};
+      pool.forEach((p) => {
+        cards[p.id] = deck.shift();
+      });
+      const seats = this._calcPerimeterSeats(pool.length, 40, 36);
+
+      this.state.bicho = {
+        order: pool,
+        seats,
+        idx: 0,
+        deck,
+        cards,
+        revealedKings: new Set(),
+        statusByPlayer: {},
+        animating: false,
+        lastMsg: "Mirad vuestra carta en secreto. Quien tenga la más baja bebe 2 🍺; la más alta reparte 2 🍺.",
+      };
+      this.phase = "BICHO_TURN";
+      this._mountBichoTable();
+      this._updateBichoTable(false);
+      this._maybeBotBicho();
+    }
+
+    _bichoRank(card) {
+      if (!card) return 0;
+      return Number(card.value) || 0;
+    }
+
+    _mountBichoTable() {
+      const b = this.state.bicho;
+      const inPop = this.gameId === "drink";
+      const deckApi = window.SpanishDeck;
+      this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🪲 El Bicho` : `🪲 El Bicho · Ronda ${this.round}/${this.maxRounds}`);
+
+      this.stageEl.innerHTML = `
+        <div class="felt-table-wrap" id="bicho-felt">
+          <div class="felt-hud-top">🪲 EL BICHO · AS SOLO VENCE AL REY (12) · SI HAY IGUALES PIERDE EL 11 · REY BLOQUEA</div>
+          ${b.order.map((p, i) => `
+            <div class="felt-seat" id="bicho-seat-${p.id}" style="left:${b.seats[i].x}%;top:${b.seats[i].y}%;--pcol:${p.color};">
+              <div class="felt-nameplate">
+                <span>${p.avatar} ${escapeHtml(p.name)}${i === b.order.length - 1 ? " (Banca)" : ""}</span>
+                <span class="felt-sip-pill" id="bicho-sips-${p.id}">🍺 ${p.sips || 0}</span>
+              </div>
+              <div class="felt-hand" id="bicho-card-${p.id}">
+                ${deckApi ? deckApi.renderBack({ size: "xs" }) : ""}
+              </div>
+              <div class="felt-status-bubble" id="bicho-st-${p.id}" style="display:none;"></div>
+            </div>
+          `).join("")}
+          <div class="felt-center">
+            <div id="bicho-deck-pile" style="position:relative;">
+              ${deckApi ? deckApi.renderBack({ size: "sm", label: "MAZO" }) : ""}
+            </div>
+            <div class="felt-center-banner" id="bicho-log"></div>
+          </div>
+          <div class="felt-actions-bar" id="bicho-actions"></div>
+        </div>
+      `;
+    }
+
+    _updateBichoTable(revealed = false, resultInfo = null) {
+      const b = this.state.bicho;
+      if (!document.getElementById("bicho-felt")) this._mountBichoTable();
+      const inPop = this.gameId === "drink";
+      const deckApi = window.SpanishDeck;
+      const curP = b.order[b.idx];
+
+      b.order.forEach((p, i) => {
+        const seat = document.getElementById(`bicho-seat-${p.id}`);
+        const isLoser = revealed && resultInfo && resultInfo.loserIds.includes(p.id);
+        const isWinner = revealed && resultInfo && resultInfo.winnerIds.includes(p.id);
+        if (seat) {
+          seat.classList.toggle("active", !revealed && i === b.idx);
+          seat.classList.toggle("loser", Boolean(isLoser));
+          seat.classList.toggle("winner", Boolean(isWinner));
+        }
+        const sipEl = document.getElementById(`bicho-sips-${p.id}`);
+        if (sipEl) sipEl.textContent = `🍺 ${p.sips || 0}`;
+
+        const cardBox = document.getElementById(`bicho-card-${p.id}`);
+        if (cardBox && deckApi) {
+          const c = b.cards[p.id];
+          if (b.revealedKings.has(p.id) && !cardBox.dataset.flippedKing) {
+            cardBox.dataset.flippedKing = "1";
+            cardBox.innerHTML = deckApi.renderCard(c, { size: "xs", className: "card-flip-3d" });
+          } else if (revealed && !cardBox.dataset.revealed) {
+            cardBox.dataset.revealed = "1";
+            setTimeout(() => {
+              if (cardBox) cardBox.innerHTML = deckApi.renderCard(c, { size: "xs", className: "card-flip-3d" });
+              if (window.PartyAudio) window.PartyAudio.playCardFlip();
+            }, i * 130);
+          }
+        }
+
+        const stEl = document.getElementById(`bicho-st-${p.id}`);
+        if (stEl) {
+          if (isLoser) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble bad";
+            stEl.textContent = "💀 Bebe 2 🍺";
+          } else if (isWinner) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble ok";
+            stEl.textContent = "👑 Manda 2 🍺";
+          } else if (b.revealedKings.has(p.id)) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble warn";
+            stEl.textContent = "👑 Rey (Bloqueo)";
+          } else if (b.statusByPlayer[p.id]) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble";
+            stEl.textContent = b.statusByPlayer[p.id];
+          } else {
+            stEl.style.display = "none";
+          }
+        }
+      });
+
+      const logEl = document.getElementById("bicho-log");
+      if (logEl) {
+        logEl.textContent = revealed && resultInfo
+          ? resultInfo.headline
+          : `Turno de ${curP ? curP.name : "..."} — ${b.lastMsg}`;
+      }
+
+      const actEl = document.getElementById("bicho-actions");
+      if (actEl) {
+        if (revealed && resultInfo) {
+          actEl.innerHTML = `<button class="tv-btn primary focusable" id="btn-bicho-next" data-autofocus="true">🍻 Pasar al reparto secreto ▶</button>`;
+          document.getElementById("btn-bicho-next").onclick = () => {
+            const selfDrinks = {};
+            const toAssign = {};
+            resultInfo.loserIds.forEach((id) => (selfDrinks[id] = { amount: resultInfo.loseSips || 2, reason: "🪲 Carta más baja en El Bicho" }));
+            resultInfo.winnerIds.forEach((id) => (toAssign[id] = resultInfo.winSips || 2));
+            const hasMore = this.round < this.maxRounds;
+            this.startDrinkAssignPhase({
+              selfDrinks,
+              toAssign,
+              title: "🪲 El Bicho — Reparto secreto de tragos",
+              subtitle: "Las cartas más altas mandan 2 tragos · Las más bajas beben 2.",
+              nextLabel: inPop ? "Siguiente ronda 🍻 ▶" : (hasMore ? "Siguiente ronda El Bicho ▶" : "🏆 Resumen de la Previa"),
+              onComplete: () => {
+                if (inPop) { this.state.drinkSubMode = null; this.nextDrinkRound(); }
+                else if (hasMore) this.startBichoRound();
+                else this.showPodium(true);
+              },
+            });
+          };
+        } else {
+          actEl.innerHTML = "";
+        }
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", revealed);
+    }
+
+    _maybeBotBicho() {
+      const b = this.state.bicho;
+      if (this.phase !== "BICHO_TURN" || !b || b.animating) return;
+      const curP = b.order[b.idx];
+      if (curP && curP.bot) {
+        this.scheduleBot(1500, () => {
+          if (this.phase === "BICHO_TURN" && !b.animating && b.order[b.idx]?.id === curP.id) {
+            const myRank = this._bichoRank(b.cards[curP.id]);
+            this._onBichoAction(curP, { action: "bicho_move", move: myRank <= 5 ? "swap" : "keep" });
+          }
+        });
+      }
+    }
+
+    _onBichoAction(player, msg) {
+      const b = this.state.bicho;
+      if (this.phase !== "BICHO_TURN" || b.animating || msg.action !== "bicho_move" || !b) return;
+      const curP = b.order[b.idx];
+      if (!curP || curP.id !== player.id) return;
+
+      const isLast = b.idx === b.order.length - 1;
+      const felt = document.getElementById("bicho-felt");
+      const deckApi = window.SpanishDeck;
+      const finishTurn = () => {
+        b.animating = false;
+        b.idx++;
+        if (b.idx >= b.order.length) this._revealBichoRound();
+        else {
+          this._updateBichoTable(false);
+          this._maybeBotBicho();
+        }
+      };
+
+      if (msg.move === "swap") {
+        if (isLast) {
+          const newCard = b.deck.shift();
+          if (newCard) b.cards[player.id] = newCard;
+          b.statusByPlayer[player.id] = "🃏 Cambió con mazo";
+          b.lastMsg = `🃏 ${player.name} (Banca) cambió su carta con el mazo central.`;
+          if (window.PartyAudio) window.PartyAudio.playCardFlip();
+          b.animating = true;
+          const myPos = b.seats[b.idx];
+          const cBox = document.getElementById(`bicho-card-${player.id}`);
+          if (cBox) cBox.style.opacity = "0";
+          if (felt && deckApi) {
+            this._flyActor(felt, myPos, { x: 50, y: 46 }, deckApi.renderBack({ size: "xs" }), 460, "rotate(-18deg)");
+            this._flyActor(felt, { x: 50, y: 46 }, myPos, deckApi.renderBack({ size: "xs" }), 500, "rotate(8deg)");
+          }
+          setTimeout(() => {
+            if (cBox) cBox.style.opacity = "1";
+            finishTurn();
+          }, 530);
+          return;
+        } else {
+          const nextIdx = b.idx + 1;
+          const nextP = b.order[nextIdx];
+          const targetCard = b.cards[nextP.id];
+          if (targetCard && targetCard.value === 12) {
+            b.revealedKings.add(nextP.id);
+            b.statusByPlayer[player.id] = "🚫 Bloqueado";
+            b.lastMsg = `👑 ¡BLOQUEO! ${nextP.name} enseñó el ${targetCard.name} — ${player.name} no pudo cambiar.`;
+            if (window.PartyAudio) window.PartyAudio.playWrong();
+            finishTurn();
+            return;
+          } else {
+            const tmp = b.cards[player.id];
+            b.cards[player.id] = b.cards[nextP.id];
+            b.cards[nextP.id] = tmp;
+            b.statusByPlayer[player.id] = `🔄 Cambió con ${nextP.name}`;
+            b.lastMsg = `🔄 ${player.name} y ${nextP.name} intercambian cartas sobre el tapete...`;
+            if (window.PartyAudio) window.PartyAudio.playCardFlip();
+            b.animating = true;
+            const posA = b.seats[b.idx];
+            const posB = b.seats[nextIdx];
+            const boxA = document.getElementById(`bicho-card-${player.id}`);
+            const boxB = document.getElementById(`bicho-card-${nextP.id}`);
+            if (boxA) boxA.style.opacity = "0";
+            if (boxB) boxB.style.opacity = "0";
+            if (felt && deckApi) {
+              // Two cards physically cross paths across the green felt!
+              this._flyActor(felt, posA, posB, deckApi.renderBack({ size: "xs" }), 540, "rotate(14deg) scale(1.12)");
+              this._flyActor(felt, posB, posA, deckApi.renderBack({ size: "xs" }), 540, "rotate(-14deg) scale(1.12)");
+            }
+            setTimeout(() => {
+              if (boxA) boxA.style.opacity = "1";
+              if (boxB) boxB.style.opacity = "1";
+              finishTurn();
+            }, 560);
+            return;
+          }
+        }
+      } else {
+        b.statusByPlayer[player.id] = "✋ Se plantó";
+        b.lastMsg = `✋ ${player.name} se plantó con su carta.`;
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+        finishTurn();
+      }
+    }
+
+    _revealBichoRound() {
+      const b = this.state.bicho;
+      this.phase = "BICHO_REVEAL";
+      const entries = b.order.map((p) => ({ p, val: Number(b.cards[p.id]?.value) || 1 }));
+      const hasKing = entries.some((e) => e.val === 12);
+      const hasAce = entries.some((e) => e.val === 1);
+
+      const counts = {};
+      entries.forEach((e) => (counts[e.val] = (counts[e.val] || 0) + 1));
+      const dupVals = Object.entries(counts).filter(([, c]) => c >= 2).map(([v]) => v);
+      const hasDuplicateNum = dupVals.length > 0;
+      const elevens = entries.filter((e) => e.val === 11);
+
+      // 1) Winner: normally highest value (1 < 2 < ... < 12).
+      // Special rule: As (1) loses to EVERY card except Rey (12) — if both As & Rey are on table, As beats Rey and WINS!
+      let winners = [];
+      let aceBeatKing = false;
+      if (hasKing && hasAce) {
+        winners = entries.filter((e) => e.val === 1).map((e) => e.p);
+        aceBeatKing = true;
+      } else {
+        const maxV = Math.max(...entries.map((e) => e.val));
+        winners = entries.filter((e) => e.val === maxV).map((e) => e.p);
+      }
+
+      const adv = this.state.adv || {};
+      const loseSips = Number(adv.bichoLoseSips) || Number(adv.baseSips) || 2;
+      const winSips = Number(adv.bichoWinSips) || Number(adv.baseSips) || 2;
+      const useElevenRule = adv.bichoElevenRule !== false;
+
+      // 2) Loser: if 2+ players share the same number AND someone holds an 11 (Caballo), the 11 LOSES!
+      let losers = [];
+      let elevenCurse = false;
+      if (useElevenRule && hasDuplicateNum && elevens.length > 0) {
+        losers = elevens.map((e) => e.p);
+        elevenCurse = true;
+        const loserSet = new Set(losers.map((p) => p.id));
+        winners = winners.filter((p) => !loserSet.has(p.id));
+        if (winners.length === 0) {
+          const rem = entries.filter((e) => !loserSet.has(e.p.id));
+          if (rem.length > 0) {
+            const remMax = Math.max(...rem.map((e) => e.val));
+            winners = rem.filter((e) => e.val === remMax).map((e) => e.p);
+          }
+        }
+      } else {
+        const winnerSet = new Set(winners.map((p) => p.id));
+        const poolForLoser = aceBeatKing ? entries.filter((e) => !winnerSet.has(e.p.id)) : entries;
+        const minV = Math.min(...poolForLoser.map((e) => e.val));
+        losers = poolForLoser.filter((e) => e.val === minV).map((e) => e.p);
+        if (losers.every((p) => winnerSet.has(p.id))) winners = [];
+      }
+
+      if (window.PartyAudio) window.PartyAudio.playDrink();
+      if (window.PartyFX) window.PartyFX.burst(34, 0.5, 0.4);
+      const notes = [];
+      if (aceBeatKing) notes.push("⚡ ¡As vence al Rey!");
+      if (elevenCurse) notes.push(`🐎 ¡Números iguales (${dupVals.join(",")}) → pierde el 11!`);
+      const noteStr = notes.length ? ` [${notes.join(" · ")}]` : "";
+      const headline = `💀 Pierde: ${losers.map((p) => p.name).join(", ")} (bebe ${loseSips} 🍺)${winners.length ? ` · 👑 Gana: ${winners.map((p) => p.name).join(", ")} (reparte ${winSips} 🍺)` : ""}${noteStr}`;
+      this._updateBichoTable(true, {
+        headline,
+        loseSips,
+        winSips,
+        loserIds: losers.map((p) => p.id),
+        winnerIds: winners.map((p) => p.id),
+      });
+    }
+
+    // ==================== 7F. ¿QUÉ PREFIERES? (AZUL VS ROJO · MINORÍA BEBE) ====================
+    startPrefieresRound() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const pack = (window.PARTY_PREVIA_PACK && window.PARTY_PREVIA_PACK.PREFIERES) || [
+        { a: "Hablar siempre gritando", b: "Susurrar toda tu vida" },
+      ];
+      if (!this.state.prefDeck || this.state.prefDeck.length === 0) {
+        this.state.prefDeck = window.PartyContent.buildPrioritizedDeck("prefieres", shuffle(pack));
+      }
+      const q = this.state.prefDeck.shift();
+      window.PartyContent.markCustomPlayedToday(q);
+      this.phase = "PREF_VOTE";
+      this.state.prefieres = { q, votes: {} };
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("quiz");
+        window.PartyAudio.playDrink();
+      }
+      this._renderPrefieres(false);
+
+      this.host.getActivePlayers().filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(900 + Math.random() * 1800, () => {
+          if (this.phase === "PREF_VOTE" && !this.state.prefieres.votes[bot.id]) {
+            this._onPrefieresAction(bot, { action: "pref_vote", choice: Math.random() < 0.5 ? "a" : "b" });
+          }
+        });
+      });
+    }
+
+    _renderPrefieres(revealed = false) {
+      const pr = this.state.prefieres;
+      const inPop = this.gameId === "drink";
+      const players = this.host.getActivePlayers();
+      const votesA = players.filter((p) => pr.votes[p.id] === "a");
+      const votesB = players.filter((p) => pr.votes[p.id] === "b");
+      const total = votesA.length + votesB.length;
+      const pctA = total ? Math.round((votesA.length / total) * 100) : 0;
+      const pctB = total ? 100 - pctA : 0;
+
+      let loseSide = null;
+      let headline = "🔵🔴 ¿QUÉ PREFIERES? — ¡La opción con menos votos bebe 2 🍺!";
+      if (revealed) {
+        if (votesA.length === votesB.length) {
+          loseSide = "tie";
+          headline = "🤝 ¡EMPATE EXACTO! Todos beben 1 trago por indecisos 🍺";
+        } else if (votesA.length === 0 || votesB.length === 0) {
+          loseSide = "none";
+          headline = "🙌 ¡UNANIMIDAD TOTAL! Nadie bebe esta ronda";
+        } else if (votesA.length < votesB.length) {
+          loseSide = "a";
+          headline = `🔵 ¡PIERDE EL AZUL (${votesA.length} vs ${votesB.length})! Beben 2 tragos 🍺`;
+        } else {
+          loseSide = "b";
+          headline = `🔴 ¡PIERDE EL ROJO (${votesB.length} vs ${votesA.length})! Beben 2 tragos 🍺`;
+        }
+      }
+
+      this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🔵🔴 ¿Qué Prefieres?` : `🔵🔴 ¿Qué Prefieres? · ${this.round}/${this.maxRounds}`);
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="pill-badge">🔵🔴 ¿QUÉ PREFIERES? · LA MINORÍA BEBE 2 TRAGOS</div>
+          <h2 class="stage-title" style="margin:0.15rem 0;">${escapeHtml(headline)}</h2>
+          <div class="pref-arena">
+            <div class="pref-side blue ${revealed ? (loseSide === "a" || loseSide === "tie" ? "loser" : "safe") : ""}">
+              <div class="pref-tag">🔵 BOTÓN AZUL</div>
+              <div class="pref-txt">${escapeHtml(pr.q.a)}</div>
+              ${revealed ? `
+                <div class="pref-pct">${pctA}% (${votesA.length})</div>
+                <div class="yn-chip-list">${votesA.map((p) => `<span class="yn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</span>`).join("") || `<span class="small-muted">Nadie</span>`}</div>
+              ` : `<div class="small-muted">Voto secreto en el móvil...</div>`}
+            </div>
+            <div class="pref-vs">VS</div>
+            <div class="pref-side red ${revealed ? (loseSide === "b" || loseSide === "tie" ? "loser" : "safe") : ""}">
+              <div class="pref-tag">🔴 BOTÓN ROJO</div>
+              <div class="pref-txt">${escapeHtml(pr.q.b)}</div>
+              ${revealed ? `
+                <div class="pref-pct">${pctB}% (${votesB.length})</div>
+                <div class="yn-chip-list">${votesB.map((p) => `<span class="yn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</span>`).join("") || `<span class="small-muted">Nadie</span>`}</div>
+              ` : `<div class="small-muted">Voto secreto en el móvil...</div>`}
+            </div>
+          </div>
+          ${!revealed ? `<div class="vote-progress-pill">${total} / ${players.length} votos recibidos</div>` : ""}
+          ${this._renderPreviaSipStrip()}
+          <div class="stage-actions">
+            ${!revealed
+              ? `<button class="tv-btn primary focusable" id="btn-pref-reveal" data-autofocus="true">Revelar votos 🔵🔴 ▶</button>`
+              : `<button class="tv-btn primary focusable" id="btn-pref-next" data-autofocus="true">Siguiente ronda 🍻 ▶</button>`}
+          </div>
+        </div>
+      `;
+      if (!revealed) {
+        document.getElementById("btn-pref-reveal").onclick = () => this._revealPrefieresRound();
+      } else {
+        document.getElementById("btn-pref-next").onclick = () => {
+          this.state.drinkSubMode = null;
+          this.nextDrinkRound();
+        };
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    _onPrefieresAction(player, msg) {
+      if (this.phase !== "PREF_VOTE" || msg.action !== "pref_vote") return;
+      const c = msg.choice === "b" ? "b" : "a";
+      this.state.prefieres.votes[player.id] = c;
+      if (window.PartyAudio) window.PartyAudio.playPop();
+      const players = this.host.getActivePlayers();
+      const votedCount = players.filter((p) => this.state.prefieres.votes[p.id]).length;
+      if (votedCount >= players.length) {
+        this._revealPrefieresRound();
+      } else {
+        this._renderPrefieres(false);
+      }
+    }
+
+    _revealPrefieresRound() {
+      if (this.phase !== "PREF_VOTE") return;
+      this.clearTimers();
+      this.phase = "PREF_REVEAL";
+      const pr = this.state.prefieres;
+      const players = this.host.getActivePlayers();
+      const votesA = players.filter((p) => pr.votes[p.id] === "a");
+      const votesB = players.filter((p) => pr.votes[p.id] === "b");
+      const prefSips = Number(this.state.adv?.baseSips) || 2;
+      if (votesA.length === votesB.length && votesA.length > 0) {
+        players.forEach((p) => (p.sips = (p.sips || 0) + 1));
+      } else if (votesA.length > 0 && votesB.length > 0) {
+        const losers = votesA.length < votesB.length ? votesA : votesB;
+        losers.forEach((p) => (p.sips = (p.sips || 0) + prefSips));
+      }
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playDrink();
+      }
+      if (window.PartyFX) window.PartyFX.burst(34, 0.5, 0.4);
+      this._renderPrefieres(true);
+    }
+
+    // ==================== 7G. DUELOS (MODO NORMAL + POPURRÍ · 5 RONDAS CARA A CARA) ====================
+    startDueloRound() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const inPop = this.gameId === "drink";
+      if (!inPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium(true);
+      }
+      const players = this.host.getActivePlayers();
+      if (players.length < 2) {
+        if (inPop) { this.state.drinkSubMode = null; return this.nextDrinkRound(); }
+        return this.showPodium(true);
+      }
+      const pack = (window.PARTY_PREVIA_PACK && window.PARTY_PREVIA_PACK.DUELOS) || ["¿Quién bebe más?"];
+      if (!this.state.dueloDeck || this.state.dueloDeck.length < 5) {
+        this.state.dueloDeck = window.PartyContent.buildPrioritizedDeck("duelos", shuffle(pack).map((q) => ({ text: q })));
+      }
+      const adv = this.state.adv || {};
+      const maxDueloRounds = Number(adv.dueloMaxRounds) || 5;
+      const dueloRoomSips = Number(adv.dueloRoomSips) || 1;
+      this.state.duelo = {
+        fighterA: null,
+        fighterB: null,
+        pickerId: null,
+        nomVotes: {},
+        subRound: 0,
+        maxSubRounds: maxDueloRounds,
+        roomSips: dueloRoomSips,
+        streak: 0,
+        question: "",
+        picks: {},
+        history: [],
+      };
+
+      if (inPop) {
+        // Popurrí: 1 random player picks their rival (or random!)
+        const picker = players[Math.floor(Math.random() * players.length)];
+        this.state.duelo.pickerId = picker.id;
+        this.phase = "DUELO_PICK_RIVAL";
+        this.setRoundBadge(`Popurrí Borracho ${this.round}/${this.maxRounds} · ⚔️ Duelos`);
+        this.stageEl.innerHTML = `
+          <div class="game-card center-stage">
+            <div class="pill-badge">⚔️ ¡DUELO CARA A CARA! (5 RONDAS)</div>
+            <h2 class="stage-title">${picker.avatar} ${escapeHtml(picker.name)} ha salido elegido al azar</h2>
+            <p class="stage-sub">Elige a tu rival desde tu móvil o pulsa «Al azar» para empezar el duelo.</p>
+            <div style="margin:0.5rem 0;">${this.host.renderCharHtml(picker, "lg", "react")}</div>
+            ${this._renderPreviaSipStrip()}
+            <div class="stage-actions">
+              <button class="tv-btn primary focusable" id="btn-duelo-rand-rival" data-autofocus="true">🎲 Elegir rival al azar</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-duelo-rand-rival").onclick = () => {
+          const others = players.filter((p) => p.id !== picker.id);
+          const rival = others[Math.floor(Math.random() * others.length)] || players[0];
+          this._launchDueloMatch(picker, rival);
+        };
+        this.broadcastAllMobileStates();
+        window.PartyDPad.setScope("#screen-game", true);
+        if (picker.bot) {
+          this.scheduleBot(1400, () => {
+            if (this.phase === "DUELO_PICK_RIVAL") {
+              const others = players.filter((p) => p.id !== picker.id);
+              const rival = others[Math.floor(Math.random() * others.length)];
+              if (rival) this._launchDueloMatch(picker, rival);
+            }
+          });
+        }
+        return;
+      }
+
+      // Standalone Duelos: Vote who goes up OR Random
+      if (this.state.duelosPickMode === "random" || players.length === 2) {
+        const pair = shuffle(players).slice(0, 2);
+        this._launchDueloMatch(pair[0], pair[1]);
+        return;
+      }
+
+      this.phase = "DUELO_NOMINATE";
+      this._renderDueloNominate();
+      players.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(900 + Math.random() * 1400, () => {
+          if (this.phase === "DUELO_NOMINATE" && !this.state.duelo.nomVotes[bot.id]) {
+            const pick = players[Math.floor(Math.random() * players.length)];
+            this._onDueloAction(bot, { action: "vote", targetId: pick.id });
+          }
+        });
+      });
+    }
+
+    _renderDueloNominate() {
+      const players = this.host.getActivePlayers();
+      const d = this.state.duelo;
+      const votedCount = Object.keys(d.nomVotes || {}).length;
+      this.setRoundBadge(`⚔️ Duelos · Duelo ${this.round}/${this.maxRounds}`);
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="pill-badge">⚔️ DUELOS · VOTACIÓN DE DUELISTAS</div>
+          <h2 class="stage-title">🗳️ ¿Qué 2 jugadores salen al Duelo?</h2>
+          <p class="stage-sub">Votad desde vuestros móviles — los 2 más votados se enfrentarán cara a cara.</p>
+          <div class="vote-progress-pill">${votedCount} / ${players.length} votos</div>
+          ${this._renderPreviaSipStrip()}
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-duelo-close-nom" data-autofocus="true">⚔️ Empezar con los más votados</button>
+            <button class="tv-btn secondary focusable" id="btn-duelo-all-rand">🎲 Elegir 2 al azar</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-duelo-close-nom").onclick = () => this._resolveDueloNominate();
+      document.getElementById("btn-duelo-all-rand").onclick = () => {
+        const pair = shuffle(players).slice(0, 2);
+        this._launchDueloMatch(pair[0], pair[1]);
+      };
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    _resolveDueloNominate() {
+      if (this.phase !== "DUELO_NOMINATE") return;
+      const players = this.host.getActivePlayers();
+      const counts = {};
+      players.forEach((p) => (counts[p.id] = 0));
+      Object.values(this.state.duelo.nomVotes || {}).forEach((tid) => {
+        if (counts[tid] !== undefined) counts[tid]++;
+      });
+      const ranked = shuffle(players).sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
+      this._launchDueloMatch(ranked[0], ranked[1]);
+    }
+
+    _launchDueloMatch(fighterA, fighterB) {
+      this.clearTimers();
+      const d = this.state.duelo;
+      d.fighterA = fighterA;
+      d.fighterB = fighterB;
+      d.subRound = 0;
+      d.streak = 0;
+      d.history = [];
+      if (window.PartyAudio) window.PartyAudio.playModeIntro();
+      this._nextDueloQuestion();
+    }
+
+    _nextDueloQuestion() {
+      this.clearTimers();
+      const d = this.state.duelo;
+      d.subRound++;
+      d.picks = {};
+      if (!this.state.dueloDeck || this.state.dueloDeck.length === 0) {
+        const pack = (window.PARTY_PREVIA_PACK && window.PARTY_PREVIA_PACK.DUELOS) || ["¿Quién bebe más?"];
+        this.state.dueloDeck = window.PartyContent.buildPrioritizedDeck("duelos", shuffle(pack).map((q) => ({ text: q })));
+      }
+      const rawQ = this.state.dueloDeck.shift();
+      if (rawQ && typeof rawQ === "object") {
+        window.PartyContent.markCustomPlayedToday(rawQ);
+        d.question = rawQ.text || rawQ.q || "";
+      } else {
+        d.question = String(rawQ || "");
+      }
+      this.phase = "DUELO_VOTE";
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("tension");
+      this._renderDueloStage(false);
+
+      [d.fighterA, d.fighterB].filter((p) => p && p.bot).forEach((bot) => {
+        this.scheduleBot(1000 + Math.random() * 1400, () => {
+          if (this.phase === "DUELO_VOTE" && !d.picks[bot.id]) {
+            const chosen = Math.random() < 0.55 ? d.fighterA.id : d.fighterB.id;
+            this._onDueloAction(bot, { action: "duelo_pick", targetId: chosen });
+          }
+        });
+      });
+    }
+
+    _renderDueloStage(revealed = false, matched = false, failPenalty = 0) {
+      const d = this.state.duelo;
+      const maxSub = d.maxSubRounds || 5;
+      const inPop = this.gameId === "drink";
+      const curPenalty = Math.max(1, maxSub - d.streak);
+      const aPicked = Boolean(d.picks[d.fighterA.id]);
+      const bPicked = Boolean(d.picks[d.fighterB.id]);
+      const pickAName = d.picks[d.fighterA.id] === d.fighterA.id ? d.fighterA.name : d.fighterB.name;
+      const pickBName = d.picks[d.fighterB.id] === d.fighterA.id ? d.fighterA.name : d.fighterB.name;
+
+      this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · ⚔️ Duelo ${d.subRound}/${maxSub}` : `⚔️ Duelo ${this.round}/${this.maxRounds} · Preg ${d.subRound}/${maxSub}`);
+
+      let resultBanner = "";
+      if (revealed) {
+        if (matched && d.streak >= maxSub) {
+          resultBanner = `<div class="result-headline ok">🏆 ¡${maxSub}/${maxSub}! ¡HAN AGUANTADO EL DUELO! Toda la sala bebió ${d.roomSips || 1} 🍺 en cada ronda</div>`;
+        } else if (matched) {
+          resultBanner = `<div class="result-headline ok">✅ ¡COINCIDENCIA (${escapeHtml(pickAName)})! Sobreviven · ¡TODOS LOS DEMÁS BEBEN ${d.roomSips || 1} TRAGO${(d.roomSips || 1) > 1 ? "S" : ""} 🍺!</div>`;
+        } else {
+          resultBanner = `<div class="result-headline bad">💥 ¡NO COINCIDIERON! ${escapeHtml(d.fighterA.name)} y ${escapeHtml(d.fighterB.name)} beben ${failPenalty} trago${failPenalty > 1 ? "s" : ""} 🍺 (${maxSub} − ${d.streak} acertadas)</div>`;
+        }
+      }
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="pill-badge">⚔️ DUELO CARA A CARA · SI COINCIDEN TODOS BEBEN ${d.roomSips || 1} 🍺 · FALLAR AHORA = ${curPenalty} 🍺</div>
+          <div class="duelo-streak-bar">
+            ${Array.from({ length: maxSub }, (_, i) => i + 1).map((n) => {
+              const st = d.history[n - 1];
+              const cls = st === "ok" ? "ok" : st === "fail" ? "fail" : (n === d.subRound ? "now" : "");
+              return `<div class="duelo-dot ${cls}">${st === "ok" ? "✓" : st === "fail" ? "✕" : n}</div>`;
+            }).join("")}
+          </div>
+          <h2 class="game-question" style="margin:0.2rem 0;">${escapeHtml(d.question)}</h2>
+          ${resultBanner}
+          <div class="duelo-arena">
+            <div class="duelo-fighter ${aPicked ? "voted" : ""}" style="--pcol:${d.fighterA.color}">
+              ${this.host.renderCharHtml(d.fighterA, "lg", revealed ? (matched ? "win" : "fail") : (aPicked ? "react" : "idle"))}
+              <div class="duelo-fighter-name">${escapeHtml(d.fighterA.name)}</div>
+              <div class="pav-sips">🍺 ${d.fighterA.sips || 0} tragos</div>
+              <div class="duelo-fighter-pick">
+                ${revealed ? `Votó a: <strong>${escapeHtml(pickAName)}</strong>` : (aPicked ? "✅ ¡Listo!" : "⏳ Eligiendo...")}
+              </div>
+            </div>
+            <div class="duelo-vs-badge">VS</div>
+            <div class="duelo-fighter ${bPicked ? "voted" : ""}" style="--pcol:${d.fighterB.color}">
+              ${this.host.renderCharHtml(d.fighterB, "lg", revealed ? (matched ? "win" : "fail") : (bPicked ? "react" : "idle"))}
+              <div class="duelo-fighter-name">${escapeHtml(d.fighterB.name)}</div>
+              <div class="pav-sips">🍺 ${d.fighterB.sips || 0} tragos</div>
+              <div class="duelo-fighter-pick">
+                ${revealed ? `Votó a: <strong>${escapeHtml(pickBName)}</strong>` : (bPicked ? "✅ ¡Listo!" : "⏳ Eligiendo...")}
+              </div>
+            </div>
+          </div>
+          ${revealed ? `
+            <div class="stage-actions">
+              ${matched && d.streak < maxSub
+                ? `<button class="tv-btn primary focusable" id="btn-duelo-nextq" data-autofocus="true">🔥 Siguiente pregunta (${d.subRound + 1}/${maxSub}) ▶</button>`
+                : `<button class="tv-btn primary focusable" id="btn-duelo-done" data-autofocus="true">${inPop ? "Siguiente juego Popurrí 🍻 ▶" : (this.round < this.maxRounds ? "⚔️ Siguiente Duelo ▶" : "🏆 Resumen de la Previa")}</button>`}
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      if (revealed) {
+        const nextQ = document.getElementById("btn-duelo-nextq");
+        if (nextQ) nextQ.onclick = () => this._nextDueloQuestion();
+        const doneBtn = document.getElementById("btn-duelo-done");
+        if (doneBtn) {
+          doneBtn.onclick = () => {
+            if (inPop) { this.state.drinkSubMode = null; this.nextDrinkRound(); }
+            else this.startDueloRound();
+          };
+        }
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", revealed);
+    }
+
+    _onDueloAction(player, msg) {
+      const d = this.state.duelo;
+      if (!d) return;
+      if (this.phase === "DUELO_NOMINATE" && msg.action === "vote") {
+        d.nomVotes[player.id] = msg.targetId;
+        if (window.PartyAudio) window.PartyAudio.playPop();
+        const players = this.host.getActivePlayers();
+        if (Object.keys(d.nomVotes).length >= players.length) this._resolveDueloNominate();
+        else this._renderDueloNominate();
+        return;
+      }
+      if (this.phase === "DUELO_PICK_RIVAL" && msg.action === "duelo_pick_rival" && player.id === d.pickerId) {
+        const players = this.host.getActivePlayers();
+        const others = players.filter((p) => p.id !== player.id);
+        let rival = msg.random ? others[Math.floor(Math.random() * others.length)] : this.host.getPlayerById(msg.targetId);
+        if (!rival || rival.id === player.id) rival = others[0];
+        if (rival) this._launchDueloMatch(player, rival);
+        return;
+      }
+      if (this.phase === "DUELO_VOTE" && msg.action === "duelo_pick") {
+        if (player.id !== d.fighterA.id && player.id !== d.fighterB.id) return;
+        if (msg.targetId !== d.fighterA.id && msg.targetId !== d.fighterB.id) return;
+        d.picks[player.id] = msg.targetId;
+        if (window.PartyAudio) window.PartyAudio.playPop();
+        if (d.picks[d.fighterA.id] && d.picks[d.fighterB.id]) {
+          this.phase = "DUELO_REVEAL";
+          if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+          const matched = d.picks[d.fighterA.id] === d.picks[d.fighterB.id];
+          if (matched) {
+            d.streak++;
+            d.history.push("ok");
+            const rSips = d.roomSips || 1;
+            const others = this.host.getActivePlayers().filter((p) => p.id !== d.fighterA.id && p.id !== d.fighterB.id);
+            others.forEach((p) => (p.sips = (p.sips || 0) + rSips));
+            if (window.PartyAudio) window.PartyAudio.playCorrect();
+            if (window.PartyFX) window.PartyFX.burst(d.streak >= (d.maxSubRounds || 5) ? 60 : 28, 0.5, 0.4);
+            this._renderDueloStage(true, true, 0);
+          } else {
+            const failPenalty = Math.max(1, (d.maxSubRounds || 5) - d.streak);
+            d.history.push("fail");
+            d.fighterA.sips = (d.fighterA.sips || 0) + failPenalty;
+            d.fighterB.sips = (d.fighterB.sips || 0) + failPenalty;
+            if (window.PartyAudio) window.PartyAudio.playWrong();
+            this._renderDueloStage(true, false, failPenalty);
+          }
+        } else {
+          this._renderDueloStage(false);
+        }
+      }
+    }
+
+    // ==================== 7H. 5 SEGUNDOS (CUENTA ATRÁS BRUTAL + VOTACIÓN CUELA / NO CUELA) ====================
+    startFiveSecRound() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const players = this.host.getActivePlayers();
+      const target = players[Math.floor(Math.random() * players.length)];
+      const pack = (window.PARTY_PREVIA_PACK && window.PARTY_PREVIA_PACK.FIVE_SEC) || ["Di 3 marcas de cerveza"];
+      if (!this.state.fiveSecDeck || this.state.fiveSecDeck.length === 0) {
+        this.state.fiveSecDeck = window.PartyContent.buildPrioritizedDeck("five_sec", shuffle(pack).map((q) => ({ text: q })));
+      }
+      const rawFs = this.state.fiveSecDeck.shift();
+      if (rawFs && typeof rawFs === "object") window.PartyContent.markCustomPlayedToday(rawFs);
+      const prompt = typeof rawFs === "object" ? (rawFs.text || rawFs.q || "") : String(rawFs || "");
+      this.phase = "FIVE_SEC_READY";
+      this.state.fiveSec = {
+        target,
+        prompt,
+        msLeft: 5500,
+        timedOut: false,
+        votes: {},
+      };
+      this.setRoundBadge(`Popurrí Borracho ${this.round}/${this.maxRounds} · ⏱️ 5 Segundos`);
+      if (window.PartyAudio) window.PartyAudio.playModeIntro();
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="pill-badge">⏱️ ¡5 SEGUNDOS! — RETO CONTRARRELOJ</div>
+          <div style="margin:0.3rem 0;">${this.host.renderCharHtml(target, "lg", "react")}</div>
+          <h2 class="stage-title" style="margin:0.1rem 0;">Le toca a ${target.avatar} ${escapeHtml(target.name)}</h2>
+          <div class="game-question" style="margin:0.35rem 0;color:#fde68a;">🔒 Pregunta oculta hasta pulsar empezar</div>
+          <p class="small-muted">En cuanto pulses empezar saldrá el reto y tendrás <strong>5,5 segundos</strong> (para leerlo y responder en voz alta).</p>
+          ${this._renderPreviaSipStrip()}
+          <div class="stage-actions">
+            <button class="tv-btn primary lg focusable" id="btn-5s-go" data-autofocus="true">🔥 ¡EMPEZAR (5,5s)!</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-5s-go").onclick = () => this._launchFiveSecClock();
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+
+      if (target.bot) {
+        this.scheduleBot(1600, () => {
+          if (this.phase === "FIVE_SEC_READY") this._launchFiveSecClock();
+        });
+      }
+    }
+
+    _launchFiveSecClock() {
+      if (this.phase !== "FIVE_SEC_READY") return;
+      this.clearTimers();
+      this.phase = "FIVE_SEC_RUN";
+      const fs = this.state.fiveSec;
+      const TOTAL_MS = 5500;
+      fs.msLeft = TOTAL_MS;
+      let lastWhole = 6;
+
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("quiz_fast");
+        window.PartyAudio.playBuzz();
+      }
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage fivesec-stage">
+          <div class="pill-badge" style="background:#dc2626;color:#fff;">🔥 ¡HABLA YA, ${escapeHtml(fs.target.name.toUpperCase())}!</div>
+          <h2 class="game-question" style="margin:0.2rem 0;">«${escapeHtml(fs.prompt)}»</h2>
+          <div id="fivesec-clock" class="fivesec-clock">5.5</div>
+          <div class="fivesec-bar-track"><div id="fivesec-bar" class="fivesec-bar-fill" style="width:100%"></div></div>
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-5s-done" data-autofocus="true">✅ ¡Lo dije! Pasar a votación</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-5s-done").onclick = () => this._finishFiveSecClock(false);
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+
+      const startedAt = performance.now();
+      this.fiveSecInterval = setInterval(() => {
+        const elapsed = performance.now() - startedAt;
+        const rem = Math.max(0, TOTAL_MS - elapsed);
+        fs.msLeft = rem;
+        const clk = document.getElementById("fivesec-clock");
+        const bar = document.getElementById("fivesec-bar");
+        if (clk) {
+          clk.textContent = (rem / 1000).toFixed(1);
+          clk.classList.toggle("danger", rem <= 2500);
+        }
+        if (bar) bar.style.width = `${Math.max(0, (rem / TOTAL_MS) * 100)}%`;
+        const whole = Math.ceil(rem / 1000);
+        if (whole < lastWhole && whole > 0) {
+          lastWhole = whole;
+          if (window.PartyAudio) window.PartyAudio.playTick(true);
+        }
+        if (rem <= 0) {
+          this._finishFiveSecClock(true);
+        }
+      }, 60);
+
+      if (fs.target.bot) {
+        this.scheduleBot(2400 + Math.random() * 2200, () => {
+          if (this.phase === "FIVE_SEC_RUN") this._finishFiveSecClock(false);
+        });
+      }
+    }
+
+    _finishFiveSecClock(timedOut) {
+      if (this.phase !== "FIVE_SEC_RUN") return;
+      this.clearTimers();
+      const fs = this.state.fiveSec;
+      fs.timedOut = Boolean(timedOut);
+      this.phase = "FIVE_SEC_VOTE";
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        if (timedOut) window.PartyAudio.playTimeUp();
+        else window.PartyAudio.playSelect();
+      }
+      this._renderFiveSecVote(false);
+
+      const voters = this.host.getActivePlayers().filter((p) => p.id !== fs.target.id);
+      if (voters.length === 0) {
+        this._resolveFiveSecVote();
+        return;
+      }
+      voters.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(800 + Math.random() * 1400, () => {
+          if (this.phase === "FIVE_SEC_VOTE" && !fs.votes[bot.id]) {
+            const ok = timedOut ? Math.random() < 0.25 : Math.random() < 0.7;
+            this._onFiveSecAction(bot, { action: "fivesec_vote", vote: ok ? "pass" : "fail" });
+          }
+        });
+      });
+    }
+
+    _renderFiveSecVote(resolved = false) {
+      const fs = this.state.fiveSec;
+      const voters = this.host.getActivePlayers().filter((p) => p.id !== fs.target.id);
+      const passList = voters.filter((p) => fs.votes[p.id] === "pass");
+      const failList = voters.filter((p) => fs.votes[p.id] === "fail");
+      const passed = passList.length >= failList.length && (!fs.timedOut || passList.length > failList.length);
+      const drinkPenalty = fs.timedOut ? 3 : 2;
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="pill-badge">${fs.timedOut ? "⏰ ¡SE ACABÓ EL TIEMPO!" : "⚖️ JUICIO DEL SALÓN · 5 SEGUNDOS"}</div>
+          <h2 class="stage-title" style="margin:0.1rem 0;">
+            ${resolved
+              ? (passed ? `🎉 ¡CUELA! ${escapeHtml(fs.target.name)} se libra (0 🍺)` : `💀 ¡NO CUELA! ${escapeHtml(fs.target.name)} bebe ${drinkPenalty} tragos 🍺`)
+              : `¿Cuela la respuesta de ${escapeHtml(fs.target.name)}?`}
+          </h2>
+          <p class="stage-sub" style="margin:0.1rem 0 0.35rem;">«${escapeHtml(fs.prompt)}»</p>
+          <div class="yn-two-cols">
+            <div class="yn-col no">
+              <div class="yn-col-head"><span>✅ ¡CUELA!</span><span>${passList.length}</span></div>
+              <div class="yn-chip-list">${passList.map((p) => `<span class="yn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</span>`).join("") || `<span class="small-muted">Sin votos</span>`}</div>
+            </div>
+            <div class="yn-col yes">
+              <div class="yn-col-head"><span>❌ ¡NO CUELA!</span><span>${failList.length}</span></div>
+              <div class="yn-chip-list">${failList.map((p) => `<span class="yn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</span>`).join("") || `<span class="small-muted">Sin votos</span>`}</div>
+            </div>
+          </div>
+          ${this._renderPreviaSipStrip()}
+          <div class="stage-actions">
+            ${!resolved
+              ? `<button class="tv-btn primary focusable" id="btn-5s-resolve" data-autofocus="true">⚖️ Cerrar votación ▶</button>`
+              : `<button class="tv-btn primary focusable" id="btn-5s-next" data-autofocus="true">Siguiente ronda 🍻 ▶</button>`}
+          </div>
+        </div>
+      `;
+      if (!resolved) {
+        document.getElementById("btn-5s-resolve").onclick = () => this._resolveFiveSecVote();
+      } else {
+        document.getElementById("btn-5s-next").onclick = () => {
+          this.state.drinkSubMode = null;
+          this.nextDrinkRound();
+        };
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    _onFiveSecAction(player, msg) {
+      const fs = this.state.fiveSec;
+      if (!fs) return;
+      if (this.phase === "FIVE_SEC_READY" && msg.action === "fivesec_start" && player.id === fs.target.id) {
+        this._launchFiveSecClock();
+        return;
+      }
+      if (this.phase === "FIVE_SEC_RUN" && msg.action === "fivesec_done" && player.id === fs.target.id) {
+        this._finishFiveSecClock(false);
+        return;
+      }
+      if (this.phase === "FIVE_SEC_VOTE" && msg.action === "fivesec_vote" && player.id !== fs.target.id) {
+        fs.votes[player.id] = msg.vote === "pass" ? "pass" : "fail";
+        if (window.PartyAudio) window.PartyAudio.playPop();
+        const voters = this.host.getActivePlayers().filter((p) => p.id !== fs.target.id);
+        if (voters.every((v) => fs.votes[v.id])) {
+          this._resolveFiveSecVote();
+        } else {
+          this._renderFiveSecVote(false);
+        }
+      }
+    }
+
+    _resolveFiveSecVote() {
+      if (this.phase !== "FIVE_SEC_VOTE") return;
+      this.clearTimers();
+      this.phase = "FIVE_SEC_RESULT";
+      const fs = this.state.fiveSec;
+      const voters = this.host.getActivePlayers().filter((p) => p.id !== fs.target.id);
+      const passCount = voters.filter((p) => fs.votes[p.id] === "pass").length;
+      const failCount = voters.filter((p) => fs.votes[p.id] === "fail").length;
+      const passed = passCount >= failCount && (!fs.timedOut || passCount > failCount);
+      if (!passed) {
+        fs.target.sips = (fs.target.sips || 0) + (fs.timedOut ? 3 : 2);
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+      } else {
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(34, 0.5, 0.4);
+      }
+      this._renderFiveSecVote(true);
+    }
+
+    // ==================== 7I. CULTURA CHUPÍSTICA / LA BOMBA (MODO NORMAL + POPURRÍ · 30–60s OCULTO · TV OK + ↑ UNDO) ====================
+    startBombaRound() {
+      this.clearTimers();
+      const inPop = this.gameId === "drink";
+      if (!inPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium(true);
+      }
+      // Include ALL players in the room (even if offline!) so 1 person with the TV remote can run it offline!
+      const players = this.host.players.length ? this.host.players.slice() : this.host.getActivePlayers();
+      if (!players.length) return this.showPodium(true);
+
+      const pack = window.PARTY_PREVIA_PACK;
+      if (!this.state.usedBombaPrompts) this.state.usedBombaPrompts = new Set();
+      let prompt = null;
+      if (window.PartyContent && window.PartyContent.hasFreshCustom("bomba") && Math.random() < 0.72) {
+        const cItem = window.PartyContent.buildPrioritizedDeck("bomba", [])[0];
+        if (cItem) {
+          window.PartyContent.markCustomPlayedToday(cItem);
+          prompt = { kind: "free", text: cItem.text || cItem.q || "Categoría personalizada", letter: null };
+        }
+      }
+      const adv = this.state.adv || {};
+      const catMode = adv.bombaCatMode || "mix";
+      if (!prompt) {
+        if (pack && catMode === "letter") {
+          const topic = pack.BOMBA_LETTER_TOPICS[Math.floor(Math.random() * pack.BOMBA_LETTER_TOPICS.length)];
+          const letter = pack.pickWeightedLetter();
+          prompt = { kind: "letter", text: `${topic} «${letter}»`, letter, topic };
+        } else if (pack && catMode === "free") {
+          const txt = pack.BOMBA_FREE_CATS[Math.floor(Math.random() * pack.BOMBA_FREE_CATS.length)];
+          prompt = { kind: "free", text: txt, letter: null, topic: txt };
+        } else {
+          prompt = pack ? pack.pickBombaPrompt(this.state.usedBombaPrompts) : { kind: "free", text: "Marcas de cerveza", letter: null };
+        }
+      }
+
+      const orderMode = this.state.bombaOrder || "order";
+      const showNext = this.state.bombaShowNext !== false;
+      const startIdx = Math.floor(Math.random() * players.length);
+      const nextIdx = this._pickNextBombaIdx(players.length, startIdx, orderMode);
+
+      // Hidden duration based on advanced range (default 30–60s)
+      const rangeMap = { "15_30": [15, 30], "20_40": [20, 40], "30_60": [30, 60], "45_80": [45, 80], "45_90": [45, 90] };
+      const [minS, maxS] = rangeMap[adv.bombaRange] || [30, 60];
+      const durationMs = (minS + Math.floor(Math.random() * (maxS - minS + 1))) * 1000;
+      const explodeAt = Date.now() + durationMs;
+      const bombaSips = Number(adv.bombaSips) || Number(adv.baseSips) || 3;
+
+      this.phase = "BOMBA_LIVE";
+      const seats = this._calcPerimeterSeats(players.length, 41, 36);
+      this.state.bomba = {
+        players,
+        seats,
+        prompt,
+        orderMode,
+        showNext,
+        holderIdx: startIdx,
+        nextIdx,
+        history: [],
+        passes: 0,
+        explodeAt,
+        durationMs,
+        sips: bombaSips,
+      };
+
+      this.setTimerBadge("💣 ???");
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("quiz_fast");
+        window.PartyAudio.playBuzz();
+      }
+      this._mountBombaArena();
+      this._updateBombaArena(false);
+
+      this.bombaTimer = setTimeout(() => {
+        this.bombaTimer = null;
+        this._explodeBomba();
+      }, durationMs);
+
+      // Subtle rising heartbeat ticks without showing the timer
+      const scheduleTick = () => {
+        if (this.phase !== "BOMBA_LIVE" || !this.state.bomba) return;
+        const rem = Math.max(0, this.state.bomba.explodeAt - Date.now());
+        if (rem <= 0) return;
+        const ratio = rem / this.state.bomba.durationMs;
+        if (window.PartyAudio) window.PartyAudio.playTick(ratio < 0.25);
+        const nextGap = Math.max(360, Math.round(380 + ratio * 950));
+        this.bombaTickTimer = setTimeout(scheduleTick, nextGap);
+      };
+      this.bombaTickTimer = setTimeout(scheduleTick, 1100);
+      this._maybeBotBomba();
+    }
+
+    _pickNextBombaIdx(len, curIdx, orderMode) {
+      if (len <= 1) return 0;
+      if (orderMode === "random") {
+        let nxt = Math.floor(Math.random() * len);
+        if (nxt === curIdx) nxt = (curIdx + 1) % len;
+        return nxt;
+      }
+      return (curIdx + 1) % len;
+    }
+
+    _maybeBotBomba() {
+      const bm = this.state.bomba;
+      if (this.phase !== "BOMBA_LIVE" || !bm) return;
+      const holder = bm.players[bm.holderIdx];
+      if (holder && holder.bot) {
+        this.scheduleBot(1500 + Math.random() * 2000, () => {
+          if (this.phase === "BOMBA_LIVE" && bm.players[bm.holderIdx]?.id === holder.id) {
+            this._passBomba();
+          }
+        });
+      }
+    }
+
+    _mountBombaArena() {
+      const bm = this.state.bomba;
+      if (!bm) return;
+      const inPop = this.gameId === "drink";
+      this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 💣 La Bomba` : `💣 Cultura Chupística · Bomba ${this.round}/${this.maxRounds}`);
+
+      const titleHtml = bm.prompt.letter
+        ? `${escapeHtml(bm.prompt.topic)} <span class="bomba-letter-pill">${escapeHtml(bm.prompt.letter)}</span>`
+        : escapeHtml(bm.prompt.text);
+      const startSeat = bm.seats[bm.holderIdx] || { x: 50, y: 50 };
+
+      this.stageEl.innerHTML = `
+        <div class="bomba-ring-arena" id="bomba-ring-arena">
+          <div class="felt-hud-top" style="border-color:#f87171;">
+            💣 CULTURA CHUPÍSTICA · ${bm.orderMode === "random" ? "🎲 ALEATORIO" : "🔁 EN ORDEN"} · TIEMPO OCULTO · PASES: <span id="bm-pass-count">0</span>
+          </div>
+          ${bm.players.map((p, i) => `
+            <div class="felt-seat" id="bm-seat-${p.id}" style="left:${bm.seats[i].x}%;top:${bm.seats[i].y}%;--pcol:${p.color};">
+              ${this.host.renderCharHtml(p, "sm", "idle")}
+              <div class="felt-nameplate">
+                <span>${escapeHtml(p.name)}</span>
+                <span class="felt-sip-pill">🍺 ${p.sips || 0}</span>
+              </div>
+              <div class="felt-status-bubble" id="bm-st-${p.id}" style="display:none;"></div>
+            </div>
+          `).join("")}
+          <div class="bomba-flying-token" id="bomba-flying-token" style="left:${startSeat.x}%;top:${startSeat.y}%;">
+            <span class="bf-inner">💣</span>
+          </div>
+          <div class="felt-center" style="max-width:54%;">
+            <div class="felt-center-banner" style="font-size:1.35rem;border-color:#fde047;background:rgba(69,10,10,0.88);padding:0.65rem 1.2rem;">
+              ${titleHtml}
+            </div>
+            <div class="small-muted" style="color:#fef3c7;font-weight:800;" id="bm-holder-banner">¡La tiene ...!</div>
+          </div>
+          <div class="felt-actions-bar">
+            <button class="tv-btn primary focusable" id="btn-bomba-pass" data-autofocus="true">✅ Válida → Pasar Bomba (OK)</button>
+            <button class="tv-btn secondary sm focusable" id="btn-bomba-undo" disabled>↩️ Volver (↑)</button>
+            <button class="tv-btn ghost sm focusable" id="btn-bomba-toggle-next">${bm.showNext ? "🙈 Ocultar sig." : "👁️ Ver sig."}</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-bomba-pass").onclick = () => this._passBomba();
+      document.getElementById("btn-bomba-undo").onclick = () => this._undoBomba();
+      document.getElementById("btn-bomba-toggle-next").onclick = () => {
+        bm.showNext = !bm.showNext;
+        this.state.bombaShowNext = bm.showNext;
+        const tb = document.getElementById("btn-bomba-toggle-next");
+        if (tb) tb.textContent = bm.showNext ? "🙈 Ocultar sig." : "👁️ Ver sig.";
+        this._updateBombaArena(false);
+      };
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    _updateBombaArena(animatePass = false) {
+      const bm = this.state.bomba;
+      if (!bm) return;
+      if (!document.getElementById("bomba-ring-arena")) this._mountBombaArena();
+      const holder = bm.players[bm.holderIdx];
+      const nextP = bm.players[bm.nextIdx];
+      const hPos = bm.seats[bm.holderIdx] || { x: 50, y: 50 };
+
+      // Smoothly glide the single bomb token to the new holder's seat!
+      const token = document.getElementById("bomba-flying-token");
+      if (token) {
+        const bx = hPos.x + (50 - hPos.x) * 0.24;
+        const by = hPos.y + (50 - hPos.y) * 0.24;
+        token.style.left = `${bx}%`;
+        token.style.top = `${by}%`;
+        if (animatePass) {
+          token.classList.add("passing");
+          setTimeout(() => token && token.classList.remove("passing"), 340);
+        }
+      }
+
+      bm.players.forEach((p, i) => {
+        const seat = document.getElementById(`bm-seat-${p.id}`);
+        if (seat) {
+          seat.classList.toggle("active", i === bm.holderIdx);
+        }
+        const stEl = document.getElementById(`bm-st-${p.id}`);
+        if (stEl) {
+          if (i === bm.holderIdx) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble bad";
+            stEl.textContent = "💣 ¡LA TIENE!";
+          } else if (bm.showNext && i === bm.nextIdx && bm.players.length > 1) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble warn";
+            stEl.textContent = "⏭️ SIGUIENTE";
+          } else {
+            stEl.style.display = "none";
+          }
+        }
+      });
+
+      const cnt = document.getElementById("bm-pass-count");
+      if (cnt) cnt.textContent = String(bm.passes);
+      const hb = document.getElementById("bm-holder-banner");
+      if (hb) hb.textContent = `💣 Tiene la bomba: ${holder ? holder.name : "..."}${bm.showNext && nextP && bm.players.length > 1 ? ` · ⏭️ Siguiente: ${nextP.name}` : ""}`;
+      const undoBtn = document.getElementById("btn-bomba-undo");
+      if (undoBtn) undoBtn.disabled = bm.history.length === 0;
+      this.broadcastAllMobileStates();
+    }
+
+    _passBomba() {
+      const bm = this.state.bomba;
+      if (this.phase !== "BOMBA_LIVE" || !bm) return;
+      bm.history.push(bm.holderIdx);
+      if (bm.history.length > 30) bm.history.shift();
+      bm.holderIdx = bm.nextIdx;
+      bm.nextIdx = this._pickNextBombaIdx(bm.players.length, bm.holderIdx, bm.orderMode);
+      bm.passes++;
+      if (window.PartyAudio) window.PartyAudio.playPop();
+      this._updateBombaArena(true);
+      this._maybeBotBomba();
+    }
+
+    _undoBomba() {
+      const bm = this.state.bomba;
+      if (this.phase !== "BOMBA_LIVE" || !bm || bm.history.length === 0) return;
+      const prevIdx = bm.history.pop();
+      bm.nextIdx = bm.holderIdx;
+      bm.holderIdx = prevIdx;
+      bm.passes = Math.max(0, bm.passes - 1);
+      if (window.PartyAudio) window.PartyAudio.playWrong();
+      this._updateBombaArena(true);
+      this._maybeBotBomba();
+    }
+
+    _onBombaAction(player, msg) {
+      const bm = this.state.bomba;
+      if (this.phase !== "BOMBA_LIVE" || !bm) return;
+      const holder = bm.players[bm.holderIdx];
+      if (msg.action === "bomba_pass" && ((holder && holder.id === player.id) || player.id === this.host.adminId)) {
+        this._passBomba();
+      } else if (msg.action === "bomba_undo" && player.id === this.host.adminId) {
+        this._undoBomba();
+      }
+    }
+
+    _explodeBomba() {
+      if (this.phase !== "BOMBA_LIVE") return;
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "BOMBA_BOOM";
+      const bm = this.state.bomba;
+      const inPop = this.gameId === "drink";
+      const victim = bm.players[bm.holderIdx];
+      const bSips = bm.sips || 3;
+      if (victim) victim.sips = (victim.sips || 0) + bSips;
+
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playTimeUp();
+        window.PartyAudio.playDrink();
+      }
+      if (window.PartyFX) window.PartyFX.burst(70, 0.5, 0.4, ["#ef4444", "#f97316", "#fde047", "#ffffff"]);
+
+      const hasMore = this.round < this.maxRounds;
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="bomba-exploded">💥💣💥</div>
+          <div class="result-headline bad" style="font-size:1.75rem;">
+            ¡BOOOOM! Le explotó a ${victim ? `${victim.avatar} ${escapeHtml(victim.name)}` : "..."} — ¡BEBE ${bSips} TRAGOS 🍺!
+          </div>
+          <p class="stage-sub">Categoría: «${escapeHtml(bm.prompt.text)}» · Aguantasteis ${bm.passes} pases</p>
+          ${victim ? `<div style="margin:0.35rem 0;">${this.host.renderCharHtml(victim, "lg", "fail")}</div>` : ""}
+          ${this._renderPreviaSipStrip()}
+          <div class="stage-actions">
+            <button class="tv-btn primary lg focusable" id="btn-bomba-next" data-autofocus="true">
+              ${inPop ? "Siguiente ronda Popurrí 🍻 ▶" : (hasMore ? "💣 Siguiente Bomba ▶" : "🏆 Resumen de la Previa")}
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-bomba-next").onclick = () => {
+        if (inPop) { this.state.drinkSubMode = null; this.nextDrinkRound(); }
+        else this.startBombaRound();
+      };
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    // ==================== 7J. LA PIRÁMIDE (MODO NORMAL 4–5 NIVELES + TORRE 4 PISOS EN POPURRÍ + RETO ×2) ====================
+    startPiramideGame(levels = 4, isTower = false) {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const deckApi = window.SpanishDeck;
+      const players = this.host.getActivePlayers();
+      if (players.length < 2 || !deckApi) {
+        if (this.gameId === "drink") { this.state.drinkSubMode = null; return this.nextDrinkRound(); }
+        return this.showPodium(true);
+      }
+
+      const adv = this.state.adv || {};
+      const effLevels = isTower ? Math.max(3, Math.min(5, Number(adv.towerFloors) || 4)) : levels;
+      const cardsPerPlayer = isTower ? (Number(adv.towerHandCards) || 3) : (Number(adv.pirHandCards) || 2);
+      const sipMult = isTower ? 1 : (Number(adv.pirSipMult) || 1);
+      const challengeMult = isTower ? 2 : (Number(adv.pirChallengeMult) || 2);
+      const numBoardCards = isTower ? effLevels : (effLevels * (effLevels + 1)) / 2;
+      // Ensure enough cards even with large rooms
+      let deck = deckApi.createDeck();
+      while (deck.length < players.length * cardsPerPlayer + numBoardCards + 10) {
+        deck = deck.concat(deckApi.createDeck());
+      }
+
+      // Deal secret hands to each player
+      const hands = {};
+      players.forEach((p) => {
+        hands[p.id] = [];
+        for (let k = 0; k < cardsPerPlayer; k++) {
+          hands[p.id].push(deck.shift());
+        }
+      });
+
+      // Build Pyramid slots (level 1 base -> level N peak) OR Popurrí 4-floor Tower (1 card/floor)
+      const slots = [];
+      if (isTower) {
+        // Anti-boring guarantee: at least 2 distinct players hold numbers matching cards in the 4-floor central tower!
+        const towerCards = [];
+        const pickedPlayers = shuffle(players).slice(0, Math.min(players.length, 3));
+        const usedVals = new Set();
+        for (const gp of pickedPlayers) {
+          if (towerCards.length >= 4) break;
+          const gpVals = shuffle((hands[gp.id] || []).map((c) => c.value));
+          let foundIdx = -1;
+          for (const v of gpVals) {
+            if (usedVals.has(v)) continue;
+            foundIdx = deck.findIndex((c) => c.value === v);
+            if (foundIdx !== -1) break;
+          }
+          if (foundIdx === -1) {
+            foundIdx = deck.findIndex((c) => (hands[gp.id] || []).some((h) => h.value === c.value));
+          }
+          if (foundIdx !== -1) {
+            const c = deck.splice(foundIdx, 1)[0];
+            usedVals.add(c.value);
+            towerCards.push(c);
+          }
+        }
+        while (towerCards.length < effLevels && deck.length > 0) {
+          towerCards.push(deck.shift());
+        }
+        const finalTower = shuffle(towerCards);
+        for (let lvl = 1; lvl <= effLevels; lvl++) {
+          slots.push({ level: lvl, pos: 0, card: finalTower[lvl - 1], flipped: false });
+        }
+      } else {
+        for (let lvl = 1; lvl <= effLevels; lvl++) {
+          const countInRow = effLevels - lvl + 1;
+          for (let pos = 0; pos < countInRow; pos++) {
+            slots.push({ level: lvl, pos, card: deck.shift(), flipped: false });
+          }
+        }
+      }
+
+      const seats = this._calcPerimeterSeats(players.length, 42, 38);
+      this.state.piramide = {
+        levels: effLevels,
+        sipMult,
+        challengeMult,
+        isTower: Boolean(isTower),
+        players,
+        seats,
+        deck,
+        hands,
+        slots,
+        curIdx: -1,
+        acted: {},
+        pendingClaims: [],
+        activeClaim: null,
+        log: isTower
+          ? "Cada jugador tiene 3 cartas boca abajo · Torre central de 4 pisos (1→4 🍺)."
+          : `Cada jugador tiene 2 cartas boca abajo · Pirámide de ${levels} niveles (1→${levels} 🍺).`,
+      };
+
+      this._mountPiramideFelt();
+      this._flipNextPiramideCard();
+    }
+
+    _mountPiramideFelt() {
+      const pr = this.state.piramide;
+      const deckApi = window.SpanishDeck;
+      this.stageEl.innerHTML = `
+        <div class="felt-table-wrap" id="pir-felt">
+          <div class="felt-hud-top" id="pir-hud-top">🔺 LA PIRÁMIDE</div>
+          ${pr.players.map((p, i) => `
+            <div class="felt-seat" id="pir-seat-${p.id}" style="left:${pr.seats[i].x}%;top:${pr.seats[i].y}%;--pcol:${p.color};">
+              <div class="felt-nameplate">
+                <span>${p.avatar} ${escapeHtml(p.name)}</span>
+                <span class="felt-sip-pill" id="pir-sips-${p.id}">🍺 ${p.sips || 0}</span>
+              </div>
+              <div class="felt-hand compact" id="pir-hand-${p.id}">
+                ${(pr.hands[p.id] || []).map(() => deckApi.renderBack({ size: "xs" })).join("")}
+              </div>
+              <div class="felt-status-bubble" id="pir-st-${p.id}" style="display:none;"></div>
+            </div>
+          `).join("")}
+          <div class="felt-center" id="pir-center-zone" style="max-width:58%;">
+            <div id="pir-board-wrap">${this._renderPiramideBoardHtml()}</div>
+            <div class="felt-center-banner" id="pir-center-log"></div>
+          </div>
+          <div class="felt-actions-bar" id="pir-actions-bar"></div>
+        </div>
+      `;
+    }
+
+    _flipNextPiramideCard() {
+      this.clearTimers();
+      const pr = this.state.piramide;
+      if (!pr) return;
+      pr.curIdx++;
+      if (pr.curIdx >= pr.slots.length) {
+        if (this.gameId === "drink") {
+          this.state.drinkSubMode = null;
+          this.nextDrinkRound();
+        } else {
+          this.showPodium(true);
+        }
+        return;
+      }
+
+      pr.slots[pr.curIdx].flipped = true;
+      pr.acted = {};
+      pr.pendingClaims = [];
+      pr.activeClaim = null;
+      this.phase = "PIR_CLAIM";
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("quiz");
+        window.PartyAudio.playCardFlip();
+      }
+      this._renderPiramideClaim();
+
+      // Bots decide whether to send (truth or bluff!) or pass
+      const curSlot = pr.slots[pr.curIdx];
+      const activePlayers = this.host.getActivePlayers();
+      activePlayers.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1100 + Math.random() * 1900, () => {
+          if (this.phase !== "PIR_CLAIM" || pr.acted[bot.id]) return;
+          const hand = pr.hands[bot.id] || [];
+          const hasMatch = hand.some((c) => Number(c.value) === Number(curSlot.card.value));
+          const shouldSend = hasMatch ? Math.random() < 0.85 : Math.random() < 0.22;
+          if (shouldSend && activePlayers.length > 1) {
+            const others = activePlayers.filter((p) => p.id !== bot.id);
+            const target = others[Math.floor(Math.random() * others.length)];
+            this._onPiramideAction(bot, { action: "pir_send", targetId: target.id });
+          } else {
+            this._onPiramideAction(bot, { action: "pir_pass" });
+          }
+        });
+      });
+    }
+
+    _renderPiramideBoardHtml() {
+      const pr = this.state.piramide;
+      const deckApi = window.SpanishDeck;
+      if (pr.isTower) {
+        return `
+          <div class="pir-tower">
+            ${pr.slots.map((s, idx) => {
+              const isCur = idx === pr.curIdx;
+              const isPast = s.flipped && !isCur;
+              return `
+                <div class="pir-tower-floor ${isCur ? "current" : isPast ? "past" : ""}" id="pir-slot-${idx}">
+                  <div class="small-muted" style="color:#fde047;font-weight:900;">Piso ${s.level} · ${s.level} 🍺</div>
+                  <div id="pir-slot-card-${idx}">${s.flipped ? deckApi.renderCard(s.card, { size: "sm" }) : deckApi.renderBack({ size: "sm", label: `${s.level} 🍺` })}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+      // Classic Pyramid: render from top (level N, 1 card) down to base (level 1, N cards)
+      const rows = [];
+      for (let lvl = pr.levels; lvl >= 1; lvl--) {
+        const rowSlots = pr.slots
+          .map((s, idx) => ({ s, idx }))
+          .filter((x) => x.s.level === lvl);
+        rows.push(`
+          <div class="pir-row">
+            <span class="pir-lvl-tag">N${lvl} · ${lvl} 🍺</span>
+            ${rowSlots.map(({ s, idx }) => {
+              const isCur = idx === pr.curIdx;
+              const isPast = s.flipped && !isCur;
+              return `
+                <div class="pir-slot ${isCur ? "current" : isPast ? "past" : ""}" id="pir-slot-${idx}">
+                  <div id="pir-slot-card-${idx}">${s.flipped ? deckApi.renderCard(s.card, { size: "xs" }) : deckApi.renderBack({ size: "xs" })}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `);
+      }
+      return `<div class="pir-pyramid">${rows.join("")}</div>`;
+    }
+
+    _renderPiramideClaim() {
+      const pr = this.state.piramide;
+      if (!document.getElementById("pir-felt")) this._mountPiramideFelt();
+      const deckApi = window.SpanishDeck;
+      const curSlot = pr.slots[pr.curIdx];
+      const inPop = this.gameId === "drink";
+      const players = pr.players || this.host.getActivePlayers();
+      const actedCount = players.filter((p) => pr.acted[p.id]).length;
+
+      this.setRoundBadge(
+        inPop
+          ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🔺 Torre Piso ${curSlot.level}/4`
+          : `🔺 La Pirámide · Carta ${pr.curIdx + 1}/${pr.slots.length} (Nivel ${curSlot.level})`
+      );
+
+      const hud = document.getElementById("pir-hud-top");
+      if (hud) hud.textContent = `🔺 ${pr.isTower ? "TORRE CENTRAL (4 PISOS)" : `LA PIRÁMIDE (${pr.levels} NIVELES)`} · CARTA ACTUAL: ${deckApi.cardLabel(curSlot.card)} (${curSlot.level} 🍺 · RETO ${curSlot.level * 2} 🍺)`;
+
+      // Update pyramid slots in place with smooth 3D flip on the newly revealed card!
+      const boardWrap = document.getElementById("pir-board-wrap");
+      if (boardWrap && !document.getElementById(`pir-slot-${pr.curIdx}`)) {
+        boardWrap.innerHTML = this._renderPiramideBoardHtml();
+      }
+      pr.slots.forEach((s, idx) => {
+        const slotEl = document.getElementById(`pir-slot-${idx}`);
+        const cardEl = document.getElementById(`pir-slot-card-${idx}`);
+        if (slotEl) {
+          slotEl.classList.toggle("current", idx === pr.curIdx);
+          slotEl.classList.toggle("past", s.flipped && idx !== pr.curIdx);
+        }
+        if (cardEl && s.flipped && !cardEl.dataset.flipped) {
+          cardEl.dataset.flipped = "1";
+          cardEl.innerHTML = deckApi.renderCard(s.card, { size: pr.isTower ? "sm" : "xs", className: "card-flip-3d" });
+        }
+      });
+
+      players.forEach((p) => {
+        const sipEl = document.getElementById(`pir-sips-${p.id}`);
+        if (sipEl) sipEl.textContent = `🍺 ${p.sips || 0}`;
+        const stEl = document.getElementById(`pir-st-${p.id}`);
+        if (stEl) {
+          const act = pr.acted[p.id];
+          if (act === "sent") {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble warn";
+            stEl.textContent = `🎯 Mandó ${curSlot.level} 🍺`;
+          } else if (act === "pass") {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble";
+            stEl.textContent = "Paso";
+          } else {
+            stEl.style.display = "none";
+          }
+        }
+      });
+
+      const logEl = document.getElementById("pir-center-log");
+      if (logEl) {
+        logEl.textContent = pr.pendingClaims.length
+          ? `${actedCount}/${players.length} decidieron · ${pr.pendingClaims.length} envío(s) listos para retar o aceptar`
+          : `Nivel ${curSlot.level} (${curSlot.level} 🍺): manda tragos si tienes un ${curSlot.card.value}... ¡o tírate un farol! (${actedCount}/${players.length})`;
+      }
+
+      const actBar = document.getElementById("pir-actions-bar");
+      if (actBar) {
+        actBar.innerHTML = `
+          <button class="tv-btn primary focusable" id="btn-pir-advance" data-autofocus="true">
+            ${pr.pendingClaims.length > 0 ? `⚖️ Resolver ${pr.pendingClaims.length} envío(s) / retos ▶` : (pr.curIdx + 1 < pr.slots.length ? "🃏 Destapar siguiente carta ▶" : "🏁 Terminar Pirámide ▶")}
+          </button>
+        `;
+        document.getElementById("btn-pir-advance").onclick = () => {
+          if (pr.pendingClaims.length > 0) this._startNextPiramideChallenge();
+          else this._flipNextPiramideCard();
+        };
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    _onPiramideAction(player, msg) {
+      const pr = this.state.piramide;
+      if (!pr) return;
+
+      if (this.phase === "PIR_CLAIM") {
+        const curSlot = pr.slots[pr.curIdx];
+        if (!curSlot || pr.acted[player.id]) return;
+        if (msg.action === "pir_send") {
+          const target = this.host.getPlayerById(msg.targetId);
+          if (!target || target.id === player.id) return;
+          pr.acted[player.id] = "sent";
+          const sentSips = curSlot.level * (pr.sipMult || 1);
+          pr.pendingClaims.push({ fromId: player.id, toId: target.id, sips: sentSips });
+          if (window.PartyAudio) window.PartyAudio.playPop();
+          // Visually fly a glowing drink projectile from sender to target across the green felt!
+          const felt = document.getElementById("pir-felt");
+          const fromIdx = pr.players.findIndex((p) => p.id === player.id);
+          const toIdx = pr.players.findIndex((p) => p.id === target.id);
+          if (felt && fromIdx >= 0 && toIdx >= 0) {
+            this._flyActor(felt, pr.seats[fromIdx], pr.seats[toIdx], `<div style="font-size:1.9rem;background:rgba(180,83,9,0.92);border:2px solid #fef08a;padding:0.2rem 0.55rem;border-radius:99px;font-weight:900;color:#fff;">🍺 ${curSlot.level}</div>`, 560, "scale(1.2)");
+          }
+        } else if (msg.action === "pir_pass") {
+          pr.acted[player.id] = "pass";
+        } else {
+          return;
+        }
+        const players = pr.players || this.host.getActivePlayers();
+        if (players.every((p) => pr.acted[p.id])) {
+          setTimeout(() => {
+            if (this.phase === "PIR_CLAIM") {
+              if (pr.pendingClaims.length > 0) this._startNextPiramideChallenge();
+              else this._flipNextPiramideCard();
+            }
+          }, 480);
+        } else {
+          this._renderPiramideClaim();
+        }
+        return;
+      }
+
+      if (this.phase === "PIR_CHALLENGE" && pr.activeClaim && msg.action === "pir_decide") {
+        if (player.id !== pr.activeClaim.toId) return;
+        this._resolvePiramideChallenge(msg.decision === "challenge");
+        return;
+      }
+
+      if (this.phase === "PIR_TRUTH_CHOICE" && pr.truthChoice && msg.action === "pir_truth_choice") {
+        if (player.id !== pr.truthChoice.playerId) return;
+        this._finishPiramideTruthChoice(msg.choice === "draw");
+      }
+    }
+
+    _startNextPiramideChallenge() {
+      this.clearTimers();
+      const pr = this.state.piramide;
+      if (!pr || pr.pendingClaims.length === 0) {
+        this._flipNextPiramideCard();
+        return;
+      }
+      pr.activeClaim = pr.pendingClaims.shift();
+      this.phase = "PIR_CHALLENGE";
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("tension");
+        window.PartyAudio.playBuzz();
+      }
+      this._renderPiramideChallenge(null);
+
+      const target = this.host.getPlayerById(pr.activeClaim.toId);
+      if (target && target.bot) {
+        this.scheduleBot(1500, () => {
+          if (this.phase === "PIR_CHALLENGE" && pr.activeClaim && pr.activeClaim.toId === target.id) {
+            this._resolvePiramideChallenge(Math.random() < 0.45);
+          }
+        });
+      }
+    }
+
+    _resolvePiramideChallenge(challenged) {
+      if (this.phase !== "PIR_CHALLENGE") return;
+      this.clearTimers();
+      this.phase = "PIR_CHALLENGE_RESULT";
+      const pr = this.state.piramide;
+      const cl = pr.activeClaim;
+      const curSlot = pr.slots[pr.curIdx];
+      const fromP = this.host.getPlayerById(cl.fromId);
+      const toP = this.host.getPlayerById(cl.toId);
+      const fromHand = pr.hands[cl.fromId] || [];
+      const matchIdx = fromHand.findIndex((c) => Number(c.value) === Number(curSlot.card.value));
+      const hadCard = matchIdx !== -1;
+
+      let result;
+      if (!challenged) {
+        if (toP) toP.sips = (toP.sips || 0) + cl.sips;
+        if (window.PartyAudio) window.PartyAudio.playDrink();
+        result = {
+          challenged: false,
+          headline: `🍺 ${toP ? toP.name : "?"} se lo creyó y bebe ${cl.sips} trago${cl.sips > 1 ? "s" : ""}`,
+          detail: `${fromP ? fromP.name : "?"} mantiene sus cartas en secreto.`,
+          revealedCards: [],
+        };
+      } else if (hadCard) {
+        const dbl = cl.sips * (pr.challengeMult || 2);
+        if (toP) toP.sips = (toP.sips || 0) + dbl;
+        const shownCard = fromHand[matchIdx];
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.4);
+        result = {
+          challenged: true,
+          truth: true,
+          awaitingChoice: true,
+          headline: `✅ ¡ERA VERDAD! ${fromP ? fromP.name : "?"} SÍ tenía el ${shownCard.value} — ¡${toP ? toP.name : "?"} BEBE EL DOBLE (${dbl} 🍺)!`,
+          detail: `${fromP ? fromP.name : "?"} decide ahora si robar una carta nueva del mazo o quedarse con esta.`,
+          revealedCards: [shownCard],
+        };
+        this.phase = "PIR_TRUTH_CHOICE";
+        pr.truthChoice = {
+          playerId: cl.fromId,
+          matchIdx,
+          shownCard,
+          canDraw: pr.deck.length > 0,
+          result,
+        };
+        if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+        this._renderPiramideChallenge(result);
+        if (fromP && fromP.bot) {
+          this.scheduleBot(1500, () => {
+            if (this.phase === "PIR_TRUTH_CHOICE") this._finishPiramideTruthChoice(pr.deck.length > 0 && Math.random() < 0.65);
+          });
+        }
+        return;
+      } else {
+        const dbl = cl.sips * (pr.challengeMult || 2);
+        if (fromP) fromP.sips = (fromP.sips || 0) + dbl;
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.36)");
+        result = {
+          challenged: true,
+          truth: false,
+          headline: `🚨 ¡FAROL PILLADO! ${fromP ? fromP.name : "?"} mentía — ¡BEBE EL DOBLE (${dbl} 🍺)!`,
+          detail: `¡Bien retado por ${toP ? toP.name : "?"}! Las cartas siguen boca abajo en secreto.`,
+          revealedCards: [],
+        };
+      }
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      this._renderPiramideChallenge(result);
+    }
+
+    _finishPiramideTruthChoice(doDraw) {
+      if (this.phase !== "PIR_TRUTH_CHOICE") return;
+      this.clearTimers();
+      const pr = this.state.piramide;
+      const tc = pr && pr.truthChoice;
+      if (!tc) return;
+      const fromP = this.host.getPlayerById(tc.playerId);
+      const fromHand = pr.hands[tc.playerId] || [];
+      let drew = false;
+      if (doDraw && pr.deck.length > 0 && fromHand[tc.matchIdx]) {
+        fromHand[tc.matchIdx] = pr.deck.shift();
+        drew = true;
+        if (window.PartyAudio) window.PartyAudio.playCardFlip();
+      } else {
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+      }
+      const res = {
+        ...tc.result,
+        awaitingChoice: false,
+        drewNewCard: drew,
+        detail: drew
+          ? `🃏 ${fromP ? fromP.name : "?"} robó una carta nueva boca abajo del mazo.`
+          : `✋ ${fromP ? fromP.name : "?"} decidió quedarse con su ${tc.shownCard ? tc.shownCard.name : "carta"}.`,
+      };
+      this.phase = "PIR_CHALLENGE_RESULT";
+      pr.truthChoice = null;
+      this._renderPiramideChallenge(res);
+    }
+
+    _renderPiramideChallenge(result = null) {
+      const pr = this.state.piramide;
+      if (!document.getElementById("pir-felt")) this._mountPiramideFelt();
+      const cl = pr.activeClaim;
+      const curSlot = pr.slots[pr.curIdx];
+      const deckApi = window.SpanishDeck;
+      const fromP = this.host.getPlayerById(cl.fromId);
+      const toP = this.host.getPlayerById(cl.toId);
+      const players = pr.players || this.host.getActivePlayers();
+
+      // Highlight sender & target seats directly on the persistent green felt table!
+      players.forEach((p) => {
+        const seat = document.getElementById(`pir-seat-${p.id}`);
+        if (seat) {
+          seat.classList.toggle("active", p.id === cl.fromId || p.id === cl.toId);
+          seat.classList.toggle("loser", Boolean(result && ((result.challenged && !result.truth && p.id === cl.fromId) || ((!result.challenged || result.truth) && p.id === cl.toId))));
+          seat.classList.toggle("winner", Boolean(result && ((result.challenged && result.truth && p.id === cl.fromId) || (result.challenged && !result.truth && p.id === cl.toId))));
+        }
+        const sipEl = document.getElementById(`pir-sips-${p.id}`);
+        if (sipEl) sipEl.textContent = `🍺 ${p.sips || 0}`;
+        const stEl = document.getElementById(`pir-st-${p.id}`);
+        if (stEl) {
+          if (p.id === cl.fromId) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble warn";
+            stEl.textContent = result ? (result.challenged && !result.truth ? `🚨 Bebe ${cl.sips * 2} 🍺` : "✅ Verdad") : `🎯 Manda ${cl.sips} 🍺`;
+          } else if (p.id === cl.toId) {
+            stEl.style.display = "";
+            stEl.className = "felt-status-bubble bad";
+            stEl.textContent = result ? (result.challenged && !result.truth ? "😎 ¡Pillado!" : `🍺 Bebe ${result.challenged ? cl.sips * 2 : cl.sips} 🍺`) : "🤔 ¿Retas ×2?";
+          } else {
+            stEl.style.display = "none";
+          }
+        }
+      });
+
+      // If sender chose to draw a new card after proving truth, visually fly a fresh card back from center to sender's seat!
+      const felt = document.getElementById("pir-felt");
+      if (result && result.drewNewCard && felt) {
+        const fromIdx = players.findIndex((p) => p.id === cl.fromId);
+        if (fromIdx >= 0) {
+          this._flyActor(felt, { x: 50, y: 48 }, pr.seats[fromIdx], deckApi.renderBack({ size: "xs" }), 520, "rotate(10deg)");
+        }
+      }
+
+      const logEl = document.getElementById("pir-center-log");
+      if (logEl) {
+        const revealedHtml = result && result.revealedCards && result.revealedCards.length
+          ? `<div class="pir-hand-reveal" style="margin:0.35rem 0 0.1rem;">${result.revealedCards.map((c) => deckApi.renderCard(c, { size: "sm", className: "card-flip-3d" })).join("")}</div>`
+          : "";
+        logEl.innerHTML = result
+          ? `
+            <div style="font-size:1.05rem;font-weight:900;color:${result.challenged && !result.truth ? "#fca5a5" : "#fde047"};">${escapeHtml(result.headline)}</div>
+            <div class="small-muted" style="color:#e2e8f0;margin-top:2px;">${escapeHtml(result.detail)}</div>
+            ${revealedHtml}
+          `
+          : `
+            <div style="font-size:1.05rem;font-weight:900;color:#fde047;">🎯 ${fromP ? escapeHtml(fromP.name) : "?"} dice tener un ${curSlot.card.value} y manda ${cl.sips} 🍺 a ${toP ? escapeHtml(toP.name) : "?"}</div>
+            <div class="small-muted" style="color:#fecaca;">¿Se lo cree (${cl.sips} 🍺) o le reta jugándose el DOBLE (${cl.sips * 2} 🍺)?</div>
+          `;
+      }
+
+      const actBar = document.getElementById("pir-actions-bar");
+      if (actBar) {
+        if (result && result.awaitingChoice) {
+          actBar.innerHTML = `
+            <button class="tv-btn primary focusable" id="btn-pir-tc-draw" data-autofocus="true">🃏 Robar nueva del mazo</button>
+            <button class="tv-btn secondary focusable" id="btn-pir-tc-keep">✋ Quedarse con la carta</button>
+          `;
+          document.getElementById("btn-pir-tc-draw").onclick = () => this._finishPiramideTruthChoice(true);
+          document.getElementById("btn-pir-tc-keep").onclick = () => this._finishPiramideTruthChoice(false);
+        } else {
+          actBar.innerHTML = result
+            ? `<button class="tv-btn primary focusable" id="btn-pir-ch-next" data-autofocus="true">
+                ${pr.pendingClaims.length > 0 ? `⚖️ Siguiente envío (${pr.pendingClaims.length} pendiente/s) ▶` : (pr.curIdx + 1 < pr.slots.length ? "🃏 Siguiente carta de la Pirámide ▶" : "🏁 Terminar Pirámide ▶")}
+              </button>`
+            : `<button class="tv-btn secondary sm focusable" id="btn-pir-auto-believe" data-autofocus="true">🍺 Creer y beber ${cl.sips} (TV)</button>`;
+
+          if (result) {
+            document.getElementById("btn-pir-ch-next").onclick = () => {
+              players.forEach((p) => {
+                const seat = document.getElementById(`pir-seat-${p.id}`);
+                if (seat) seat.classList.remove("active", "loser", "winner");
+              });
+              if (pr.pendingClaims.length > 0) this._startNextPiramideChallenge();
+              else this._flipNextPiramideCard();
+            };
+          } else {
+            document.getElementById("btn-pir-auto-believe").onclick = () => this._resolvePiramideChallenge(false);
+          }
+        }
+      }
+      this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    // ==================== 7. POPURRÍ BORRACHO (MIX TOTAL DE PREVIA — SIN PUNTOS) ====================
     nextDrinkRound() {
       this.clearTimers();
       this.round++;
-      if (this.round > this.maxRounds || !this.state.deck || this.state.deck.length === 0) return this.showPodium(true);
+      if (this.round > this.maxRounds) return this.showPodium(true);
+      this.state.drinkSubMode = null;
+
+      // Balanced bag mixing ALL Previa games; gently boost games that have fresh custom inside jokes today!
+      if (!this.state.drinkQueue || this.state.drinkQueue.length === 0) {
+        const bag = shuffle(["card", "prefieres", "duelos", "fivesec", "bomba", "piramide", "horses", "highlow", "quinito", "bicho"]);
+        const boostMap = [
+          ["drink", "card"],
+          ["prefieres", "prefieres"],
+          ["duelos", "duelos"],
+          ["five_sec", "fivesec"],
+          ["bomba", "bomba"],
+        ];
+        boostMap.forEach(([storeKey, subKey]) => {
+          if (window.PartyContent && window.PartyContent.hasFreshCustom(storeKey)) {
+            const idx = bag.indexOf(subKey);
+            if (idx > 2) {
+              bag.splice(idx, 1);
+              bag.splice(Math.floor(Math.random() * 2), 0, subKey);
+            }
+          }
+        });
+        if (bag.length > 1 && bag[0] === this.state.drinkLastSub) bag.push(bag.shift());
+        this.state.drinkQueue = bag;
+      }
+      const subPick = this.state.drinkQueue.shift();
+      this.state.drinkLastSub = subPick;
+
+      if (subPick === "piramide") {
+        this.state.drinkSubMode = "drink_piramide";
+        this.startPiramideGame(4, true);
+        return;
+      }
+      if (subPick === "prefieres") {
+        this.state.drinkSubMode = "drink_prefieres";
+        this.startPrefieresRound();
+        return;
+      }
+      if (subPick === "duelos") {
+        this.state.drinkSubMode = "drink_duelos";
+        this.startDueloRound();
+        return;
+      }
+      if (subPick === "fivesec") {
+        this.state.drinkSubMode = "drink_fivesec";
+        this.startFiveSecRound();
+        return;
+      }
+      if (subPick === "bomba") {
+        this.state.drinkSubMode = "drink_bomba";
+        this.state.bombaOrder = Math.random() < 0.5 ? "order" : "random";
+        this.state.bombaShowNext = true;
+        this.startBombaRound();
+        return;
+      }
+      if (subPick === "horses") {
+        this.state.drinkSubMode = "drink_horses";
+        this.startHorseRaceGame(1, true);
+        return;
+      }
+      if (subPick === "highlow") {
+        this.state.drinkSubMode = "drink_highlow";
+        this.startHighLowRound();
+        return;
+      }
+      if (subPick === "quinito") {
+        this.state.drinkSubMode = "drink_quinito";
+        this.startQuinitoRound();
+        return;
+      }
+      if (subPick === "bicho") {
+        this.state.drinkSubMode = "drink_bicho";
+        this.startBichoRound();
+        return;
+      }
+
+      if (!this.state.deck || this.state.deck.length === 0) {
+        this.state.deck = window.PartyContent.getPool("drink", [1, 2, 3]);
+      }
       const card = this.state.deck.shift();
+      window.PartyContent.markSeen("drink", card);
       this.state.card = card;
       this.state.drankIds = new Set();
+      this.state.ynChoices = {};
       this.state.votes = {};
       this.state.pressOrder = [];
       const players = this.host.getActivePlayers();
       const target = players[Math.floor(Math.random() * players.length)];
       this.state.targetId = target ? target.id : null;
-      this.setRoundBadge(`Drink · Carta ${this.round} / ${this.maxRounds}`);
+      this.setRoundBadge(`Popurrí Borracho · Ronda ${this.round} / ${this.maxRounds}`);
       if (window.PartyAudio) window.PartyAudio.playDrink();
 
       if (card.interactive === "speed_last" || card.interactive === "speed_first") {
@@ -6381,15 +9468,30 @@
         return;
       }
 
+      if (card.kind === "yo_nunca") {
+        this.phase = "DRINK_YO_NUNCA";
+        this.setTimerBadge(null);
+        this._renderYoNuncaStage();
+        this.broadcastAllMobileStates();
+        players.filter((p) => p.bot).forEach((bot) => {
+          this.scheduleBot(1200 + Math.random() * 2500, () => {
+            if (this.phase === "DRINK_YO_NUNCA") {
+              this._onDrinkAction(bot, { action: "yo_nunca", choice: Math.random() < 0.45 ? "yes" : "no" });
+            }
+          });
+        });
+        return;
+      }
+
       this.phase = "DRINK_CARD";
       this.setTimerBadge(null);
-      const kindLabels = { yo_nunca: "🙋 YO NUNCA...", verdad_o_trago: `🔥 VERDAD O TRAGO · ${target ? target.avatar + " " + target.name : ""}`, reto: "👑 REGLA / RETO" };
+      const kindLabels = { verdad_o_trago: `🔥 VERDAD O TRAGO · ${target ? target.avatar + " " + target.name : ""}`, reto: "👑 REGLA / RETO" };
       this.stageEl.innerHTML = `
         <div class="game-card center-stage drink-card">
           <div class="pill-badge">${escapeHtml(kindLabels[card.kind] || "🍻 PREVIA")}</div>
           <h2 class="game-question">${escapeHtml(card.text)}</h2>
           <div id="drink-log" class="vote-progress-pill">🍺 Tragos en esta carta: ${card.sips || 1}</div>
-          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta 🍻</button></div>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente ronda 🍻 ▶</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -6397,9 +9499,63 @@
       window.PartyDPad.setScope("#screen-game", true);
     }
 
+    _renderYoNuncaStage() {
+      const card = this.state.card || {};
+      const sips = card.sips || 1;
+      const players = this.host.getActivePlayers();
+      const choices = this.state.ynChoices || {};
+      const yesList = players.filter((p) => choices[p.id] === "yes");
+      const noList = players.filter((p) => choices[p.id] === "no");
+      const answered = yesList.length + noList.length;
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage drink-card" style="max-width:68rem;width:100%;">
+          <div class="pill-badge">🙋 YO NUNCA... (${sips} TRAGO${sips > 1 ? "S" : ""})</div>
+          <h2 class="game-question" style="margin:0.15rem 0 0.3rem;">${escapeHtml(card.text || "")}</h2>
+          <div class="yn-two-cols">
+            <div class="yn-col yes">
+              <div class="yn-col-head"><span>🍻 YO SÍ (Beben ${sips} 🍺)</span><span>${yesList.length}</span></div>
+              <div class="yn-chip-list">
+                ${yesList.map((p) => `<span class="yn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</span>`).join("") || `<span class="small-muted">Nadie ha confesado aún...</span>`}
+              </div>
+            </div>
+            <div class="yn-col no">
+              <div class="yn-col-head"><span>😇 YO NO (Se libran)</span><span>${noList.length}</span></div>
+              <div class="yn-chip-list">
+                ${noList.map((p) => `<span class="yn-chip" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}</span>`).join("") || `<span class="small-muted">Esperando respuestas...</span>`}
+              </div>
+            </div>
+          </div>
+          <div class="vote-progress-pill">${answered} / ${players.length} han respondido</div>
+          ${this._renderPreviaSipStrip()}
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente ronda 🍻 ▶</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-drink-next").onclick = () => this.nextDrinkRound();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
     _onDrinkAction(player, msg) {
       const card = this.state.card;
       const humans = this.getHumanPlayers();
+      if (this.phase === "DRINK_YO_NUNCA" && msg.action === "yo_nunca") {
+        const choice = msg.choice === "yes" ? "yes" : "no";
+        const prev = this.state.ynChoices[player.id];
+        if (prev === choice) return;
+        const sips = card.sips || 1;
+        if (choice === "yes" && prev !== "yes") player.sips = (player.sips || 0) + sips;
+        else if (choice === "no" && prev === "yes") player.sips = Math.max(0, (player.sips || 0) - sips);
+        this.state.ynChoices[player.id] = choice;
+        if (window.PartyAudio) {
+          if (choice === "yes") window.PartyAudio.playDrink();
+          else window.PartyAudio.playVote();
+        }
+        this._renderYoNuncaStage();
+        this.syncPlayer(player);
+        return;
+      }
       if (this.phase === "DRINK_SPEED" && msg.action === "buzz") {
         if (this.state.pressOrder.some((x) => x.id === player.id)) return;
         this.state.pressOrder.push({ id: player.id, name: player.name, avatar: player.avatar, ts: msg.serverTs || Date.now() });
@@ -6417,18 +9573,22 @@
         if (window.PartyAudio) window.PartyAudio.playVote();
         if (total >= humans.length) this.resolveDrinkVote();
       } else if (this.phase === "DRINK_CARD" && msg.action === "drink_sip") {
-        const sips = card.kind === "yo_nunca" ? card.sips || 1 : 1;
+        const sips = 1;
         this.state.drankIds.add(player.id);
         player.sips = (player.sips || 0) + sips;
-        player.score += 50;
         if (window.PartyAudio) window.PartyAudio.playDrink();
         this.syncPlayer(player);
         const log = document.getElementById("drink-log");
-        if (log) log.textContent = `🍺 ${player.avatar} ${player.name} suma ${sips} trago(s)! (Total: ${player.sips})`;
+        if (log) log.textContent = `🍺 ${player.avatar} ${player.name} suma ${sips} trago! (Acumulado: ${player.sips} 🍺)`;
       } else if (this.phase === "DRINK_CARD" && msg.action === "option" && player.id === this.state.targetId) {
         const log = document.getElementById("drink-log");
-        if (Number(msg.index) === 0) { player.score += 120; if (log) log.textContent = `✅ ¡${player.name} ha confesado! (+120 pts)`; }
-        else { player.sips = (player.sips || 0) + (card.sips || 2); if (log) log.textContent = `🍻 ¡${player.name} bebe ${card.sips || 2} tragos!`; }
+        if (Number(msg.index) === 0) {
+          if (log) log.textContent = `✅ ¡${player.name} ha confesado la verdad!`;
+        } else {
+          player.sips = (player.sips || 0) + (card.sips || 2);
+          if (log) log.textContent = `🍻 ¡${player.name} bebe ${card.sips || 2} tragos! (Total: ${player.sips} 🍺)`;
+        }
+        this.syncPlayer(player);
         if (window.PartyAudio) window.PartyAudio.playDrink();
       }
     }
@@ -6445,15 +9605,13 @@
       if (card.interactive === "speed_first") {
         const first = this.state.pressOrder[0];
         if (first) {
-          const fp = this.host.getPlayerById(first.id);
-          if (fp) fp.score += 150;
           const sips = card.sips || 2;
           this.startDrinkAssignPhase({
             selfDrinks: {},
             toAssign: { [first.id]: sips },
             title: `⚡ ¡${first.name} fue el más rápido y reparte ${sips} tragos!`,
             subtitle: "Reparto secreto desde el móvil.",
-            nextLabel: "Siguiente carta 🍻 ▶",
+            nextLabel: "Siguiente ronda 🍻 ▶",
             onComplete: () => this.nextDrinkRound(),
           });
           return;
@@ -6467,7 +9625,7 @@
         <div class="game-card center-stage drink-card">
           <div class="big-emoji">🍻</div>
           <h2 class="stage-title">${escapeHtml(msg)}</h2>
-          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta ▶</button></div>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente ronda ▶</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -6489,7 +9647,7 @@
         <div class="game-card center-stage drink-card">
           <div class="big-emoji">🍺</div>
           <h2 class="stage-title">${top && top.v > 0 ? `${top.p.avatar} ${escapeHtml(top.p.name)} gana (${top.v} votos) — ¡Bebe ${this.state.card.sips || 2} tragos!` : "Sin votos esta ronda"}</h2>
-          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente carta ▶</button></div>
+          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-drink-next" data-autofocus="true">Siguiente ronda ▶</button></div>
         </div>
       `;
       this.broadcastAllMobileStates();
@@ -6651,9 +9809,11 @@
       let headline = isDrinkCow ? "🤷 ¡Empate! Nadie reparte tragos esta ronda" : "🤷 ¡Empate! Nadie suma puntos esta ronda";
       if (hasMajority) {
         clusters[0].isMajority = true;
+        const cowWin = Number(this.state.adv?.cowWinSips) || 3;
+        const cowPink = Number(this.state.adv?.cowPinkSips) || 3;
         if (isDrinkCow) {
           clusters[0].items.forEach(({ player }) => this.state.cowDrinkMajorityIds.add(player.id));
-          headline = `🐮 ¡MAYORÍA! "${clusters[0].label}" — Reparten 3 🍺 cada uno (${clusters[0].items.length} ganadores)`;
+          headline = `🐮 ¡MAYORÍA! "${clusters[0].label}" — Reparten ${cowWin} 🍺 cada uno (${clusters[0].items.length} ganadores)`;
         } else {
           clusters[0].items.forEach(({ player }) => (player.score += majPts));
           headline = `🐮 ¡MAYORÍA! "${clusters[0].label}" (+${majPts} ${isPop ? "pts" : "punto"} a los ${clusters[0].items.length} que coincidieron)`;
@@ -6742,8 +9902,10 @@
               .map((card) => {
                 const adj = adjMap[card.player.id] || 0;
                 const isMajNow = isDrinkCow && this.state.cowDrinkMajorityIds && this.state.cowDrinkMajorityIds.has(card.player.id);
+                const cowWinLbl = Number(this.state.adv?.cowWinSips) || 3;
+                const cowPinkLbl = Number(this.state.adv?.cowPinkSips) || 3;
                 const effDelta = isDrinkCow
-                  ? (isMajNow ? "🎯 Manda 3 🍺" : card.isPinkCow ? "🩷 Bebe 3 🍺" : "0 🍺")
+                  ? (isMajNow ? `🎯 Manda ${cowWinLbl} 🍺` : card.isPinkCow ? `🩷 Bebe ${cowPinkLbl} 🍺` : "0 🍺")
                   : card.delta;
                 const adjTag = !isDrinkCow && adj !== 0 ? ` <span class="cow-adj-tag">⚖️ ${adj > 0 ? `+${adj}` : adj}</span>` : (isDrinkCow && adj !== 0 ? ` <span class="cow-adj-tag">⚖️ Admin</span>` : "");
                 const effClass = isDrinkCow && isMajNow ? "cow-g-maj" : card.colorClass;
@@ -6773,13 +9935,15 @@
       this.broadcastAllMobileStates();
       document.getElementById("btn-cow-next").onclick = () => {
         if (isDrinkCow) {
+          const cowWin = Number(this.state.adv?.cowWinSips) || 3;
+          const cowPink = Number(this.state.adv?.cowPinkSips) || 3;
           const toAssign = {};
           const selfDrinks = {};
           (this.state.cowDrinkMajorityIds || new Set()).forEach((pid) => {
-            toAssign[pid] = 3;
+            toAssign[pid] = cowWin;
           });
           if (this.state.cowDrinkPinkId) {
-            selfDrinks[this.state.cowDrinkPinkId] = { amount: 3, reason: "🩷 Vaca Rosa (se quedó solo)" };
+            selfDrinks[this.state.cowDrinkPinkId] = { amount: cowPink, reason: "🩷 Vaca Rosa (se quedó solo)" };
           }
           const hasMore = this.round < this.maxRounds;
           if (Object.keys(toAssign).length === 0 && Object.keys(selfDrinks).length === 0) {
@@ -6791,7 +9955,7 @@
             selfDrinks,
             toAssign,
             title: "🐄 Mente Vacuna — Reparto secreto de tragos",
-            subtitle: "Los ganadores de la mayoría mandan 3 tragos en secreto · Vaca Rosa bebe 3.",
+            subtitle: `Los ganadores de la mayoría mandan ${cowWin} tragos en secreto · Vaca Rosa bebe ${cowPink}.`,
             nextLabel: hasMore ? "Siguiente pregunta 🐄 ▶" : "🏆 Ver Podio de la Previa",
             onComplete: () => (hasMore ? this.nextCowRound() : this.showPodium(true)),
           });
@@ -7201,12 +10365,12 @@
               <div class="podium-row focusable ${i === 0 ? "gold" : i === 1 ? "silver" : i === 2 ? "bronze" : ""}" tabindex="0">
                 <div class="podium-rank">${medals[i] || `#${i + 1}`}</div>
                 <div class="podium-avatar">${this.host.renderCharHtml ? this.host.renderCharHtml(p, sorted.length > 8 ? "xs" : "sm", i === 0 ? "win" : i === sorted.length - 1 && sorted.length > 2 ? "fail" : "idle") : p.avatar}</div>
-                <div class="podium-name">${escapeHtml(p.name)} <span class="win-pill">🏆 ${p.wins || 0}</span></div>
-                <div class="podium-score">${isDrink ? `🍺 ${p.sips || 0} · ${p.score} pts` : `${p.score} pts`}</div>
+                <div class="podium-name">${escapeHtml(p.name)}${isDrink ? "" : ` <span class="win-pill">🏆 ${p.wins || 0}</span>`}</div>
+                <div class="podium-score">${isDrink ? `🍺 ${p.sips || 0} tragos` : `${p.score} pts`}</div>
               </div>
             `).join("")}
           </div>
-          <p class="small-muted" style="margin:0.25rem 0 0;">Los puntos se reinician al empezar otra partida · Tus victorias 🏆 se conservan.</p>
+          <p class="small-muted" style="margin:0.25rem 0 0;">${isDrink ? "🍺 Resumen de tragos de esta previa · ¡Hidrataos bien!" : "Los puntos se reinician al empezar otra partida · Tus victorias 🏆 se conservan."}</p>
           <div class="stage-actions" style="margin-top:0.55rem;">
             <button class="tv-btn primary focusable" id="btn-podium-again" data-autofocus="true">🔄 Jugar otra vez</button>
             <button class="tv-btn secondary focusable" id="btn-podium-games">🎮 Elegir otro juego</button>

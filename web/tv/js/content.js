@@ -24,13 +24,41 @@
     return a;
   }
 
+  const GAME_LABELS = {
+    buzz: "⚡ Buzz!",
+    trivial: "🎡 Trivial",
+    impostor: "🕵️ Impostor",
+    most_likely: "👉 Más Probable",
+    pinturillo: "🎨 Pinturillo",
+    mente_vacuna: "🐄 Mente Vacuna",
+    codigo_secreto: "🕵️‍♂️ Código Secreto",
+    drink: "🍻 Yo Nunca / Previa",
+    prefieres: "🔵🔴 ¿Qué Prefieres?",
+    duelos: "⚔️ Duelos",
+    five_sec: "⏱️ 5 Segundos",
+    bomba: "💣 La Bomba",
+  };
+
+  function todayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
   function itemFingerprint(gameKey, item) {
-    return gameKey + ":" + (item.q || item.word || item.text || "").slice(0, 48);
+    return gameKey + ":" + (item.q || item.word || item.text || (item.a ? `${item.a}|${item.b}` : "") || "").slice(0, 48);
   }
 
   class ContentStore {
     constructor() {
-      this.custom = { buzz: [], trivial: [], impostor: [], most_likely: [], pinturillo: [], drink: [], mente_vacuna: [], codigo_secreto: [] };
+      this.custom = {
+        buzz: [], trivial: [], impostor: [], most_likely: [], pinturillo: [],
+        drink: [], mente_vacuna: [], codigo_secreto: [],
+        prefieres: [], duelos: [], five_sec: [], bomba: [],
+      };
+      this.customPlayedToday = { date: todayKey(), ids: [] };
       this.suggestions = [];
       this.seen = {}; // Anti-repeat tracker per gameKey
       this.settings = {
@@ -81,16 +109,33 @@
       }
       if (data.customContent && typeof data.customContent === "object") {
         for (const key of Object.keys(this.custom)) {
-          if (Array.isArray(data.customContent[key])) this.custom[key] = data.customContent[key];
+          if (Array.isArray(data.customContent[key])) {
+            this.custom[key] = data.customContent[key].map((it, idx) => ({
+              ...it,
+              id: it.id || `u_legacy_${key}_${idx}`,
+              custom: true,
+              enabled: it.enabled !== false,
+            }));
+          }
+        }
+      }
+      if (data.customPlayedToday && typeof data.customPlayedToday === "object") {
+        const t = todayKey();
+        if (data.customPlayedToday.date === t && Array.isArray(data.customPlayedToday.ids)) {
+          this.customPlayedToday = { date: t, ids: Array.from(new Set(data.customPlayedToday.ids)) };
+        } else {
+          this.customPlayedToday = { date: t, ids: [] };
         }
       }
       if (Array.isArray(data.suggestions)) this.suggestions = data.suggestions;
     }
 
     async persist() {
+      this._ensureTodayBucket();
       const payload = {
         settings: this.settings,
         customContent: this.custom,
+        customPlayedToday: this.customPlayedToday,
         suggestions: this.suggestions,
       };
       try { localStorage.setItem("partydea_store_v1", JSON.stringify(payload)); } catch (_) {}
@@ -104,8 +149,68 @@
       this._notify();
     }
 
+    _ensureTodayBucket() {
+      const t = todayKey();
+      if (!this.customPlayedToday || this.customPlayedToday.date !== t) {
+        this.customPlayedToday = { date: t, ids: [] };
+      }
+    }
+
+    getGameLabel(gameKey) {
+      return GAME_LABELS[gameKey] || gameKey;
+    }
+
+    isCustomPlayedToday(item) {
+      if (!item || !item.id) return false;
+      this._ensureTodayBucket();
+      return this.customPlayedToday.ids.includes(item.id);
+    }
+
+    markCustomPlayedToday(item) {
+      if (!item || !item.custom || !item.id) return;
+      this._ensureTodayBucket();
+      if (!this.customPlayedToday.ids.includes(item.id)) {
+        this.customPlayedToday.ids.push(item.id);
+        this.persist();
+      }
+    }
+
+    async resetCustomPlayedToday() {
+      this.customPlayedToday = { date: todayKey(), ids: [] };
+      await this.persist();
+    }
+
+    /**
+     * Returns enabled custom items for `gameKey` that have NOT been played today,
+     * interleaved near the start of `baseItems` so inside jokes are very likely to show up tonight,
+     * yet never repeat again on the same day once played!
+     */
+    buildPrioritizedDeck(gameKey, baseItems) {
+      this._ensureTodayBucket();
+      const freshCustom = shuffle(
+        (this.custom[gameKey] || []).filter((it) => it && it.enabled !== false && !this.isCustomPlayedToday(it))
+      );
+      const out = Array.isArray(baseItems) ? baseItems.slice() : [];
+      if (freshCustom.length === 0) return out;
+
+      // Interleave fresh custom items early (positions 0..1, 2..4, 5..7...) so they feel natural & high-priority!
+      let cursor = Math.random() < 0.5 ? 0 : 1;
+      for (const cItem of freshCustom) {
+        const pos = Math.min(out.length, cursor);
+        out.splice(pos, 0, cItem);
+        cursor = pos + 2 + Math.floor(Math.random() * 2); // gap of 1–2 normal items between custom items
+      }
+      return out;
+    }
+
+    hasFreshCustom(gameKey) {
+      this._ensureTodayBucket();
+      return (this.custom[gameKey] || []).some((it) => it && it.enabled !== false && !this.isCustomPlayedToday(it));
+    }
+
     markSeen(gameKey, item) {
       if (!item) return;
+      if (item.custom && item.id) this.markCustomPlayedToday(item);
       const fp = itemFingerprint(gameKey, item);
       if (!Array.isArray(this.seen[gameKey])) this.seen[gameKey] = [];
       if (!this.seen[gameKey].includes(fp)) {
@@ -147,11 +252,11 @@
      * 3. Unseen items always come before previously played items (so repeats are practically zero!)
      */
     getPool(gameKey, allowedDiffs = [1, 2, 3, 4]) {
+      this._ensureTodayBucket();
       const diffs = Array.isArray(allowedDiffs) && allowedDiffs.length ? allowedDiffs : [1, 2, 3, 4];
       const baseAll = (window.PARTY_MEGA_PACK && window.PARTY_MEGA_PACK[gameKey]) || [];
-      const extra = this.custom[gameKey] || [];
 
-      let candidates = [...extra, ...baseAll].filter((item) => {
+      let candidates = baseAll.filter((item) => {
         if (!this._isGenAllowed(item.gen)) return false;
         if (gameKey === "most_likely" && this.settings.spicyFilter && item.spicy) return false;
         const d = Number(item.diff || item.level || 1);
@@ -161,7 +266,7 @@
 
       // Fallback if strict filter returned empty
       if (candidates.length === 0) {
-        candidates = [...extra, ...baseAll].filter((item) => this._isGenAllowed(item.gen));
+        candidates = baseAll.filter((item) => this._isGenAllowed(item.gen));
       }
 
       // Separate unseen vs recently seen so questions never repeat until pool is exhausted
@@ -204,15 +309,17 @@
         if (!addedAny) break;
       }
 
-      return balanced;
+      // Boost enabled custom items not yet played today near the front (and never re-serve those already played today!)
+      return this.buildPrioritizedDeck(gameKey, balanced);
     }
 
     async addCustomItem(gameKey, item) {
-      if (!this.custom[gameKey]) return false;
+      if (!this.custom[gameKey]) this.custom[gameKey] = [];
       const entry = {
         ...item,
         id: "u_" + Date.now() + "_" + Math.floor(Math.random() * 999),
         custom: true,
+        enabled: true,
         gen: "general",
         diff: item.diff || 2,
         createdAt: new Date().toISOString(),
@@ -222,16 +329,36 @@
       return entry;
     }
 
+    async toggleCustomItem(gameKey, id) {
+      const list = this.custom[gameKey];
+      if (!Array.isArray(list)) return null;
+      const item = list.find((x) => x.id === id);
+      if (!item) return null;
+      item.enabled = item.enabled === false;
+      await this.persist();
+      return item;
+    }
+
     async removeCustomItem(gameKey, id) {
       if (!this.custom[gameKey]) return;
       this.custom[gameKey] = this.custom[gameKey].filter((x) => x.id !== id);
       await this.persist();
     }
 
-    getAllCustomFlat() {
+    getAllCustomFlat(filterGame = "all") {
+      this._ensureTodayBucket();
       const out = [];
       for (const [game, items] of Object.entries(this.custom)) {
-        for (const item of items) out.push({ game, ...item });
+        if (filterGame && filterGame !== "all" && game !== filterGame) continue;
+        for (const item of items) {
+          out.push({
+            ...item,
+            game,
+            gameLabel: this.getGameLabel(game),
+            enabled: item.enabled !== false,
+            playedToday: this.isCustomPlayedToday(item),
+          });
+        }
       }
       return out;
     }
