@@ -55,6 +55,11 @@
       this.activeTrackKey = null;
       this.fadeTimer = null;
 
+      // Real preloaded explosion BOOM SFX (~44 KB)
+      this.sfxBoom = new Audio("/tv/assets/audio/bomb-boom.mp3");
+      this.sfxBoom.preload = "auto";
+      this.sfxBoom.crossOrigin = "anonymous";
+
       // Auto-unlock on first user interaction (TV remote, click, touch)
       const unlockOnce = () => {
         this.ensureContext();
@@ -125,11 +130,12 @@
     }
 
     _playbackRateFor(cat, mode) {
+      // Bomb mode stays strictly 1.0x so music NEVER hints when it will explode!
       if (cat === "tension") {
-        return mode === "quiz_fast" ? 1.18 : mode === "bomb" ? 1.24 : mode === "night" ? 0.85 : 1.0;
+        return mode === "quiz_fast" ? 1.18 : mode === "night" ? 0.85 : 1.0;
       }
       if (cat === "popurri") {
-        return mode === "bomb" ? 1.15 : mode === "quiz_fast" ? 1.1 : 1.0;
+        return mode === "quiz_fast" ? 1.1 : 1.0;
       }
       return 1.0;
     }
@@ -570,6 +576,25 @@
     }
 
     playBombExplode() {
+      const vol = Math.max(0, Math.min(1, this.masterVol * this.sfxVol));
+      if (this.sfxBoom && vol > 0.01) {
+        try {
+          this.sfxBoom.pause();
+          this.sfxBoom.currentTime = 0;
+          this.sfxBoom.volume = vol;
+          const pr = this.sfxBoom.play();
+          if (pr && typeof pr.catch === "function") {
+            pr.catch(() => {
+              this._noise(0.75, 0.65, 0, 520, "lowpass");
+              this._tone(135, 0.6, "sawtooth", 0.48, 0, 26);
+              this._tone(80, 0.72, "sine", 0.54, 0.02, 22);
+            });
+          }
+          // Subtle sub-bass thump to reinforce the real explosion on TV speakers
+          this._tone(78, 0.45, "sine", 0.32, 0, 24);
+          return;
+        } catch (_) {}
+      }
       this._noise(0.75, 0.65, 0, 520, "lowpass");
       this._tone(135, 0.6, "sawtooth", 0.48, 0, 26);
       this._tone(80, 0.72, "sine", 0.54, 0.02, 22);

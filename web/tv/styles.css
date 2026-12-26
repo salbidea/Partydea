@@ -1466,14 +1466,27 @@ body.beer-theme .focusable:focus {
 .reflex-chip.second { background: linear-gradient(135deg, #2563eb, #1e40af); border-color: #93c5fd; }
 
 /* ==================== AUTHENTIC SPANISH DECK CARDS (TV) ==================== */
-.sp-card { display: inline-block; flex-shrink: 0; border-radius: 0.7rem; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
+.sp-card { display: inline-block; position: relative; flex-shrink: 0; border-radius: 0.55rem; overflow: hidden; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.48)); }
+.sp-card-real { background: #fffdf5; border: 2px solid #e7d9b8; aspect-ratio: 180 / 280; }
+.sp-card-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-card-corner-badge {
+  position: absolute; top: 2px; right: 2px;
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 1px 4px; border-radius: 5px;
+  background: rgba(255, 253, 245, 0.95); border: 1.2px solid var(--suit-col, #92400e);
+  color: var(--suit-dark, #1e293b); font-size: 0.64rem; font-weight: 900; line-height: 1;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+}
+.sp-size-xs .sp-card-corner-badge { font-size: 0.54rem; padding: 1px 3px; }
+.sp-size-xs .sp-card-corner-badge .sp-suit-svg { width: 9px; height: 9px; }
 .sp-card-svg { display: block; width: 100%; height: auto; }
-.sp-size-xs { width: 3.1rem; }
-.sp-size-sm { width: 4.9rem; }
-.sp-size-md { width: 7.2rem; }
-.sp-size-lg { width: 9.8rem; }
+.sp-size-xs { width: 2.85rem; }
+.sp-size-sm { width: 4.55rem; }
+.sp-size-md { width: 6.9rem; }
+.sp-size-lg { width: 9.2rem; }
 .sp-suit-svg { display: inline-block; vertical-align: middle; }
 .sp-card.flip-in { animation: popSplash 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.chip-pop-in { animation: popSplash 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
 
 /* 3-Stage Horse Race Track (Salida + E1 + E2 + Meta = 4 cols) */
 .horse-lane.stages-3,
@@ -1718,40 +1731,123 @@ body.beer-theme .focusable:focus {
   width: 100%; max-width: 68rem; margin: 0.35rem auto;
 }
 .pir-pyramid {
-  display: flex; flex-direction: column; align-items: center; gap: 0.32rem;
-  padding: 0.55rem 0.7rem; border-radius: 1.15rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.16rem;
+  padding: 0.35rem 0.55rem; border-radius: 1rem;
   background: rgba(24, 10, 2, 0.55); border: 2px solid rgba(251, 191, 36, 0.38);
 }
-.pir-row { display: flex; align-items: center; justify-content: center; gap: 0.42rem; }
+.pir-pyramid.levels-5 .sp-size-xs,
+.pir-pyramid.levels-6 .sp-size-xs { width: 2.3rem; }
+.pir-row { display: flex; align-items: center; justify-content: center; gap: 0.3rem; }
 .pir-lvl-tag {
-  font-size: 0.74rem; font-weight: 900; color: #fde047; min-width: 4.1rem; text-align: right;
-  padding-right: 0.35rem; opacity: 0.85;
+  font-size: 0.68rem; font-weight: 900; color: #fde047; min-width: 3.5rem; text-align: right;
+  padding-right: 0.25rem; opacity: 0.88;
 }
 .pir-slot {
-  border-radius: 9px; padding: 2px; transition: transform 0.22s ease, box-shadow 0.22s ease;
+  border-radius: 8px; padding: 2px; transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 .pir-slot.current {
-  transform: scale(1.12);
-  box-shadow: 0 0 22px rgba(253, 224, 71, 0.95);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(253, 224, 71, 0.95);
   background: rgba(253, 224, 71, 0.28);
 }
 .pir-slot.past { opacity: 0.58; }
 
 .pir-tower {
-  display: flex; justify-content: center; align-items: flex-end; gap: 0.9rem; flex-wrap: wrap;
-  padding: 0.7rem; border-radius: 1.15rem;
+  display: flex; justify-content: center; align-items: flex-end; gap: 0.65rem; flex-wrap: wrap;
+  padding: 0.5rem 0.65rem; border-radius: 1.1rem;
   background: rgba(24, 10, 2, 0.55); border: 2px solid rgba(251, 191, 36, 0.42);
 }
 .pir-tower-floor {
-  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
-  padding: 0.45rem 0.55rem; border-radius: 0.9rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.22rem;
+  padding: 0.35rem 0.45rem; border-radius: 0.85rem;
   background: rgba(0, 0, 0, 0.32); border: 2px solid transparent;
 }
 .pir-tower-floor.current {
-  border-color: #fde047; box-shadow: 0 0 24px rgba(253, 224, 71, 0.65);
-  background: rgba(245, 158, 11, 0.22); transform: scale(1.06);
+  border-color: #fde047; box-shadow: 0 0 22px rgba(253, 224, 71, 0.65);
+  background: rgba(245, 158, 11, 0.22); transform: scale(1.05);
 }
 .pir-tower-floor.past { opacity: 0.58; }
+
+.felt-shell {
+  display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+  width: 100%; max-width: 74rem; margin: 0 auto;
+}
+.felt-header-bar {
+  display: flex; align-items: center; justify-content: center; gap: 0.55rem; max-width: 96%;
+  padding: 0.32rem 1rem; border-radius: 99px;
+  background: rgba(5, 28, 14, 0.9); border: 2px solid rgba(253, 224, 71, 0.6);
+  color: #fef3c7; font-size: 0.92rem; font-weight: 900; text-align: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+}
+.felt-footer-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+  width: 100%; padding: 0.45rem 0.95rem; border-radius: 1rem;
+  background: rgba(5, 24, 12, 0.88); border: 2px solid rgba(253, 224, 71, 0.45);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+}
+.felt-footer-log {
+  flex: 1 1 20rem; color: #fff; font-size: 0.96rem; font-weight: 800; line-height: 1.25; text-align: left;
+}
+.felt-footer-actions {
+  display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: flex-end;
+}
+.felt-shell .felt-table-wrap {
+  height: 61vh; min-height: 24.5rem;
+}
+.pir-challenge-overlay-box {
+  padding: 0.7rem 1.05rem; border-radius: 1.15rem;
+  background: rgba(8, 26, 15, 0.94); border: 2px solid #fde047;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.62);
+  display: flex; flex-direction: column; align-items: center; gap: 0.38rem;
+  max-width: 100%;
+}
+
+/* BIG FULL-SCREEN RULE CHANGE ANNOUNCEMENT */
+.rule-announce-overlay {
+  position: fixed; inset: 0; z-index: 95; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; padding: 2rem;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.72), rgba(2, 6, 23, 0.86));
+  animation: fadeIn 0.25s ease;
+}
+.rule-announce-overlay.hidden { display: none; }
+.rule-announce-card {
+  width: min(56rem, 92vw); padding: 2rem 2.6rem; border-radius: 1.8rem; text-align: center;
+  background: linear-gradient(155deg, rgba(120, 53, 15, 0.96), rgba(30, 27, 75, 0.96));
+  border: 4px solid #fde047;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 60px rgba(250, 204, 21, 0.45);
+  animation: popSplash 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.rule-announce-card.police {
+  background: linear-gradient(155deg, rgba(153, 27, 27, 0.97), rgba(30, 27, 75, 0.97));
+  border-color: #f87171;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 65px rgba(239, 68, 68, 0.55);
+}
+.rule-announce-card.peace {
+  background: linear-gradient(155deg, rgba(6, 95, 70, 0.97), rgba(15, 23, 42, 0.97));
+  border-color: #34d399;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 65px rgba(16, 185, 129, 0.5);
+}
+.rule-announce-kicker {
+  display: inline-block; padding: 0.35rem 1.1rem; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38); border: 1.5px solid rgba(255, 255, 255, 0.32);
+  color: #fef08a; font-size: 1rem; font-weight: 900; letter-spacing: 0.06em;
+}
+.rule-announce-icon { font-size: 4.2rem; margin: 0.4rem 0 0.1rem; line-height: 1; }
+.rule-announce-title { font-size: 2.35rem; font-weight: 900; color: #fff; margin: 0.2rem 0 0.45rem; line-height: 1.15; }
+.rule-announce-desc { font-size: 1.2rem; color: rgba(255, 255, 255, 0.9); margin: 0 0 0.85rem; line-height: 1.35; }
+.rule-announce-foot { font-size: 1rem; font-weight: 800; color: #fde047; margin-bottom: 0.75rem; }
+.rule-announce-bar {
+  width: 100%; height: 9px; border-radius: 99px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+}
+.rule-announce-bar-fill {
+  height: 100%; width: 100%; background: linear-gradient(90deg, #facc15, #f97316);
+  transform-origin: left center;
+}
+@keyframes ruleBarShrink {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
 
 .pir-side-panel {
   padding: 0.85rem 1rem; border-radius: 1.15rem;

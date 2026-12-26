@@ -554,13 +554,28 @@ body.draw-wide-mode .m-main { max-width: 100vw; padding: 6px 8px; }
 }
 
 /* Authentic Spanish Deck Cards + Previa Minigames (Mobile) */
-.sp-card { display: inline-block; flex-shrink: 0; border-radius: 10px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+.sp-card { display: inline-block; position: relative; flex-shrink: 0; border-radius: 10px; overflow: hidden; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+.sp-card-real { background: #fffdf5; border: 2px solid #e7d9b8; aspect-ratio: 180 / 280; }
+.sp-card-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-card-corner-badge {
+  position: absolute; top: 3px; right: 3px;
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 1px 4px; border-radius: 5px;
+  background: rgba(255, 253, 245, 0.94); border: 1px solid var(--suit-col, #92400e);
+  color: var(--suit-dark, #1e293b); font-size: 10px; font-weight: 900; line-height: 1;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+}
 .sp-card-svg { display: block; width: 100%; height: auto; }
-.sp-size-xs { width: 46px; }
-.sp-size-sm { width: 78px; }
-.sp-size-md { width: 122px; }
-.sp-size-lg { width: 152px; }
+.sp-size-xs { width: 48px; }
+.sp-size-sm { width: 82px; }
+.sp-size-md { width: 126px; }
+.sp-size-lg { width: 158px; }
 .sp-suit-svg { display: inline-block; vertical-align: middle; }
+.rule-flash-pop { animation: ruleMobilePulse 0.65s ease 3; }
+@keyframes ruleMobilePulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+  50% { transform: scale(1.03); box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.55); }
+}
 
 .yn-m-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .yn-m-btn {

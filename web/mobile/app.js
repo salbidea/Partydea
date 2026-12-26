@@ -438,6 +438,7 @@
     $("btn-rule-cancel-pick").onclick = () => ov.classList.add("hidden");
   }
 
+  let lastRuleAnnounceId = 0;
   function renderRuleState(st) {
     lastRuleState = st;
     const bar = $("m-rule-bar");
@@ -452,6 +453,15 @@
       bar.classList.add("hidden");
       if (ov) ov.classList.add("hidden");
       return;
+    }
+
+    if (st.announceId && st.announceId !== lastRuleAnnounceId && st.kind !== "cooldown") {
+      lastRuleAnnounceId = st.announceId;
+      vibrate([80, 50, 120]);
+      playMobileSound("tap");
+      bar.classList.remove("rule-flash-pop");
+      void bar.offsetWidth;
+      bar.classList.add("rule-flash-pop");
     }
 
     bar.classList.remove("hidden", "police", "peace");
@@ -2140,17 +2150,9 @@
           <div style="font-size:50px;">🍻</div>
           <h3>${esc(st.title)}</h3>
           <p class="small">${esc(st.subtitle || "")}</p>
-          <button id="btn-drink-go" class="m-btn primary lg" ${st.disabled ? "disabled" : ""}>${esc(st.buttonLabel || "🍺 Beber")}</button>
+          <p class="small" style="opacity:0.75;margin-top:8px;">👑 El Admin pasará a la siguiente cuando toque.</p>
         </div>
       `;
-      const b = $("btn-drink-go");
-      if (b && !st.disabled) {
-        b.onclick = () => {
-          playMobileSound("tap");
-          vibrate(45);
-          sendAction("drink_sip");
-        };
-      }
     }
   }
 

@@ -145,40 +145,18 @@
 
   function renderCard(card, opts = {}) {
     if (!card) return renderBack(opts);
+    const o = typeof opts === "string" ? { size: opts } : (opts || {});
     const suit = getSuitMeta(card.suit);
     const val = Number(card.value) || 1;
-    const size = opts.size || "md"; // xs, sm, md, lg
-    const extraCls = opts.className || "";
-
-    let centerContent = "";
-    if (val >= 10) {
-      centerContent = courtIllustrationSvg(val, suit);
-    } else {
-      const pips = PIP_LAYOUTS[val] || PIP_LAYOUTS[1];
-      centerContent = pips
-        .map(([cx, cy, sc]) => `<g transform="translate(${cx - 20 * sc}, ${cy - 20 * sc}) scale(${sc})">${suitGlyphInner(suit.id)}</g>`)
-        .join("");
-      if (val === 1) {
-        centerContent = `
-          <circle cx="60" cy="90" r="42" fill="${suit.tint}" stroke="${suit.color}" stroke-width="1.6" stroke-dasharray="4 3"/>
-          ${centerContent}
-        `;
-      }
-    }
+    const size = o.size || "md"; // xs, sm, md, lg
+    const extraCls = o.className || "";
+    const imgSrc = `/tv/assets/cards/${suit.id}_${val}.jpg`;
+    const alt = `${VALUE_NAMES[val] || val} de ${suit.name}`;
 
     return `
-      <div class="sp-card sp-size-${size} ${extraCls}" data-suit="${suit.id}" data-val="${val}">
-        <svg viewBox="0 0 120 180" class="sp-card-svg" role="img" aria-label="${VALUE_NAMES[val] || val} de ${suit.name}">
-          <rect x="2" y="2" width="116" height="176" rx="11" fill="#fffdf5" stroke="#d6c5a3" stroke-width="2.4"/>
-          ${pintaFrameSvg(suit)}
-          <text x="19" y="29" font-size="16" font-weight="900" fill="${suit.dark}" font-family="Georgia, serif">${val}</text>
-          <g transform="translate(88, 15) scale(0.4)">${suitGlyphInner(suit.id)}</g>
-          ${centerContent}
-          <g transform="rotate(180 60 90)">
-            <text x="19" y="29" font-size="16" font-weight="900" fill="${suit.dark}" font-family="Georgia, serif">${val}</text>
-            <g transform="translate(88, 15) scale(0.4)">${suitGlyphInner(suit.id)}</g>
-          </g>
-        </svg>
+      <div class="sp-card sp-card-real sp-size-${size} ${extraCls}" data-suit="${suit.id}" data-val="${val}" style="--suit-col:${suit.color};--suit-dark:${suit.dark};">
+        <img class="sp-card-img" src="${imgSrc}" alt="${alt}" draggable="false" loading="eager" />
+        <span class="sp-card-corner-badge" aria-hidden="true">${val} ${renderSuitSvg(suit.id, 13)}</span>
       </div>
     `;
   }

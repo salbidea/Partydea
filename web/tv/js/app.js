@@ -2394,7 +2394,9 @@
         policeId: null,
         endsAt: Date.now() + COOLDOWN_MS,
       };
+      this.ruleState.announceId = Date.now();
       this._updateRuleBanner();
+      this._showBigRuleAnnounce(this.ruleState);
       this._broadcastRuleState();
       if (this.ruleTickInterval) clearInterval(this.ruleTickInterval);
       this.ruleTickInterval = setInterval(() => this._updateRuleBanner(), 1000);
@@ -2414,7 +2416,62 @@
       if (this.ruleTrialActive) this.closeRuleTrial(false);
       const banner = document.getElementById("previa-rule-banner");
       if (banner) banner.classList.add("hidden");
+      const ann = document.getElementById("previa-rule-announce");
+      if (ann) ann.classList.add("hidden");
+      if (this.ruleAnnounceTimer) { clearTimeout(this.ruleAnnounceTimer); this.ruleAnnounceTimer = null; }
       this._broadcastRuleState();
+    }
+
+    _showBigRuleAnnounce(st) {
+      const wrap = document.getElementById("previa-rule-announce");
+      const card = document.getElementById("rule-announce-card");
+      if (!wrap || !card || !st || !st.rule) return;
+      if (this.ruleAnnounceTimer) { clearTimeout(this.ruleAnnounceTimer); this.ruleAnnounceTimer = null; }
+
+      card.classList.remove("peace", "police", "universal");
+      const kicker = document.getElementById("rule-announce-kicker");
+      const icon = document.getElementById("rule-announce-icon");
+      const title = document.getElementById("rule-announce-title");
+      const desc = document.getElementById("rule-announce-desc");
+      const foot = document.getElementById("rule-announce-foot");
+      const fill = document.getElementById("rule-announce-bar-fill");
+
+      if (st.kind === "peace") {
+        card.classList.add("peace");
+        if (kicker) kicker.textContent = "🕊️ ¡CAMBIO DE NORMA · DESCANSO!";
+        if (icon) icon.textContent = "🕊️";
+        if (title) title.textContent = st.rule.title;
+        if (desc) desc.textContent = st.rule.desc || "Nadie vigila durante los próximos 5 minutos.";
+        if (foot) foot.textContent = "⏱ 5 minutos de tregua total";
+      } else if (st.kind === "police") {
+        card.classList.add("police");
+        if (kicker) kicker.textContent = "🚨 ¡NUEVA REGLA SECRETA CON POLICÍA!";
+        if (icon) icon.textContent = "👮";
+        if (title) title.textContent = st.rule.title;
+        if (desc) desc.textContent = "Uno de vosotros acaba de recibir la placa secreta de Policía en su móvil y puede chivarse si alguien incumple la norma.";
+        if (foot) foot.textContent = "⏱ Vigente durante 5 minutos · ¡Cuidado con lo que haces!";
+      } else {
+        card.classList.add("universal");
+        if (kicker) kicker.textContent = "📜 ¡NUEVA NORMA GLOBAL EN LA SALA!";
+        if (icon) icon.textContent = "📜";
+        if (title) title.textContent = st.rule.title;
+        if (desc) desc.textContent = st.rule.desc || "Si alguien la incumple, avisad en voz alta al Admin para abrir juicio.";
+        if (foot) foot.textContent = "⏱ Vigente durante 5 minutos para TODOS";
+      }
+
+      wrap.classList.remove("hidden");
+      if (fill) {
+        fill.style.animation = "none";
+        void fill.offsetWidth;
+        fill.style.animation = "ruleBarShrink 5s linear forwards";
+      }
+      if (window.PartyAudio) window.PartyAudio.playModeTransition();
+      if (window.PartyFX) window.PartyFX.burst(34, 0.5, 0.35);
+
+      this.ruleAnnounceTimer = setTimeout(() => {
+        wrap.classList.add("hidden");
+        this.ruleAnnounceTimer = null;
+      }, 5000);
     }
 
     rollNextSecretRule() {
@@ -2456,7 +2513,9 @@
         };
       }
 
+      this.ruleState.announceId = Date.now();
       this._updateRuleBanner();
+      this._showBigRuleAnnounce(this.ruleState);
       this._broadcastRuleState();
 
       this.ruleCycleTimer = setTimeout(() => {
@@ -2537,6 +2596,7 @@
           type: "rule_state",
           active: true,
           kind: st.kind,
+          announceId: st.announceId || 0,
           title: st.rule.title,
           desc: st.rule.desc,
           isPolice,
