@@ -881,6 +881,19 @@
       document.getElementById("game-top-icon").textContent = meta.icon;
       document.getElementById("game-top-title").textContent = meta.name;
 
+      if (window.PartyAudio) {
+        let baseAudio = "menu";
+        if (gameId === "popurri" || gameId === "drink") {
+          baseAudio = "popurri";
+        } else if (gameId === "drink_bicho" || gameId === "drink_piramide" || gameId === "drink_horses") {
+          baseAudio = "previa_cards";
+        } else if (meta && meta.isPrevia) {
+          baseAudio = "previa";
+        }
+        window.PartyAudio.setBaseMusicMode(baseAudio);
+        window.PartyAudio.setMusicMode("lobby");
+      }
+
       if (gameId === "buzz") {
         this.state.buzzMode = configValue || "mix";
         this.state.buzzLength = lobbyOpts.buzzLength || "short";
@@ -995,7 +1008,10 @@
       this.active = false;
       this.phase = "IDLE";
       this.state = {};
-      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      if (window.PartyAudio) {
+        window.PartyAudio.setBaseMusicMode(this.host && this.host.inPreviaContext ? "previa" : "menu");
+        window.PartyAudio.setMusicMode("lobby");
+      }
       if (notifyMobiles) this.host.broadcastMobileState({ view: "lobby" });
     }
 

@@ -1,10 +1,13 @@
 /**
- * ¡PARTYDEA! PS2 Game-Show Broadcast Audio Engine v2.0
- * - Plays REAL uploaded studio tracks:
- *     * Menu / Lobby / Podium / Transitions: /tv/assets/audio/menu-theme.mp3 (Big-band PS2 Buzz groove)
- *     * Questions / Tension / Countdown / Bomb / Voting: /tv/assets/audio/tension-loop.wav (speeds up at <=5s!)
- * - Smooth crossfade between tracks + automatic WebAudio synth fallback if offline/blocked
- * - Rich PS2 Studio SFX: Brass fanfare, Crowd applause, Buzz horn, Cow moo (Mente Vacuna), Spy reveal & Assassin sting (Código Secreto)
+ * ¡PARTYDEA! PS2 Game-Show Broadcast Audio Engine v2.2
+ * - Multi-category alternating playlists (shuffle-bag without consecutive repeats):
+ *     * "menu"         : Menú principal, lobbies normales y juegos normales (alterna 3 temas)
+ *     * "previa"       : Zona Previa (menú cerveza, lobbies previa y juegos de previa no-cartas)
+ *     * "previa_cards" : Juegos de cartas de Previa seleccionados normal (La Pirámide, El Bicho) -> Jazz
+ *     * "popurri"      : Popurrí normal y Popurrí Borracho -> Pista frenética de 1 min
+ *     * "tension"      : Preguntas, cuenta atrás, bomba, juicios y noche (acelera en <=5s)
+ * - Lightweight 2-deck crossfade (loads only active track to keep Android TV RAM low)
+ * - Rich PS2 Studio SFX: Brass fanfare, Crowd applause, Buzz horn, Cow moo, Spy stings, etc.
  */
 (function () {
   class PartyAudio {
@@ -14,14 +17,41 @@
       this.sfxVol = 0.9;
       this.musicVol = 0.55;
       this.musicEnabled = true;
+      this.baseMusicMode = "menu"; // 'menu' | 'previa' | 'previa_cards' | 'popurri'
       this.musicMode = "lobby"; // 'off' | 'lobby' | 'quiz' | 'quiz_fast' | 'bomb' | 'night' | 'tension'
       this.unlocked = false;
 
-      // Real HTML5 studio audio tracks
-      this.tracks = {
-        menu: this._makeAudio("/tv/assets/audio/menu-theme.mp3"),
-        tension: this._makeAudio("/tv/assets/audio/tension-loop.wav"),
+      // Multi-track playlists per category (add more files here to alternate automatically)
+      this.playlists = {
+        menu: [
+          "/tv/assets/audio/menu-theme.mp3",
+          "/tv/assets/audio/menu-retro-vibes.mp3",
+          "/tv/assets/audio/menu-playful-flute.mp3",
+        ],
+        previa: [
+          "/tv/assets/audio/previa-house-sax.mp3",
+        ],
+        previa_cards: [
+          "/tv/assets/audio/previa-cards-jazz.mp3",
+        ],
+        popurri: [
+          "/tv/assets/audio/popurri-frenetica.mp3",
+        ],
+        tension: [
+          "/tv/assets/audio/tension-loop.mp3",
+        ],
       };
+
+      this._queues = {};
+      this._lastPlayed = {};
+      this._catState = {};
+      Object.keys(this.playlists).forEach((k) => {
+        this._catState[k] = { src: "", time: 0, playStartedAt: 0, accumulatedMs: 0, errCount: 0 };
+      });
+
+      // Only 2 reusable HTML5 audio decks (keeps Android TV RAM low regardless of playlist count)
+      this.decks = [this._makeDeck(0), this._makeDeck(1)];
+      this.activeDeckIdx = 0;
       this.activeTrackKey = null;
       this.fadeTimer = null;
 
@@ -36,14 +66,136 @@
       window.addEventListener("pointerdown", unlockOnce, { passive: true });
     }
 
-    _makeAudio(src) {
+    _makeDeck(slotIdx) {
       const a = new Audio();
-      a.src = src;
-      a.loop = true;
-      a.preload = "auto";
+      a.preload = "none";
       a.volume = 0;
       a.crossOrigin = "anonymous";
+      a.addEventListener("ended", () => {
+        if (this.activeDeckIdx !== slotIdx || !this.activeTrackKey || !this.musicEnabled || this.musicMode === "off") return;
+        const cat = this.activeTrackKey;
+        const list = this.playlists[cat] || [];
+        if (list.length > 1) {
+          this._loadTrackOnDeck(a, cat, true, true);
+        }
+      });
+      a.addEventListener("error", () => {
+        if (this.activeDeckIdx !== slotIdx || !this.activeTrackKey || !this.musicEnabled) return;
+        const cat = this.activeTrackKey;
+        const st = this._catState[cat];
+        const list = this.playlists[cat] || [];
+        if (!st || list.length <= 1) return;
+        st.errCount = (st.errCount || 0) + 1;
+        if (st.errCount <= list.length) {
+          this._loadTrackOnDeck(a, cat, true, true);
+        }
+      });
       return a;
+    }
+
+    _nextTrackUrl(cat) {
+      const list = this.playlists[cat] || [];
+      if (!list.length) return "";
+      if (list.length === 1) return list[0];
+
+      if (!this._queues[cat] || !this._queues[cat].length) {
+        const bag = list.slice();
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = bag[i];
+          bag[i] = bag[j];
+          bag[j] = tmp;
+        }
+        if (bag.length > 1 && bag[0] === this._lastPlayed[cat]) {
+          bag.push(bag.shift());
+        }
+        this._queues[cat] = bag;
+      }
+      const next = this._queues[cat].shift();
+      this._lastPlayed[cat] = next;
+      return next;
+    }
+
+    _volumeScaleFor(cat, mode) {
+      if (cat === "tension") return mode === "night" ? 0.55 : 0.9;
+      if (cat === "popurri") return 0.88;
+      if (cat === "previa_cards") return 0.78;
+      if (cat === "previa") return 0.82;
+      return 0.85;
+    }
+
+    _playbackRateFor(cat, mode) {
+      if (cat === "tension") {
+        return mode === "quiz_fast" ? 1.18 : mode === "bomb" ? 1.24 : mode === "night" ? 0.85 : 1.0;
+      }
+      if (cat === "popurri") {
+        return mode === "bomb" ? 1.15 : mode === "quiz_fast" ? 1.1 : 1.0;
+      }
+      return 1.0;
+    }
+
+    _saveCatProgress(cat, deck) {
+      const st = this._catState[cat];
+      if (!st) return;
+      if (st.playStartedAt) {
+        st.accumulatedMs += Math.max(0, Date.now() - st.playStartedAt);
+        st.playStartedAt = 0;
+      }
+      if (deck && !deck.ended && Number.isFinite(deck.currentTime)) {
+        st.time = deck.currentTime;
+      } else if (deck && deck.ended) {
+        st.time = 0;
+      }
+    }
+
+    _loadTrackOnDeck(deck, cat, forceNext, autoPlay) {
+      const st = this._catState[cat] || (this._catState[cat] = { src: "", time: 0, playStartedAt: 0, accumulatedMs: 0, errCount: 0 });
+      const list = this.playlists[cat] || [];
+      if (!list.length || !deck) return;
+
+      let url = st.src;
+      let startAt = st.time || 0;
+      if (forceNext || !url || !list.includes(url)) {
+        url = this._nextTrackUrl(cat);
+        startAt = 0;
+        st.accumulatedMs = 0;
+        st.time = 0;
+        st.errCount = 0;
+      }
+
+      deck.loop = list.length <= 1;
+      const currentAttr = deck.getAttribute("data-track-src") || "";
+      if (currentAttr !== url) {
+        st.src = url;
+        deck.setAttribute("data-track-src", url);
+        deck.src = url;
+        deck.load();
+        if (startAt > 0.5) {
+          const seekOnce = () => {
+            try {
+              if (deck.getAttribute("data-track-src") === url && startAt < (deck.duration || Infinity) - 1) {
+                deck.currentTime = startAt;
+              }
+            } catch (_) {}
+          };
+          deck.addEventListener("loadedmetadata", seekOnce, { once: true });
+        }
+      } else {
+        st.src = url;
+        if (forceNext || startAt === 0) {
+          try { deck.currentTime = 0; } catch (_) {}
+        }
+      }
+
+      st.playStartedAt = Date.now();
+      deck.playbackRate = this._playbackRateFor(cat, this.musicMode);
+
+      if (autoPlay) {
+        const targetVol = this._targetMusicVol();
+        const scale = this._volumeScaleFor(cat, this.musicMode);
+        deck.volume = Math.max(0, Math.min(1, targetVol * scale));
+        deck.play().catch(() => {});
+      }
     }
 
     ensureContext() {
@@ -82,6 +234,15 @@
       }
     }
 
+    setBaseMusicMode(base) {
+      const valid = this.playlists[base] ? base : "menu";
+      if (this.baseMusicMode === valid) return;
+      this.baseMusicMode = valid;
+      if (this.musicEnabled && this.musicMode !== "off" && this._targetMusicVol() > 0.005) {
+        this._applyMusicTrack();
+      }
+    }
+
     setMusicMode(mode) {
       const next = mode || "lobby";
       const prev = this.musicMode;
@@ -96,10 +257,14 @@
     }
 
     _trackKeyForMode(mode) {
+      // Popurrí (normal & borracho) uses the frantic 1-min track throughout
+      if (this.baseMusicMode === "popurri") {
+        return "popurri";
+      }
       if (mode === "quiz" || mode === "quiz_fast" || mode === "bomb" || mode === "tension" || mode === "night") {
         return "tension";
       }
-      return "menu";
+      return this.playlists[this.baseMusicMode] ? this.baseMusicMode : "menu";
     }
 
     _applyMusicTrack() {
@@ -110,63 +275,78 @@
       }
 
       const wantKey = this._trackKeyForMode(this.musicMode);
-      const wantAudio = this.tracks[wantKey];
-      const otherKey = wantKey === "menu" ? "tension" : "menu";
-      const otherAudio = this.tracks[otherKey];
-
-      // Dynamic tempo boost on tension/countdown/bomb!
-      if (wantKey === "tension") {
-        wantAudio.playbackRate =
-          this.musicMode === "quiz_fast" ? 1.18 : this.musicMode === "bomb" ? 1.24 : this.musicMode === "night" ? 0.85 : 1.0;
-        // Start from beginning whenever entering a new tension phase so the chime rhythm feels crisp
-        if (this.activeTrackKey !== "tension") {
-          try { wantAudio.currentTime = 0; } catch (_) {}
-        }
-      } else {
-        wantAudio.playbackRate = 1.0;
-      }
-
       const prevKey = this.activeTrackKey;
-      this.activeTrackKey = wantKey;
+      const curDeck = this.decks[this.activeDeckIdx];
+      const otherDeckIdx = 1 - this.activeDeckIdx;
+      const otherDeck = this.decks[otherDeckIdx];
+      const finalVol = Math.max(0, Math.min(1, targetVol * this._volumeScaleFor(wantKey, this.musicMode)));
 
-      // Ensure desired track is playing
-      if (wantAudio.paused) {
-        wantAudio.play().catch(() => {
-          // Will start on next remote key press if autoplay was blocked
-        });
-      }
-
-      // Smooth crossfade (350ms)
-      if (this.fadeTimer) clearInterval(this.fadeTimer);
-      const wantScale = wantKey === "tension" ? (this.musicMode === "night" ? 0.55 : 0.9) : 0.85;
-      const finalVol = Math.max(0, Math.min(1, targetVol * wantScale));
-
-      if (prevKey === wantKey) {
-        wantAudio.volume = finalVol;
-        if (!otherAudio.paused) {
-          otherAudio.volume = 0;
-          otherAudio.pause();
+      // Already on the exact same category: keep playing smoothly and just update volume/speed
+      if (prevKey === wantKey && curDeck) {
+        const st = this._catState[wantKey];
+        if (!st || !st.src || curDeck.ended) {
+          this._loadTrackOnDeck(curDeck, wantKey, true, false);
+        }
+        curDeck.playbackRate = this._playbackRateFor(wantKey, this.musicMode);
+        if (curDeck.paused) {
+          curDeck.play().catch(() => {});
+        }
+        curDeck.volume = finalVol;
+        if (!otherDeck.paused) {
+          otherDeck.volume = 0;
+          otherDeck.pause();
         }
         return;
       }
 
+      // Switching to a different category -> crossfade onto the other deck
+      if (prevKey && curDeck) {
+        this._saveCatProgress(prevKey, curDeck);
+      }
+
+      const wantList = this.playlists[wantKey] || [];
+      const st = this._catState[wantKey] || { src: "", time: 0, accumulatedMs: 0 };
+      let forceNext = false;
+      if (wantKey === "tension") {
+        forceNext = true; // Fresh start / next tension track each round
+      } else if (!st.src) {
+        forceNext = true;
+      } else if (wantList.length > 1 && st.accumulatedMs >= 45000) {
+        forceNext = true; // Alternate after >=45s of accumulated play
+      }
+
+      this.activeDeckIdx = otherDeckIdx;
+      this.activeTrackKey = wantKey;
+
+      const wantDeck = this.decks[this.activeDeckIdx];
+      const fadeOutDeck = curDeck;
+
+      this._loadTrackOnDeck(wantDeck, wantKey, forceNext, false);
+      wantDeck.volume = 0;
+      wantDeck.play().catch(() => {
+        // Will start on next remote key press if autoplay was blocked
+      });
+
+      // Smooth crossfade (350ms)
+      if (this.fadeTimer) clearInterval(this.fadeTimer);
       let step = 0;
       const steps = 10;
-      const startOtherVol = otherAudio.volume;
-      const startWantVol = wantAudio.volume;
+      const startOtherVol = fadeOutDeck ? fadeOutDeck.volume : 0;
       this.fadeTimer = setInterval(() => {
         step++;
         const t = step / steps;
         try {
-          wantAudio.volume = Math.max(0, Math.min(1, startWantVol + (finalVol - startWantVol) * t));
-          otherAudio.volume = Math.max(0, Math.min(1, startOtherVol * (1 - t)));
+          wantDeck.volume = Math.max(0, Math.min(1, finalVol * t));
+          if (fadeOutDeck) fadeOutDeck.volume = Math.max(0, Math.min(1, startOtherVol * (1 - t)));
         } catch (_) {}
         if (step >= steps) {
           clearInterval(this.fadeTimer);
           this.fadeTimer = null;
           try {
-            otherAudio.volume = 0;
-            otherAudio.pause();
+            if (fadeOutDeck) {
+              fadeOutDeck.volume = 0;
+              fadeOutDeck.pause();
+            }
           } catch (_) {}
         }
       }, 35);
@@ -181,8 +361,11 @@
         clearInterval(this.fadeTimer);
         this.fadeTimer = null;
       }
+      if (this.activeTrackKey) {
+        this._saveCatProgress(this.activeTrackKey, this.decks[this.activeDeckIdx]);
+      }
       this.activeTrackKey = null;
-      Object.values(this.tracks).forEach((a) => {
+      this.decks.forEach((a) => {
         try {
           a.volume = 0;
           a.pause();
@@ -344,6 +527,15 @@
 
     playRoundIntro() {
       this.playModeTransition();
+    }
+
+    playModeIntro() {
+      this.playModeTransition();
+    }
+
+    playPop() {
+      this._tone(420, 0.06, "sine", 0.24, 0, 880);
+      this._tone(880, 0.04, "triangle", 0.14, 0.03, 1220);
     }
 
     playCardFlip() {

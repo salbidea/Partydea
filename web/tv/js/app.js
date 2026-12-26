@@ -725,6 +725,7 @@
       }
 
       if (screenName !== "game" && window.PartyAudio) {
+        window.PartyAudio.setBaseMusicMode(isPreviaCtx ? "previa" : "menu");
         window.PartyAudio.setMusicMode("lobby");
       }
       if (screenName !== "game" && window.PartyFX) {
