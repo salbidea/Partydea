@@ -352,11 +352,8 @@ class PartyServer(
                 tvClients[client.id] = client
             } else {
                 mobileClients[client.id] = client
-                try {
-                    // Mobiles ping every 3.5s; close silent/dropped sockets after 12s so player becomes offline
-                    client.sock.soTimeout = 12000
-                } catch (_: Exception) {
-                }
+                // Mobiles ping every 3.5s; close silent/dropped sockets after 12s so player becomes offline
+                client.setIdleTimeout(12000)
             }
             client.sendJson(JSONObject().apply {
                 put("type", "welcome")
@@ -538,6 +535,13 @@ class PartyServer(
                 } catch (_: Exception) {
                     alive = false
                 }
+            }
+        }
+
+        fun setIdleTimeout(ms: Int) {
+            try {
+                sock.soTimeout = ms
+            } catch (_: Exception) {
             }
         }
 
