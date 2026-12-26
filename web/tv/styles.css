@@ -1791,8 +1791,9 @@ body.beer-theme .focusable:focus {
 .felt-footer-actions {
   display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: flex-end;
 }
-.felt-shell .felt-table-wrap {
-  height: 61vh; min-height: 24.5rem;
+.felt-shell .felt-table-wrap,
+.felt-shell .bomba-ring-arena {
+  height: 60vh; min-height: 23.5rem;
 }
 .pir-challenge-overlay-box {
   padding: 0.7rem 1.05rem; border-radius: 1.15rem;

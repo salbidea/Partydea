@@ -681,11 +681,15 @@
     }
 
     /** Computes clean perimeter seat coordinates (x%, y%) around a green felt table / ring arena */
-    _calcPerimeterSeats(count, rx = 42, ry = 39) {
-      if (count <= 1) return [{ x: 50, y: 87 }];
-      if (count === 2) return [{ x: 50, y: 87 }, { x: 50, y: 13 }];
-      if (count === 3) return [{ x: 50, y: 87 }, { x: 11, y: 28 }, { x: 89, y: 28 }];
-      if (count === 4) return [{ x: 50, y: 87 }, { x: 10, y: 50 }, { x: 50, y: 13 }, { x: 90, y: 50 }];
+    _calcPerimeterSeats(count, rx = 42, ry = 37) {
+      const topY = Math.max(11, 50 - ry);
+      const botY = Math.min(89, 50 + ry);
+      const leftX = Math.max(9, 50 - rx);
+      const rightX = Math.min(91, 50 + rx);
+      if (count <= 1) return [{ x: 50, y: botY }];
+      if (count === 2) return [{ x: 50, y: botY }, { x: 50, y: topY }];
+      if (count === 3) return [{ x: 50, y: botY }, { x: leftX, y: Math.max(20, 50 - Math.round(ry * 0.55)) }, { x: rightX, y: Math.max(20, 50 - Math.round(ry * 0.55)) }];
+      if (count === 4) return [{ x: 50, y: botY }, { x: leftX, y: 50 }, { x: 50, y: topY }, { x: rightX, y: 50 }];
       const out = [];
       for (let i = 0; i < count; i++) {
         // Start at bottom (90 deg = PI/2) and go clockwise
@@ -7026,30 +7030,34 @@
       const deckApi = window.SpanishDeck;
       this.setRoundBadge(`Popurrí Borracho ${this.round}/${this.maxRounds} · Mayor o Menor`);
       this.stageEl.innerHTML = `
-        <div class="felt-table-wrap" id="hl-felt">
-          <div class="felt-hud-top">🃏 MAYOR O MENOR · BARAJA ESPAÑOLA (1–12) · BOTE ACUMULATIVO</div>
-          ${order.map((p, i) => `
-            <div class="felt-seat" id="hl-seat-${p.id}" style="left:${seats[i].x}%;top:${seats[i].y}%;--pcol:${p.color};">
-              <div class="felt-nameplate">
-                <span>${p.avatar} ${escapeHtml(p.name)}</span>
-                <span class="felt-sip-pill" id="hl-sips-${p.id}">🍺 ${p.sips || 0}</span>
+        <div class="felt-shell">
+          <div class="felt-header-bar">🃏 MAYOR O MENOR · BARAJA ESPAÑOLA (1–12) · BOTE ACUMULATIVO</div>
+          <div class="felt-table-wrap" id="hl-felt">
+            ${order.map((p, i) => `
+              <div class="felt-seat" id="hl-seat-${p.id}" style="left:${seats[i].x}%;top:${seats[i].y}%;--pcol:${p.color};">
+                <div class="felt-nameplate">
+                  <span>${p.avatar} ${escapeHtml(p.name)}</span>
+                  <span class="felt-sip-pill" id="hl-sips-${p.id}">🍺 ${p.sips || 0}</span>
+                </div>
+                <div class="felt-status-bubble" id="hl-st-${p.id}" style="display:none;"></div>
               </div>
-              <div class="felt-status-bubble" id="hl-st-${p.id}" style="display:none;"></div>
-            </div>
-          `).join("")}
-          <div class="felt-center">
-            <div style="display:flex;align-items:center;justify-content:center;gap:1.1rem;">
-              <div id="hl-deck-slot">${deckApi ? deckApi.renderBack({ size: "sm", label: "MAZO" }) : ""}</div>
-              <div id="hl-card-slot"></div>
-              <div class="hl-pot-box" style="min-width:9.5rem;padding:0.55rem 0.9rem;">
-                <div class="small-muted">SI FALLAS</div>
-                <div class="hl-pot-num" id="hl-pot-val" style="font-size:2rem;">2 🍺</div>
-                <div class="small-muted" id="hl-streak-val">Racha: 0</div>
+            `).join("")}
+            <div class="felt-center">
+              <div style="display:flex;align-items:center;justify-content:center;gap:1.1rem;">
+                <div id="hl-deck-slot">${deckApi ? deckApi.renderBack({ size: "sm", label: "MAZO" }) : ""}</div>
+                <div id="hl-card-slot"></div>
+                <div class="hl-pot-box" style="min-width:9.5rem;padding:0.55rem 0.9rem;">
+                  <div class="small-muted">SI FALLAS</div>
+                  <div class="hl-pot-num" id="hl-pot-val" style="font-size:2rem;">2 🍺</div>
+                  <div class="small-muted" id="hl-streak-val">Racha: 0</div>
+                </div>
               </div>
             </div>
-            <div class="felt-center-banner" id="hl-log-box"></div>
           </div>
-          <div class="felt-actions-bar" id="hl-actions"></div>
+          <div class="felt-footer-bar">
+            <div class="felt-footer-log" id="hl-log-box"></div>
+            <div class="felt-footer-actions" id="hl-actions"></div>
+          </div>
         </div>
       `;
     }
@@ -7219,43 +7227,47 @@
       this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🎲 Quinito` : `🎲 Quinito · Ronda ${this.round}/${this.maxRounds}`);
 
       this.stageEl.innerHTML = `
-        <div class="felt-table-wrap" id="quinito-felt">
-          <div class="felt-hud-top">🎲 QUINITO · ${modeLbl}</div>
-          ${q.order.map((p, i) => `
-            <div class="felt-seat" id="q-seat-${p.id}" style="left:${q.seats[i].x}%;top:${q.seats[i].y}%;--pcol:${p.color};">
-              <div class="felt-nameplate">
-                <span>${p.avatar} ${escapeHtml(p.name)}</span>
-                <span class="felt-sip-pill" id="q-sips-${p.id}">🍺 ${p.sips || 0}</span>
+        <div class="felt-shell">
+          <div class="felt-header-bar">🎲 QUINITO · ${modeLbl}</div>
+          <div class="felt-table-wrap" id="quinito-felt">
+            ${q.order.map((p, i) => `
+              <div class="felt-seat" id="q-seat-${p.id}" style="left:${q.seats[i].x}%;top:${q.seats[i].y}%;--pcol:${p.color};">
+                <div class="felt-nameplate">
+                  <span>${p.avatar} ${escapeHtml(p.name)}</span>
+                  <span class="felt-sip-pill" id="q-sips-${p.id}">🍺 ${p.sips || 0}</span>
+                </div>
+                <div class="felt-status-bubble" id="q-st-${p.id}" style="display:none;"></div>
               </div>
-              <div class="felt-status-bubble" id="q-st-${p.id}" style="display:none;"></div>
+            `).join("")}
+            <div class="quinito-flying-cup" id="quinito-flying-cup" style="left:${q.seats[0].x}%;top:${Math.max(24, q.seats[0].y - 11)}%;">
+              <span class="qfc-ico">🥤</span>
+              <span class="qfc-lbl" id="q-cup-lbl">🎲🎲</span>
             </div>
-          `).join("")}
-          <div class="quinito-flying-cup" id="quinito-flying-cup" style="left:${q.seats[0].x}%;top:${Math.max(24, q.seats[0].y - 11)}%;">
-            <span class="qfc-ico">🥤</span>
-            <span class="qfc-lbl" id="q-cup-lbl">🎲🎲</span>
-          </div>
-          <div class="felt-center">
-            <div class="quinito-cup-box" style="min-width:18rem;padding:0.65rem 1.25rem;">
-              <div class="q-table-cup-stage">
-                <div class="q-die-slot secret" id="q-die-left">
-                  <span class="q-die-face">❓</span>
-                  <span class="q-die-tag">IZQ</span>
+            <div class="felt-center">
+              <div class="quinito-cup-box" style="min-width:18rem;padding:0.6rem 1.2rem;">
+                <div class="q-table-cup-stage">
+                  <div class="q-die-slot secret" id="q-die-left">
+                    <span class="q-die-face">❓</span>
+                    <span class="q-die-tag">IZQ</span>
+                  </div>
+                  <div class="q-die-slot secret" id="q-die-right">
+                    <span class="q-die-face">❓</span>
+                    <span class="q-die-tag">DRCH</span>
+                  </div>
+                  <div class="q-cup-lid state-cover-both" id="q-cup-lid">
+                    <span style="font-size:1.55rem;line-height:1;">🥤</span>
+                    <span id="q-lid-txt">CUBILETE</span>
+                  </div>
                 </div>
-                <div class="q-die-slot secret" id="q-die-right">
-                  <span class="q-die-face">❓</span>
-                  <span class="q-die-tag">DRCH</span>
-                </div>
-                <div class="q-cup-lid state-cover-both" id="q-cup-lid">
-                  <span style="font-size:1.55rem;line-height:1;">🥤</span>
-                  <span id="q-lid-txt">CUBILETE</span>
-                </div>
+                <div class="quinito-declared" id="q-center-declared" style="font-size:1.28rem;margin-top:0.4rem;">Sin jugada aún</div>
+                <div class="small-muted" style="margin-top:0.12rem;">Bote: <strong id="q-center-pot" style="color:#fde047;font-size:1.1rem;">1 🍺</strong></div>
               </div>
-              <div class="quinito-declared" id="q-center-declared" style="font-size:1.3rem;margin-top:0.45rem;">Sin jugada aún</div>
-              <div class="small-muted" style="margin-top:0.15rem;">Bote: <strong id="q-center-pot" style="color:#fde047;font-size:1.12rem;">1 🍺</strong></div>
             </div>
-            <div class="felt-center-banner" id="q-center-log"></div>
           </div>
-          <div class="felt-actions-bar" id="q-actions"></div>
+          <div class="felt-footer-bar">
+            <div class="felt-footer-log" id="q-center-log"></div>
+            <div class="felt-footer-actions" id="q-actions"></div>
+          </div>
         </div>
       `;
     }
@@ -7601,27 +7613,31 @@
       this.setRoundBadge(inPop ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🪲 El Bicho` : `🪲 El Bicho · Ronda ${this.round}/${this.maxRounds}`);
 
       this.stageEl.innerHTML = `
-        <div class="felt-table-wrap" id="bicho-felt">
-          <div class="felt-hud-top">🪲 EL BICHO · AS SOLO VENCE AL REY (12) · SI HAY IGUALES PIERDE EL 11 · REY BLOQUEA</div>
-          ${b.order.map((p, i) => `
-            <div class="felt-seat" id="bicho-seat-${p.id}" style="left:${b.seats[i].x}%;top:${b.seats[i].y}%;--pcol:${p.color};">
-              <div class="felt-nameplate">
-                <span>${p.avatar} ${escapeHtml(p.name)}${i === b.order.length - 1 ? " (Banca)" : ""}</span>
-                <span class="felt-sip-pill" id="bicho-sips-${p.id}">🍺 ${p.sips || 0}</span>
+        <div class="felt-shell">
+          <div class="felt-header-bar">🪲 EL BICHO · AS SOLO VENCE AL REY (12) · SI HAY IGUALES PIERDE EL 11 · REY BLOQUEA</div>
+          <div class="felt-table-wrap" id="bicho-felt">
+            ${b.order.map((p, i) => `
+              <div class="felt-seat" id="bicho-seat-${p.id}" style="left:${b.seats[i].x}%;top:${b.seats[i].y}%;--pcol:${p.color};">
+                <div class="felt-nameplate">
+                  <span>${p.avatar} ${escapeHtml(p.name)}${i === b.order.length - 1 ? " (Banca)" : ""}</span>
+                  <span class="felt-sip-pill" id="bicho-sips-${p.id}">🍺 ${p.sips || 0}</span>
+                </div>
+                <div class="felt-hand" id="bicho-card-${p.id}">
+                  ${deckApi ? deckApi.renderBack({ size: "xs" }) : ""}
+                </div>
+                <div class="felt-status-bubble" id="bicho-st-${p.id}" style="display:none;"></div>
               </div>
-              <div class="felt-hand" id="bicho-card-${p.id}">
-                ${deckApi ? deckApi.renderBack({ size: "xs" }) : ""}
+            `).join("")}
+            <div class="felt-center">
+              <div id="bicho-deck-pile" style="position:relative;">
+                ${deckApi ? deckApi.renderBack({ size: "sm", label: "MAZO" }) : ""}
               </div>
-              <div class="felt-status-bubble" id="bicho-st-${p.id}" style="display:none;"></div>
             </div>
-          `).join("")}
-          <div class="felt-center">
-            <div id="bicho-deck-pile" style="position:relative;">
-              ${deckApi ? deckApi.renderBack({ size: "sm", label: "MAZO" }) : ""}
-            </div>
-            <div class="felt-center-banner" id="bicho-log"></div>
           </div>
-          <div class="felt-actions-bar" id="bicho-actions"></div>
+          <div class="felt-footer-bar">
+            <div class="felt-footer-log" id="bicho-log"></div>
+            <div class="felt-footer-actions" id="bicho-actions"></div>
+          </div>
         </div>
       `;
     }
@@ -8735,15 +8751,15 @@
       const startIdx = Math.floor(Math.random() * players.length);
       const nextIdx = this._pickNextBombaIdx(players.length, startIdx, orderMode);
 
-      // Hidden duration based on advanced range (default 30–60s)
-      const rangeMap = { "15_30": [15, 30], "20_40": [20, 40], "30_60": [30, 60], "45_80": [45, 80], "45_90": [45, 90] };
-      const [minS, maxS] = rangeMap[adv.bombaRange] || [30, 60];
+      // Hidden duration based on advanced range (default 15–35s)
+      const rangeMap = { "10_25": [10, 25], "15_30": [15, 30], "15_35": [15, 35], "20_40": [20, 40], "25_50": [25, 50], "30_60": [30, 60], "45_80": [45, 80], "45_90": [45, 90] };
+      const [minS, maxS] = rangeMap[adv.bombaRange] || [15, 35];
       const durationMs = (minS + Math.floor(Math.random() * (maxS - minS + 1))) * 1000;
       const explodeAt = Date.now() + durationMs;
       const bombaSips = Number(adv.bombaSips) || Number(adv.baseSips) || 3;
 
       this.phase = "BOMBA_LIVE";
-      const seats = this._calcPerimeterSeats(players.length, 41, 36);
+      const seats = this._calcPerimeterSeats(players.length, 40, 33);
       this.state.bomba = {
         players,
         seats,
@@ -8822,33 +8838,37 @@
       const startSeat = bm.seats[bm.holderIdx] || { x: 50, y: 50 };
 
       this.stageEl.innerHTML = `
-        <div class="bomba-ring-arena" id="bomba-ring-arena">
-          <div class="felt-hud-top" style="border-color:#f87171;">
+        <div class="felt-shell">
+          <div class="felt-header-bar" style="border-color:#f87171;">
             💣 CULTURA CHUPÍSTICA · ${bm.orderMode === "random" ? "🎲 ALEATORIO" : "🔁 EN ORDEN"} · TIEMPO OCULTO · PASES: <span id="bm-pass-count">0</span>
           </div>
-          ${bm.players.map((p, i) => `
-            <div class="felt-seat" id="bm-seat-${p.id}" style="left:${bm.seats[i].x}%;top:${bm.seats[i].y}%;--pcol:${p.color};">
-              ${this.host.renderCharHtml(p, "sm", "idle")}
-              <div class="felt-nameplate">
-                <span>${escapeHtml(p.name)}</span>
-                <span class="felt-sip-pill">🍺 ${p.sips || 0}</span>
+          <div class="bomba-ring-arena" id="bomba-ring-arena">
+            ${bm.players.map((p, i) => `
+              <div class="felt-seat" id="bm-seat-${p.id}" style="left:${bm.seats[i].x}%;top:${bm.seats[i].y}%;--pcol:${p.color};">
+                ${this.host.renderCharHtml(p, "sm", "idle")}
+                <div class="felt-nameplate">
+                  <span>${escapeHtml(p.name)}</span>
+                  <span class="felt-sip-pill">🍺 ${p.sips || 0}</span>
+                </div>
+                <div class="felt-status-bubble" id="bm-st-${p.id}" style="display:none;"></div>
               </div>
-              <div class="felt-status-bubble" id="bm-st-${p.id}" style="display:none;"></div>
+            `).join("")}
+            <div class="bomba-flying-token" id="bomba-flying-token" style="left:${startSeat.x}%;top:${startSeat.y}%;">
+              <span class="bf-inner">💣</span>
             </div>
-          `).join("")}
-          <div class="bomba-flying-token" id="bomba-flying-token" style="left:${startSeat.x}%;top:${startSeat.y}%;">
-            <span class="bf-inner">💣</span>
-          </div>
-          <div class="felt-center" style="max-width:54%;">
-            <div class="felt-center-banner" style="font-size:1.35rem;border-color:#fde047;background:rgba(69,10,10,0.88);padding:0.65rem 1.2rem;">
-              ${titleHtml}
+            <div class="felt-center" style="max-width:52%;">
+              <div class="felt-center-banner" style="font-size:1.3rem;border-color:#fde047;background:rgba(69,10,10,0.9);padding:0.55rem 1.15rem;">
+                ${titleHtml}
+              </div>
+              <div class="small-muted" style="color:#fef3c7;font-weight:800;" id="bm-holder-banner">¡La tiene ...!</div>
             </div>
-            <div class="small-muted" style="color:#fef3c7;font-weight:800;" id="bm-holder-banner">¡La tiene ...!</div>
           </div>
-          <div class="felt-actions-bar">
-            <button class="tv-btn primary focusable" id="btn-bomba-pass" data-autofocus="true">✅ Válida → Pasar Bomba (OK)</button>
-            <button class="tv-btn secondary sm focusable" id="btn-bomba-undo" disabled>↩️ Volver (↑)</button>
-            <button class="tv-btn ghost sm focusable" id="btn-bomba-toggle-next">${bm.showNext ? "🙈 Ocultar sig." : "👁️ Ver sig."}</button>
+          <div class="felt-footer-bar" style="justify-content:center;">
+            <div class="felt-footer-actions" style="justify-content:center;">
+              <button class="tv-btn primary focusable" id="btn-bomba-pass" data-autofocus="true">✅ Válida → Pasar Bomba (OK)</button>
+              <button class="tv-btn secondary sm focusable" id="btn-bomba-undo" disabled>↩️ Volver (↑)</button>
+              <button class="tv-btn ghost sm focusable" id="btn-bomba-toggle-next">${bm.showNext ? "🙈 Ocultar sig." : "👁️ Ver sig."}</button>
+            </div>
           </div>
         </div>
       `;

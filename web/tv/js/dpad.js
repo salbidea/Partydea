@@ -190,44 +190,48 @@
 
       const cur = this.currentEl.getBoundingClientRect();
 
-      let bestAligned = null;
-      let bestAlignedScore = Infinity;
-      let bestFallback = null;
-      let bestFallbackScore = Infinity;
+      const pickBest = (pool) => {
+        let bestAligned = null;
+        let bestAlignedScore = Infinity;
+        let bestFallback = null;
+        let bestFallbackScore = Infinity;
 
-      for (const el of els) {
-        if (el === this.currentEl) continue;
-        const r = el.getBoundingClientRect();
-        const m = this._scoreCandidate(cur, r, dir);
-        if (!m) continue;
+        for (const el of pool) {
+          if (el === this.currentEl) continue;
+          const r = el.getBoundingClientRect();
+          const m = this._scoreCandidate(cur, r, dir);
+          if (!m) continue;
 
-        if (m.aligned) {
-          // Directly overlapping along the movement corridor: strongly favor nearest edge, tiny tiebreak on center alignment
-          const score = m.primaryEdge * 1.35 + m.primaryCenter * 0.45 + m.centerDrift * 0.18;
-          if (score < bestAlignedScore) {
-            bestAlignedScore = score;
-            bestAligned = el;
+          if (m.aligned) {
+            // Directly overlapping along the movement corridor: NEVER let off-row controls steal focus!
+            const score = m.primaryEdge * 1.35 + m.primaryCenter * 0.45 + m.centerDrift * 0.18;
+            if (score < bestAlignedScore) {
+              bestAlignedScore = score;
+              bestAligned = el;
+            }
+          } else {
+            const score = m.primaryEdge * 1.15 + m.primaryCenter * 0.35 + m.orthEdge * 2.2 + m.centerDrift * 0.2;
+            if (score < bestFallbackScore) {
+              bestFallbackScore = score;
+              bestFallback = el;
+            }
           }
-        } else {
-          // Off-axis candidate: penalize orthogonal edge gap moderately so header/footer buttons remain reachable
-          const score = m.primaryEdge * 1.15 + m.primaryCenter * 0.35 + m.orthEdge * 1.85 + m.centerDrift * 0.15;
-          if (score < bestFallbackScore) {
-            bestFallbackScore = score;
-            bestFallback = el;
-          }
+        }
+        return bestAligned || bestFallback;
+      };
+
+      // When navigating Left/Right inside a multi-column grid (e.g., Características avanzadas),
+      // stay inside that grid first so Right ALWAYS reaches the right column (even on odd bottom rows)!
+      let chosen = null;
+      if (dir === "left" || dir === "right") {
+        const localGrid = this.currentEl.closest("#lobby-adv-panel, .adv-panel, .lobby-config-bar, .extra-toggles, .editor-tabs");
+        if (localGrid) {
+          const gridEls = els.filter((e) => localGrid.contains(e));
+          chosen = pickBest(gridEls);
         }
       }
-
-      // Prefer aligned candidate unless a fallback candidate is dramatically closer along the primary axis
-      let chosen = bestAligned || bestFallback;
-      if (bestAligned && bestFallback) {
-        const ra = bestAligned.getBoundingClientRect();
-        const rf = bestFallback.getBoundingClientRect();
-        const ma = this._scoreCandidate(cur, ra, dir);
-        const mf = this._scoreCandidate(cur, rf, dir);
-        if (ma && mf && mf.orthEdge < 70 && mf.primaryEdge + 60 < ma.primaryEdge) {
-          chosen = bestFallback;
-        }
+      if (!chosen) {
+        chosen = pickBest(els);
       }
 
       if (chosen) {

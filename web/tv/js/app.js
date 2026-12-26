@@ -1098,7 +1098,7 @@
           { key: "towerHandCards", label: "🃏 Cartas Torre", opts: [{ v: 2, l: "2 cartas" }, { v: 3, l: "3 cartas (Normal)" }, { v: 4, l: "4 cartas" }], def: 3 },
           { key: "horseStages", label: "🐎 Etapas Caballos", opts: [{ v: 3, l: "3 etapas (Normal)" }, { v: 4, l: "4 etapas" }, { v: 5, l: "5 etapas" }], def: 3 },
           { key: "dueloMaxRounds", label: "⚔️ Rondas Duelo", opts: [{ v: 3, l: "3 rondas" }, { v: 5, l: "5 rondas (Normal)" }, { v: 7, l: "7 rondas" }], def: 5 },
-          { key: "bombaRange", label: "💣 Tiempo Bomba", opts: [{ v: "20_40", l: "20–40s (Rápida)" }, { v: "30_60", l: "30–60s (Normal)" }, { v: "45_80", l: "45–80s (Tensa)" }], def: "30_60" },
+          { key: "bombaRange", label: "💣 Tiempo Bomba", opts: [{ v: "15_35", l: "15–35s (Normal)" }, { v: "10_25", l: "10–25s (Exprés)" }, { v: "25_50", l: "25–50s (Larga)" }], def: "15_35" },
           { key: "quinitoPopMode", label: "🎲 Modo Quinito", opts: [{ v: "mix", l: "Mixto (21 + 2→12)" }, { v: "classic", l: "Solo Clásico (21)" }, { v: "sum", l: "Solo Suma (2→12)" }], def: "mix" },
         ],
         drink_piramide: [
@@ -1107,7 +1107,7 @@
           { key: "pirChallengeMult", label: "🚨 Reto multiplicador", opts: [{ v: 2, l: "×2 (Doble)" }, { v: 3, l: "×3 (Triple)" }], def: 2 },
         ],
         drink_bomba: [
-          { key: "bombaRange", label: "⏱️ Tiempo oculto", opts: [{ v: "15_30", l: "15–30s (Rápida)" }, { v: "30_60", l: "30–60s (Normal)" }, { v: "45_90", l: "45–90s (Infarto)" }], def: "30_60" },
+          { key: "bombaRange", label: "⏱️ Tiempo oculto", opts: [{ v: "15_35", l: "15–35s (Normal)" }, { v: "10_25", l: "10–25s (Exprés)" }, { v: "25_50", l: "25–50s (Tensa)" }], def: "15_35" },
           { key: "bombaSips", label: "🍺 Tragos explosión", opts: [{ v: 2, l: "2 🍺" }, { v: 3, l: "3 🍺 (Normal)" }, { v: 4, l: "4 🍺" }, { v: 5, l: "5 🍺" }], def: 3 },
           { key: "bombaCatMode", label: "🔤 Categorías", opts: [{ v: "mix", l: "Mixto (Libres + Letras)" }, { v: "letter", l: "Solo por letras" }, { v: "free", l: "Solo libres" }], def: "mix" },
         ],
