@@ -5858,8 +5858,8 @@
     _getPopurriEligibleModes() {
       const n = this.host.getActivePlayers().length;
       const modes = ["buzz", "preguntados", "pinturillo", "tap_frenzy"];
-      if (n >= 2) modes.push("most_likely");
-      if (n >= 3) modes.push("mente_vacuna", "impostor", "gartic");
+      if (n >= 2) modes.push("most_likely", "mente_vacuna");
+      if (n >= 3) modes.push("impostor", "gartic");
       if (n >= 4) modes.push("pop_cn");
       return modes;
     }
@@ -9596,9 +9596,9 @@
       if (this.round > this.maxRounds) return this.showPodium(true);
       this.state.drinkSubMode = null;
 
-      // Balanced bag mixing ALL Previa games; gently boost games that have fresh custom inside jokes today!
+      // Balanced bag mixing ALL Previa games (including Mente Vacuna Previa!); gently boost games with fresh custom inside jokes today!
       if (!this.state.drinkQueue || this.state.drinkQueue.length === 0) {
-        const bag = shuffle(["card", "prefieres", "duelos", "fivesec", "bomba", "piramide", "horses", "highlow", "quinito", "bicho"]);
+        const bag = shuffle(["card", "cow", "prefieres", "duelos", "fivesec", "bomba", "piramide", "horses", "highlow", "quinito", "bicho"]);
         const boostMap = [
           ["drink", "card"],
           ["prefieres", "prefieres"],
@@ -9623,6 +9623,7 @@
 
       const DRINK_SPLASH = {
         piramide:  { ico: "🔺", name: "La Pirámide (Torre 4 Pisos)", desc: "3 cartas boca abajo y torre de 1 a 4 tragos. ¡Manda tragos o tírate un farol!" },
+        cow:       { ico: "🐄", name: "Mente Vacuna (Previa)",        desc: "Coincide con la mayoría para mandar 3 tragos en secreto · Vaca Rosa solitaria = bebes 3." },
         prefieres: { ico: "🔵🔴", name: "¿Qué Prefieres?",             desc: "Elige Azul o Rojo en secreto en tu móvil. ¡La opción con menos votos bebe!" },
         duelos:    { ico: "⚔️", name: "Duelo Cara a Cara",             desc: "2 duelistas frente a frente: si coinciden bebe la sala; si fallan beben ellos." },
         fivesec:   { ico: "⏱️", name: "5 Segundos",                    desc: "Di 3 cosas en 5,5 segundos — luego el salón vota si cuela o no cuela." },
@@ -9639,6 +9640,12 @@
         if (subPick === "piramide") {
           this.state.drinkSubMode = "drink_piramide";
           this.startPiramideGame(4, true);
+          return;
+        }
+        if (subPick === "cow") {
+          this.state.drinkSubMode = "mente_vacuna";
+          this.state.drinkCowMode = true;
+          this.nextCowRound();
           return;
         }
         if (subPick === "prefieres") {
@@ -9958,9 +9965,10 @@
     nextCowRound() {
       this.clearTimers();
       const isPop = this.gameId === "popurri";
+      const isDrinkPop = this.gameId === "drink";
       const isDrinkCow = Boolean(this.state.drinkCowMode);
-      if (!isPop) this.round++;
-      if (isDrinkCow && this.round > this.maxRounds) return this.showPodium(true);
+      if (!isPop && !isDrinkPop) this.round++;
+      if (isDrinkCow && !isDrinkPop && this.round > this.maxRounds) return this.showPodium(true);
       if (!this.state.cowDeck || this.state.cowDeck.length === 0) {
         this.state.cowDeck = window.PartyContent.getPool("mente_vacuna", [1, 2, 3]);
       }
@@ -9975,9 +9983,11 @@
       this.setRoundBadge(
         isPop
           ? `Popurrí ${this.round}/${this.maxRounds} · 🐄 Mente Vacuna`
-          : isDrinkCow
-            ? `🍺 Mente Vacuna · Ronda ${this.round}/${this.maxRounds}`
-            : `Ronda ${this.round} · Objetivo: ${this.state.targetPts} 🐮`
+          : isDrinkPop
+            ? `Popurrí Borracho ${this.round}/${this.maxRounds} · 🐄 Mente Vacuna`
+            : isDrinkCow
+              ? `🍺 Mente Vacuna · Ronda ${this.round}/${this.maxRounds}`
+              : `Ronda ${this.round} · Objetivo: ${this.state.targetPts} 🐮`
       );
 
       this.stageEl.innerHTML = `
@@ -10223,6 +10233,7 @@
 
       this.broadcastAllMobileStates();
       document.getElementById("btn-cow-next").onclick = () => {
+        const isDrinkPop = this.gameId === "drink";
         if (isDrinkCow) {
           const cowWin = Number(this.state.adv?.cowWinSips) || 3;
           const cowPink = Number(this.state.adv?.cowPinkSips) || 3;
@@ -10234,10 +10245,19 @@
           if (this.state.cowDrinkPinkId) {
             selfDrinks[this.state.cowDrinkPinkId] = { amount: cowPink, reason: "🩷 Vaca Rosa (se quedó solo)" };
           }
-          const hasMore = this.round < this.maxRounds;
+          const finishCowDrink = () => {
+            if (isDrinkPop) {
+              this.state.drinkCowMode = false;
+              this.state.drinkSubMode = null;
+              this.nextDrinkRound();
+            } else if (this.round < this.maxRounds) {
+              this.nextCowRound();
+            } else {
+              this.showPodium(true);
+            }
+          };
           if (Object.keys(toAssign).length === 0 && Object.keys(selfDrinks).length === 0) {
-            if (hasMore) this.nextCowRound();
-            else this.showPodium(true);
+            finishCowDrink();
             return;
           }
           this.startDrinkAssignPhase({
@@ -10245,8 +10265,8 @@
             toAssign,
             title: "🐄 Mente Vacuna — Reparto secreto de tragos",
             subtitle: `Los ganadores de la mayoría mandan ${cowWin} tragos en secreto · Vaca Rosa bebe ${cowPink}.`,
-            nextLabel: hasMore ? "Siguiente pregunta 🐄 ▶" : "🏆 Ver Podio de la Previa",
-            onComplete: () => (hasMore ? this.nextCowRound() : this.showPodium(true)),
+            nextLabel: isDrinkPop ? "Siguiente juego Popurrí 🍻 ▶" : (this.round < this.maxRounds ? "Siguiente pregunta 🐄 ▶" : "🏆 Ver Podio de la Previa"),
+            onComplete: finishCowDrink,
           });
         } else if (isPop) {
           this.nextPopurriRound();

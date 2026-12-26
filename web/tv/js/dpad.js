@@ -1,12 +1,15 @@
 /**
- * Partydea Smart TV D-Pad Navigation + Global 2-Second OK Long-Press Controller
+ * Partydea Smart TV D-Pad Navigation + Global 2-Second OK Long-Press Controller v3.0
  *
- * Features:
- * - Spatial 2D D-Pad navigation among `.focusable` elements inside the active scope/modal.
- * - Plays subtle move tick on focus shift, big confirm chime on OK click, back sound on Back.
- * - Holding OK (Enter / DPAD_CENTER / Space) for >= 2000ms triggers `onLongPressOk`
- *   globally across EVERY screen (opening the QR & Player Slots Reconnect Modal).
- * - Visual circular hold-progress indicator appears after 280ms so the user gets clear feedback.
+ * Improvements:
+ * - True Android TV FocusFinder-style 2-pass spatial navigation:
+ *     * Pass 1 prioritizes candidates that actually overlap on the perpendicular axis (so wide buttons
+ *       and stacked controls ALWAYS navigate cleanly Up/Down/Left/Right without jumping sideways!).
+ *     * Pass 2 relaxes to a generous directional cone so Up/Down ALWAYS finds offset header/footer buttons
+ *       like "← Menú" or "Siguiente".
+ * - Click-to-edit mode (`data-click-edit="true"`): horizontal option selectors (like Advanced Menu)
+ *   allow free Left/Right navigation between columns until you press OK to edit them!
+ * - Holding OK (Enter / DPAD_CENTER / Space) for >= 2000ms triggers `onLongPressOk` globally.
  */
 (function () {
   const HOLD_DURATION_MS = 2000;
@@ -15,6 +18,7 @@
   class DPadController {
     constructor() {
       this.currentEl = null;
+      this.editingEl = null;
       this.scopeSelector = "#screen-main";
       this.onBack = null;
       this.onLongPressOk = null;
@@ -38,20 +42,35 @@
     }
 
     setScope(selector, focusFirst = true) {
+      this.exitEditMode();
       this.scopeSelector = selector;
       if (focusFirst) {
         requestAnimationFrame(() => this.focusFirst());
       }
     }
 
+    exitEditMode() {
+      if (this.editingEl) {
+        this.editingEl.classList.remove("editing");
+        this.editingEl = null;
+      }
+    }
+
+    _isVisible(el) {
+      if (!el || !el.isConnected) return false;
+      if (el.disabled || el.classList.contains("hidden") || el.closest(".hidden")) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) return false;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || cs.display === "none" || cs.opacity === "0") return false;
+      return true;
+    }
+
     getFocusableElements() {
       const scope = document.querySelector(this.scopeSelector);
       if (!scope) return [];
       const list = Array.from(scope.querySelectorAll(".focusable:not([disabled]):not(.hidden)"));
-      return list.filter((el) => {
-        const rect = el.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 && getComputedStyle(el).visibility !== "hidden";
-      });
+      return list.filter((el) => this._isVisible(el));
     }
 
     focusFirst() {
@@ -64,6 +83,9 @@
 
     focus(el, playSound = true) {
       if (!el) return;
+      if (this.editingEl && this.editingEl !== el) {
+        this.exitEditMode();
+      }
       if (this.currentEl && this.currentEl !== el) {
         this.currentEl.classList.remove("focused");
       }
@@ -76,7 +98,7 @@
         } catch (_) {}
       }
       const inScrollList = Boolean(
-        el.closest(".modes-grid, .podium-list, .flip-rank-board, .triv-players-col, .draw-rank-list, .slots-list, .players-grid")
+        el.closest(".modes-grid, .podium-list, .flip-rank-board, .triv-players-col, .draw-rank-list, .slots-list, .players-grid, .lobby-right, .settings-card")
       );
       el.scrollIntoView({ block: inScrollList ? "center" : "nearest", inline: "nearest", behavior: "smooth" });
       if (changed && playSound && window.PartyAudio) {
@@ -85,16 +107,81 @@
       el.dispatchEvent(new CustomEvent("tvfocus", { bubbles: true }));
     }
 
+    /** Edge-to-edge gap + orthogonal overlap distance between current rect and candidate rect */
+    _scoreCandidate(cur, r, dir) {
+      const cx = (cur.left + cur.right) * 0.5;
+      const cy = (cur.top + cur.bottom) * 0.5;
+      const ex = (r.left + r.right) * 0.5;
+      const ey = (r.top + r.bottom) * 0.5;
+      const dx = ex - cx;
+      const dy = ey - cy;
+
+      if (dir === "up") {
+        if (ey >= cy - 4 && r.bottom > cur.top + 6) return null;
+        if (r.top >= cur.top - 2) return null;
+        const primaryEdge = Math.max(0, cur.top - r.bottom);
+        const primaryCenter = Math.max(1, cy - ey);
+        const overlap = Math.min(cur.right, r.right) - Math.max(cur.left, r.left);
+        const orthEdge = overlap > 0 ? 0 : Math.max(r.left - cur.right, cur.left - r.right);
+        return { aligned: overlap > -4, primaryEdge, primaryCenter, orthEdge, centerDrift: Math.abs(dx), overlap };
+      }
+      if (dir === "down") {
+        if (ey <= cy + 4 && r.top < cur.bottom - 6) return null;
+        if (r.bottom <= cur.bottom + 2) return null;
+        const primaryEdge = Math.max(0, r.top - cur.bottom);
+        const primaryCenter = Math.max(1, ey - cy);
+        const overlap = Math.min(cur.right, r.right) - Math.max(cur.left, r.left);
+        const orthEdge = overlap > 0 ? 0 : Math.max(r.left - cur.right, cur.left - r.right);
+        return { aligned: overlap > -4, primaryEdge, primaryCenter, orthEdge, centerDrift: Math.abs(dx), overlap };
+      }
+      if (dir === "left") {
+        if (ex >= cx - 4 && r.right > cur.left + 6) return null;
+        if (r.left >= cur.left - 2) return null;
+        const primaryEdge = Math.max(0, cur.left - r.right);
+        const primaryCenter = Math.max(1, cx - ex);
+        const overlap = Math.min(cur.bottom, r.bottom) - Math.max(cur.top, r.top);
+        const orthEdge = overlap > 0 ? 0 : Math.max(r.top - cur.bottom, cur.top - r.bottom);
+        return { aligned: overlap > -4, primaryEdge, primaryCenter, orthEdge, centerDrift: Math.abs(dy), overlap };
+      }
+      if (dir === "right") {
+        if (ex <= cx + 4 && r.left < cur.right - 6) return null;
+        if (r.right <= cur.right + 2) return null;
+        const primaryEdge = Math.max(0, r.left - cur.right);
+        const primaryCenter = Math.max(1, ex - cx);
+        const overlap = Math.min(cur.bottom, r.bottom) - Math.max(cur.top, r.top);
+        const orthEdge = overlap > 0 ? 0 : Math.max(r.top - cur.bottom, cur.top - r.bottom);
+        return { aligned: overlap > -4, primaryEdge, primaryCenter, orthEdge, centerDrift: Math.abs(dy), overlap };
+      }
+      return null;
+    }
+
     move(dir) {
       const els = this.getFocusableElements();
       if (els.length === 0) return;
       if (!this.currentEl || !els.includes(this.currentEl)) {
+        this.exitEditMode();
         this.focus(els[0], true);
         return;
       }
 
-      // If focused element is a range slider or select-like stepper, Left/Right adjusts it!
-      if ((dir === "left" || dir === "right") && this.currentEl.dataset.steppable === "true") {
+      // 1. If currently inside click-to-edit mode on a horizontal option control:
+      if (this.editingEl && this.editingEl === this.currentEl) {
+        if (dir === "left" || dir === "right") {
+          const delta = dir === "right" ? 1 : -1;
+          this.currentEl.dispatchEvent(new CustomEvent("tvstep", { detail: { delta }, bubbles: true }));
+          if (window.PartyAudio) window.PartyAudio.playMove();
+          return;
+        }
+        // Pressing Up/Down exits edit mode AND moves naturally to row above/below
+        this.exitEditMode();
+      }
+
+      // 2. Direct steppable controls (full-width vertical settings rows WITHOUT data-click-edit)
+      if (
+        (dir === "left" || dir === "right") &&
+        this.currentEl.dataset.steppable === "true" &&
+        this.currentEl.dataset.clickEdit !== "true"
+      ) {
         const delta = dir === "right" ? 1 : -1;
         this.currentEl.dispatchEvent(new CustomEvent("tvstep", { detail: { delta }, bubbles: true }));
         if (window.PartyAudio) window.PartyAudio.playMove();
@@ -102,44 +189,49 @@
       }
 
       const cur = this.currentEl.getBoundingClientRect();
-      const cx = cur.left + cur.width / 2;
-      const cy = cur.top + cur.height / 2;
 
-      let best = null;
-      let bestScore = Infinity;
+      let bestAligned = null;
+      let bestAlignedScore = Infinity;
+      let bestFallback = null;
+      let bestFallbackScore = Infinity;
 
       for (const el of els) {
         if (el === this.currentEl) continue;
         const r = el.getBoundingClientRect();
-        const ex = r.left + r.width / 2;
-        const ey = r.top + r.height / 2;
-        const dx = ex - cx;
-        const dy = ey - cy;
+        const m = this._scoreCandidate(cur, r, dir);
+        if (!m) continue;
 
-        let valid = false;
-        let primary = 0;
-        let secondary = 0;
-        if (dir === "up" && dy < -8) {
-          valid = true; primary = -dy; secondary = Math.abs(dx);
-        } else if (dir === "down" && dy > 8) {
-          valid = true; primary = dy; secondary = Math.abs(dx);
-        } else if (dir === "left" && dx < -8) {
-          valid = true; primary = -dx; secondary = Math.abs(dy);
-        } else if (dir === "right" && dx > 8) {
-          valid = true; primary = dx; secondary = Math.abs(dy);
-        }
-
-        if (valid) {
-          const score = primary + secondary * 2.4;
-          if (score < bestScore) {
-            bestScore = score;
-            best = el;
+        if (m.aligned) {
+          // Directly overlapping along the movement corridor: strongly favor nearest edge, tiny tiebreak on center alignment
+          const score = m.primaryEdge * 1.35 + m.primaryCenter * 0.45 + m.centerDrift * 0.18;
+          if (score < bestAlignedScore) {
+            bestAlignedScore = score;
+            bestAligned = el;
+          }
+        } else {
+          // Off-axis candidate: penalize orthogonal edge gap moderately so header/footer buttons remain reachable
+          const score = m.primaryEdge * 1.15 + m.primaryCenter * 0.35 + m.orthEdge * 1.85 + m.centerDrift * 0.15;
+          if (score < bestFallbackScore) {
+            bestFallbackScore = score;
+            bestFallback = el;
           }
         }
       }
 
-      if (best) {
-        this.focus(best, true);
+      // Prefer aligned candidate unless a fallback candidate is dramatically closer along the primary axis
+      let chosen = bestAligned || bestFallback;
+      if (bestAligned && bestFallback) {
+        const ra = bestAligned.getBoundingClientRect();
+        const rf = bestFallback.getBoundingClientRect();
+        const ma = this._scoreCandidate(cur, ra, dir);
+        const mf = this._scoreCandidate(cur, rf, dir);
+        if (ma && mf && mf.orthEdge < 70 && mf.primaryEdge + 60 < ma.primaryEdge) {
+          chosen = bestFallback;
+        }
+      }
+
+      if (chosen) {
+        this.focus(chosen, true);
       }
     }
 
@@ -215,10 +307,33 @@
 
     activateCurrent() {
       if (!this.currentEl) return;
+      // Toggle click-to-edit mode for horizontal options so Left/Right stay free for navigation until clicked!
+      if (this.currentEl.dataset.clickEdit === "true") {
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+        if (this.editingEl === this.currentEl) {
+          this.exitEditMode();
+        } else {
+          this.exitEditMode();
+          this.editingEl = this.currentEl;
+          this.currentEl.classList.add("editing");
+        }
+        return;
+      }
       if (window.PartyAudio) window.PartyAudio.playSelect();
-      this.currentEl.classList.add("pressed");
-      setTimeout(() => this.currentEl && this.currentEl.classList.remove("pressed"), 140);
-      this.currentEl.click();
+      const target = this.currentEl;
+      target.classList.add("pressed");
+      setTimeout(() => target && target.classList.remove("pressed"), 140);
+      target.click();
+    }
+
+    _handleBack() {
+      if (this.editingEl) {
+        this.exitEditMode();
+        if (window.PartyAudio) window.PartyAudio.playBack();
+        return;
+      }
+      if (window.PartyAudio) window.PartyAudio.playBack();
+      if (typeof this.onBack === "function") this.onBack();
     }
 
     _bindEvents() {
@@ -241,8 +356,7 @@
         if (this._isBackKey(e)) {
           e.preventDefault();
           this.endOkHold(false);
-          if (window.PartyAudio) window.PartyAudio.playBack();
-          if (typeof this.onBack === "function") this.onBack();
+          this._handleBack();
           return;
         }
 
@@ -295,8 +409,7 @@
     } else if (action === "OK_UP") {
       controller.endOkHold(true);
     } else if (action === "BACK") {
-      if (window.PartyAudio) window.PartyAudio.playBack();
-      if (typeof controller.onBack === "function") controller.onBack();
+      controller._handleBack();
     } else if (action === "UP") controller.move("up");
     else if (action === "DOWN") controller.move("down");
     else if (action === "LEFT") controller.move("left");

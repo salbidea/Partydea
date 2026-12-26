@@ -264,7 +264,7 @@ html, body {
 
 .panel {
   background: var(--surface); border: 2px solid var(--border);
-  border-radius: var(--radius); padding: 1rem 1.3rem; backdrop-filter: blur(12px);
+  border-radius: var(--radius); padding: 1rem 1.3rem;
 }
 .panel h3 { margin: 0 0 0.7rem; font-size: 1.08rem; color: var(--gold); }
 .header-players-pill {
@@ -613,7 +613,7 @@ html, body {
 .hold-label { position: absolute; font-weight: 900; font-size: 0.85rem; color: var(--gold); }
 
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 90; background: rgba(4, 10, 28, 0.86); backdrop-filter: blur(12px);
+  position: fixed; inset: 0; z-index: 90; background: rgba(4, 10, 28, 0.92);
   display: flex; align-items: center; justify-content: center; padding: 3.5vh 4.5vw;
 }
 .modal-card {
@@ -2076,6 +2076,19 @@ body.beer-theme .lobby-adv-panel {
   font-size: 0.8rem; color: #fef3c7; font-weight: 800;
 }
 .adv-item .tv-btn { padding: 0.3rem 0.55rem; font-size: 0.78rem; white-space: nowrap; }
+.adv-edit-hint {
+  grid-column: 1 / -1; font-size: 0.74rem; color: #fde68a; opacity: 0.9; text-align: center;
+  padding-bottom: 0.15rem; border-bottom: 1px dashed rgba(251, 191, 36, 0.3);
+}
+.focusable.editing {
+  outline: 3px solid #38bdf8 !important;
+  outline-offset: 2px;
+  background: linear-gradient(135deg, #0284c7, #1d4ed8) !important;
+  color: #fff !important;
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.38), 0 0 22px rgba(56, 189, 248, 0.7) !important;
+  transform: scale(1.04);
+}
 
 /* Persistent Circular Bomb Arena + Smoothly Gliding Bomb Token */
 .bomba-ring-arena {

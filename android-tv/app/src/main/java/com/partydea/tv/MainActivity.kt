@@ -89,6 +89,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemUi()
+        if (::updater.isInitialized) {
+            updater.resumePendingIfPermitted()
+        }
     }
 
     override fun onDestroy() {

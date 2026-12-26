@@ -142,6 +142,8 @@
 
       document.getElementById("main-version").textContent = `Smart TV Party · v${this.info.version}`;
       document.getElementById("settings-ver-pill").textContent = `Partydea v${this.info.version} · Audio, generaciones y GitHub`;
+      const updStInit = document.getElementById("update-status");
+      if (updStInit) updStInit.innerHTML = `Versión instalada: <strong>v${this._esc(this.info.version)}</strong>`;
 
       window.PartyDPad.init({
         onBack: () => this.handleBack(),
@@ -191,9 +193,19 @@
         const bar = document.getElementById("update-progress");
         const fill = document.getElementById("update-progress-fill");
         const st = document.getElementById("update-status");
+        const installBtn = document.getElementById("btn-install-update");
         if (bar) bar.classList.remove("hidden");
         if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
         if (st && statusMsg) st.textContent = statusMsg;
+        if (pct <= 0 || pct >= 100) {
+          this.isDownloadingUpdate = false;
+          if (installBtn) {
+            installBtn.disabled = false;
+            if (this.latestRelease && pct <= 0) {
+              installBtn.textContent = `⬇️ Descargar e instalar v${this.latestRelease.version}`;
+            }
+          }
+        }
       };
     }
 
@@ -1150,12 +1162,12 @@
       }
 
       const vals = this.getAdvancedValuesFor(g.id);
-      panel.innerHTML = defs.map((d) => {
+      panel.innerHTML = `<div class="adv-edit-hint">💡 Pulsa <strong>OK</strong> sobre una opción para cambiarla con <strong>◀ ▶</strong> (y <strong>OK</strong> para fijar)</div>` + defs.map((d) => {
         const curOpt = d.opts.find((o) => o.v === vals[d.key]) || d.opts[0];
         return `
           <div class="adv-item">
             <span>${d.label}:</span>
-            <button class="tv-btn secondary sm focusable" data-adv-key="${d.key}" data-steppable="true">◀ ${curOpt.l} ▶</button>
+            <button class="tv-btn secondary sm focusable" data-adv-key="${d.key}" data-steppable="true" data-click-edit="true">◀ ${curOpt.l} ▶</button>
           </div>
         `;
       }).join("");
@@ -1172,8 +1184,11 @@
           this.lobbyAdvByGame[g.id][key] = nextOpt.v;
           btn.textContent = `◀ ${nextOpt.l} ▶`;
         };
-        btn.onclick = () => stepOpt(1);
         btn.addEventListener("tvstep", (e) => stepOpt(e.detail.delta));
+        // Mouse pointer clicks on PC still cycle cleanly when not triggered by D-Pad
+        btn.addEventListener("click", (e) => {
+          if (e.detail > 0) stepOpt(1);
+        });
       });
     }
 
@@ -1448,6 +1463,12 @@
         btn.classList.toggle("primary", k === tab);
         btn.classList.toggle("secondary", k !== tab);
       });
+      if (tab === "updates" && !this.latestRelease && !this.isDownloadingUpdate) {
+        const st = document.getElementById("update-status");
+        if (st && this.info && this.info.version) {
+          st.innerHTML = `Versión instalada: <strong>v${this._esc(this.info.version)}</strong>`;
+        }
+      }
     }
 
     onStoreUpdated() {
@@ -1473,8 +1494,12 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const remoteVer = String(rel.tag_name || "").replace(/^v/i, "");
-        const localVer = String(this.info.version || "2.3.0").replace(/^v/i, "");
-        const apkAsset = (rel.assets || []).find((a) => String(a.name).toLowerCase().endsWith(".apk"));
+        const localVer = String(this.info.version || "1.0.0").replace(/^v/i, "");
+        const apkAssets = (rel.assets || []).filter((a) => String(a.name).toLowerCase().endsWith(".apk"));
+        const apkAsset =
+          apkAssets.find((a) => String(a.name).toLowerCase().includes(remoteVer.toLowerCase())) ||
+          apkAssets[0] ||
+          null;
 
         this.latestRelease = {
           version: remoteVer || rel.tag_name,
@@ -1486,28 +1511,40 @@
 
         const isNewer = this.compareSemver(remoteVer, localVer) > 0;
         if (isNewer) {
-          st.innerHTML = `🎉 <strong>¡Nueva versión disponible: v${this._esc(remoteVer)}!</strong> (Instalada: v${this._esc(localVer)})`;
-          notes.textContent = rel.body ? rel.body.slice(0, 220) : "Mejoras y nuevos modos.";
-          installBtn.textContent = apkAsset ? `⬇️ Descargar e Instalar ${apkAsset.name}` : "🌐 Abrir en GitHub";
+          st.innerHTML = `✨ <strong>Nueva versión v${this._esc(remoteVer)} encontrada</strong>`;
+          notes.textContent = `Versión instalada: v${localVer} · Pulsa el botón de abajo para descargar e instalar.`;
+          installBtn.textContent = apkAsset ? `⬇️ Descargar e instalar v${remoteVer}` : "🌐 Abrir en GitHub";
+          installBtn.disabled = false;
           installBtn.classList.remove("hidden");
+          requestAnimationFrame(() => window.PartyDPad && window.PartyDPad.focus(installBtn, false));
         } else {
-          st.innerHTML = `✅ Estás al día (<strong>v${this._esc(localVer)}</strong>).`;
-          notes.textContent = `Última publicada en GitHub: ${rel.tag_name || localVer}`;
+          st.innerHTML = `✅ Estás al día (<strong>v${this._esc(localVer)}</strong>)`;
+          notes.textContent = `No hay versiones más recientes disponibles.`;
           if (apkAsset) {
-            installBtn.textContent = `🔄 Reinstalar ${apkAsset.name}`;
+            installBtn.textContent = `🔄 Reinstalar v${remoteVer}`;
+            installBtn.disabled = false;
             installBtn.classList.remove("hidden");
           }
         }
       } catch (err) {
-        st.innerHTML = `❌ No se pudo consultar GitHub Releases (${this._esc(err.message)}).`;
+        st.innerHTML = `❌ No se pudo comprobar actualizaciones (${this._esc(err.message)}).`;
       }
     }
 
     installLatestUpdate() {
-      if (!this.latestRelease) return;
+      if (!this.latestRelease || this.isDownloadingUpdate) return;
+      const installBtn = document.getElementById("btn-install-update");
       if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallApk === "function" && this.latestRelease.isApk) {
-        document.getElementById("update-status").textContent = "⬇️ Descargando actualización APK...";
-        document.getElementById("update-progress").classList.remove("hidden");
+        this.isDownloadingUpdate = true;
+        if (installBtn) {
+          installBtn.disabled = true;
+          installBtn.textContent = `⏳ Descargando v${this.latestRelease.version}...`;
+        }
+        document.getElementById("update-status").textContent = `⬇️ Descargando nueva versión v${this.latestRelease.version}...`;
+        const bar = document.getElementById("update-progress");
+        const fill = document.getElementById("update-progress-fill");
+        if (bar) bar.classList.remove("hidden");
+        if (fill) fill.style.width = "3%";
         window.AndroidBridge.downloadAndInstallApk(this.latestRelease.apkUrl);
       } else {
         window.open(this.latestRelease.apkUrl || this.latestRelease.htmlUrl, "_blank");
@@ -1972,7 +2009,8 @@
         window.PartyAudio.playBuzz();
         window.PartyAudio.setMusicMode("bomb");
       }
-      if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.52)");
+      // Pause canvas FX during Reflex Alert so Android TV stays 100% lag-free!
+      if (window.PartyFX) window.PartyFX.setPaused(true);
 
       const modal = document.getElementById("modal-reflex");
       if (modal) modal.classList.remove("hidden");
@@ -2091,53 +2129,77 @@
       const overSix = total > 6;
 
       if (st.stage === "press") {
-        box.innerHTML = `
-          <div class="pill-badge" style="background:#ef4444;color:#fff;">🚨 ALERTA SORPRESA DE PREVIA (JUEGO EN PAUSA)</div>
-          <h2 class="reflex-siren-title">⚡ ¡REFLEJOS! ¡PULSA YA EN TU MÓVIL! ⚡</h2>
-          <div class="reflex-timer-big" id="reflex-sec">${st.timeLeft}s</div>
-          <p class="stage-sub" style="margin:0.1rem 0;">
-            ${overSix ? "Más de 6 conectados: 🥇 1º manda 4 🍺 · 🥈 2º manda 2 🍺 · 💀 Último o sin pulsar bebe 2 🍺" : "🥇 1º manda 2 🍺 · 💀 Último o sin pulsar a tiempo bebe 2 🍺"}
-          </p>
-          <div class="reflex-order-list">
-            ${st.pressOrder.map((e, i) => `
-              <div class="reflex-chip ${i === 0 ? "first" : i === 1 && overSix ? "second" : ""}" style="--pcol:${e.color}">
-                #${i + 1} ${e.avatar} ${this._esc(e.name)} · ${(e.ms / 1000).toFixed(2)}s
-              </div>
-            `).join("") || `<span class="small-muted">Esperando pulsaciones (${st.pressOrder.length}/${total} conectados)...</span>`}
-          </div>
-          <div class="stage-actions">
-            <button class="tv-btn secondary sm focusable" id="btn-reflex-force-resolve" data-autofocus="true">Cerrar ahora ▶</button>
-          </div>
-        `;
-        document.getElementById("btn-reflex-force-resolve").onclick = () => this.resolveReflexPresses();
-        window.PartyDPad.setScope("#modal-reflex", true);
+        if (box.dataset.reflexStage !== "press") {
+          box.dataset.reflexStage = "press";
+          box.innerHTML = `
+            <div class="pill-badge" style="background:#ef4444;color:#fff;">🚨 ALERTA SORPRESA DE PREVIA (JUEGO EN PAUSA)</div>
+            <h2 class="reflex-siren-title">⚡ ¡REFLEJOS! ¡PULSA YA EN TU MÓVIL! ⚡</h2>
+            <div class="reflex-timer-big" id="reflex-sec">${st.timeLeft}s</div>
+            <p class="stage-sub" style="margin:0.1rem 0;">
+              ${overSix ? "Más de 6 conectados: 🥇 1º manda 4 🍺 · 🥈 2º manda 2 🍺 · 💀 Último o sin pulsar bebe 2 🍺" : "🥇 1º manda 2 🍺 · 💀 Último o sin pulsar a tiempo bebe 2 🍺"}
+            </p>
+            <div class="reflex-order-list" id="reflex-press-list"></div>
+            <div class="stage-actions">
+              <button class="tv-btn secondary sm focusable" id="btn-reflex-force-resolve" data-autofocus="true">Cerrar ahora ▶</button>
+            </div>
+          `;
+          document.getElementById("btn-reflex-force-resolve").onclick = () => this.resolveReflexPresses();
+          window.PartyDPad.setScope("#modal-reflex", true);
+        }
+        const listEl = document.getElementById("reflex-press-list");
+        if (listEl) {
+          if (!st.pressOrder.length) {
+            listEl.innerHTML = `<span class="small-muted">Esperando pulsaciones (0/${total} conectados)...</span>`;
+          } else {
+            const empty = listEl.querySelector(".small-muted");
+            if (empty) empty.remove();
+            st.pressOrder.forEach((e, i) => {
+              if (!listEl.querySelector(`[data-rpid="${e.id}"]`)) {
+                const div = document.createElement("div");
+                div.className = `reflex-chip chip-pop-in ${i === 0 ? "first" : i === 1 && overSix ? "second" : ""}`;
+                div.dataset.rpid = e.id;
+                div.style.setProperty("--pcol", e.color);
+                div.textContent = `#${i + 1} ${e.avatar} ${e.name} · ${(e.ms / 1000).toFixed(2)}s`;
+                listEl.appendChild(div);
+              }
+            });
+          }
+        }
         return;
       }
 
       if (st.stage === "assign") {
         const assigners = participants.filter((p) => (st.toAssign[p.id] || 0) > 0);
         const done = Object.keys(st.submissions).length;
-        box.innerHTML = `
-          <div class="pill-badge">${this.lobbyDrinkAnonymous ? "🕵️ REPARTO SECRETO · ANÓNIMO" : "🍻 REPARTO SECRETO DE REFLEJOS"}</div>
-          <h2 class="stage-title" style="margin:0.15rem 0;">¡Los más rápidos reparten sus tragos en secreto!</h2>
-          <div class="reflex-order-list">
-            ${assigners.map((p) => `
-              <div class="reflex-chip first" style="--pcol:${p.color}">
-                ${p.avatar} ${this._esc(p.name)}: reparte ${st.toAssign[p.id]} 🍺 ${st.submissions[p.id] ? "✅" : "⏳"}
-              </div>
-            `).join("")}
-          </div>
-          <div class="vote-progress-pill">${done} / ${assigners.length} repartos enviados</div>
-          <div class="stage-actions">
-            <button class="tv-btn primary focusable" id="btn-reflex-reveal" data-autofocus="true">Revelar tragos ahora 🍻 ▶</button>
-          </div>
-        `;
-        document.getElementById("btn-reflex-reveal").onclick = () => this.revealReflexLedger();
-        window.PartyDPad.setScope("#modal-reflex", true);
+        if (box.dataset.reflexStage !== "assign") {
+          box.dataset.reflexStage = "assign";
+          box.innerHTML = `
+            <div class="pill-badge">${this.lobbyDrinkAnonymous ? "🕵️ REPARTO SECRETO · ANÓNIMO" : "🍻 REPARTO SECRETO DE REFLEJOS"}</div>
+            <h2 class="stage-title" style="margin:0.15rem 0;">¡Los más rápidos reparten sus tragos en secreto!</h2>
+            <div class="reflex-order-list" id="reflex-assign-list"></div>
+            <div class="vote-progress-pill" id="reflex-assign-prog">${done} / ${assigners.length} repartos enviados</div>
+            <div class="stage-actions">
+              <button class="tv-btn primary focusable" id="btn-reflex-reveal" data-autofocus="true">Revelar tragos ahora 🍻 ▶</button>
+            </div>
+          `;
+          document.getElementById("btn-reflex-reveal").onclick = () => this.revealReflexLedger();
+          window.PartyDPad.setScope("#modal-reflex", true);
+        }
+        const al = document.getElementById("reflex-assign-list");
+        if (al) {
+          al.innerHTML = assigners.map((p) => `
+            <div class="reflex-chip first" style="--pcol:${p.color}">
+              ${p.avatar} ${this._esc(p.name)}: reparte ${st.toAssign[p.id]} 🍺 ${st.submissions[p.id] ? "✅" : "⏳"}
+            </div>
+          `).join("");
+        }
+        const ap = document.getElementById("reflex-assign-prog");
+        if (ap) ap.textContent = `${done} / ${assigners.length} repartos enviados`;
         return;
       }
 
       if (st.stage === "ledger") {
+        box.dataset.reflexStage = "ledger";
         const anon = Boolean(this.lobbyDrinkAnonymous);
         box.innerHTML = `
           <div class="pill-badge">${anon ? "🕵️ ALERTA REFLEJOS · ANÓNIMO" : "🍻 ALERTA REFLEJOS · ¡A BEBER!"}</div>
@@ -2308,7 +2370,7 @@
         window.PartyAudio.setMusicMode("lobby");
         window.PartyAudio.playDrink();
       }
-      if (window.PartyFX) window.PartyFX.burst(40, 0.5, 0.35, ["#fde047", "#ef4444", "#ffffff"]);
+      // Keep FX paused during Reflex modal to guarantee 0 lag on Android TV!
 
       const participants = this._getActiveReflexPlayers();
       const phrases = (window.PARTY_ANON_DRINK_PHRASES || ["💘 Tu admirador secreto te invita"]).slice();
@@ -2358,6 +2420,9 @@
       this.reflexState = null;
       const modal = document.getElementById("modal-reflex");
       if (modal) modal.classList.add("hidden");
+      const rbox = document.getElementById("reflex-modal-body");
+      if (rbox) rbox.dataset.reflexStage = "";
+      if (window.PartyFX) window.PartyFX.setPaused(false);
       this._broadcastReflexMobiles();
       if (this.runner.active) this.runner.resumeFromReflex();
       if (!this.modalOpen) window.PartyDPad.setScope(`#screen-${this.screen}`, false);
