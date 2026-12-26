@@ -224,6 +224,12 @@ class PartyHub:
         if mtype == "hello":
             role = msg.get("role", "mobile")
             self.register(client, role)
+            if role == "mobile":
+                try:
+                    # Mobiles send a ping every 3.5s; detect dropped/sleep sockets within 12s so offline slots appear!
+                    client.sock.settimeout(12.0)
+                except Exception:
+                    pass
             client.send_json({
                 "type": "welcome",
                 "clientId": client.id,

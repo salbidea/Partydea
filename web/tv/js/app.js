@@ -75,8 +75,8 @@
     constructor() {
       this.info = {
         appName: "Partydea",
-        version: "2.6.3",
-        versionCode: 23,
+        version: "2.7.0",
+        versionCode: 24,
         githubRepo: "salbidea/Partydea",
         joinUrl: location.origin + "/play",
         platform: "desktop",
@@ -94,6 +94,15 @@
       this.lobbyBuzzLenIdx = 0;
       this.lobbyDiffs = { 1: true, 2: true, 3: true, 4: true };
       this.lobbyPuebloRoles = { medico: true, vidente: true, cazador: false, cupido: false };
+      this.lobbyDrinkAnonymous = false;
+      this.previaReflexEnabled = true;
+      this.inPreviaContext = false;
+      this.reflexScheduleTimer = null;
+      this.reflexActive = false;
+      this.reflexPending = false;
+      this.reflexState = null;
+      this.reflexCountdown = null;
+      this.reflexBotTimers = [];
       this.helpIdx = 0;
       this.latestRelease = null;
       this.ws = null;
@@ -112,6 +121,7 @@
       this.applySettingsToRuntime();
       this.bindUI();
       this.renderModesGrid();
+      this.renderPreviaGrid();
       this.renderEditorLists();
       this.renderHelpStep();
       this.connectWebSocket();
@@ -215,8 +225,23 @@
         return;
       }
 
+      if (t === "request_slots") {
+        this.wsSend({
+          type: "room_info",
+          toClientId: msg.clientId,
+          appName: this.info.appName,
+          githubRepo: window.PartyContent.settings.githubRepo,
+          slots: this.getPublicSlots(),
+        });
+        return;
+      }
+
       if (t === "mobile_disconnected") {
-        const p = this.players.find((x) => x.clientId === msg.clientId || (msg.playerId && x.id === msg.playerId));
+        // Match strictly by clientId (or fallback to playerId only if player has no active clientId)
+        // so a stale closing tab NEVER kicks a newly reconnected tab offline!
+        const p = this.players.find(
+          (x) => x.clientId === msg.clientId || (!x.clientId && msg.playerId && x.id === msg.playerId)
+        );
         if (p) {
           p.connected = false;
           p.clientId = null;
@@ -231,6 +256,25 @@
 
       if (t === "join_new") {
         const name = String(msg.name || "Jugador").trim().slice(0, 16) || `Jugador ${this.nextSlot}`;
+        const normName = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        // If an OFFLINE human player with the exact same name exists, reclaim their slot instead of duplicating!
+        const offlineSame = this.players.find(
+          (p) => !p.connected && !p.bot && p.name.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === normName
+        );
+        if (offlineSame) {
+          offlineSame.clientId = msg.clientId;
+          offlineSame.connected = true;
+          if (msg.token) offlineSame.token = msg.token;
+          this._markJustJoined(offlineSame.id);
+          this.ensureAdmin();
+          if (window.PartyAudio) window.PartyAudio.playJoin();
+          if (window.PartyFX && this.screen === "lobby") window.PartyFX.burst(22, 0.66, 0.44);
+          this.sendJoinedPayload(offlineSame, true);
+          this.refreshPlayersUI();
+          this.broadcastRoomSlots();
+          this.broadcastAdminStates();
+          return;
+        }
         const rawChar = msg.charId || msg.avatar || AVATARS[(this.nextSlot - 1) % AVATARS.length];
         const resolved = window.PartyCharacters ? window.PartyCharacters.resolve(rawChar) : null;
         const charId = resolved ? resolved.id : AVATARS[(this.nextSlot - 1) % AVATARS.length];
@@ -269,7 +313,7 @@
 
       if (t === "reclaim_slot") {
         const slotPlayer = this.players.find((p) => p.id === msg.playerId);
-        if (slotPlayer) {
+        if (slotPlayer && !slotPlayer.bot && !slotPlayer.connected) {
           slotPlayer.clientId = msg.clientId;
           slotPlayer.connected = true;
           slotPlayer.bot = false;
@@ -282,6 +326,12 @@
           this.refreshPlayersUI();
           this.broadcastRoomSlots();
           this.broadcastAdminStates();
+        } else {
+          this.wsSend({
+            type: "slots_update",
+            toClientId: msg.clientId,
+            slots: this.getPublicSlots(),
+          });
         }
         return;
       }
@@ -292,6 +342,12 @@
           if (window.PartyCharacters) window.PartyCharacters.triggerState(p.id, "react", 800);
           this.handleAdminAction(msg.action, msg);
         }
+        return;
+      }
+
+      if (t === "reflex_action") {
+        const p = this.players.find((x) => x.clientId === msg.clientId || x.id === msg.playerId);
+        if (p && this.reflexActive) this.handleReflexAction(p, msg);
         return;
       }
 
@@ -361,6 +417,7 @@
           adminControls: this.getAdminControlsFor(player),
         });
       }
+      if (this.reflexActive) this._broadcastReflexMobiles();
     }
 
     ensureAdmin() {
@@ -439,7 +496,9 @@
         if (btn) btn.click();
       } else if (action === "add_bot" && this.screen === "lobby") {
         this.addDemoBot();
-      } else if (action === "back_modes" || action === "open_modes") {
+      } else if (action === "back_modes") {
+        this.goTo(this.selectedGame && this.selectedGame.isPrevia ? "previa" : "modes");
+      } else if (action === "open_modes") {
         this.goTo("modes");
       }
     }
@@ -566,6 +625,19 @@
       target.classList.add("active");
       this.screen = screenName;
 
+      const isPreviaCtx =
+        screenName === "previa" ||
+        ((screenName === "lobby" || screenName === "game") && Boolean(this.selectedGame && this.selectedGame.isPrevia));
+      document.body.classList.toggle("beer-theme", isPreviaCtx);
+      this.inPreviaContext = isPreviaCtx;
+      if (isPreviaCtx) {
+        if (this.previaReflexEnabled && !this.reflexActive && !this.reflexScheduleTimer) {
+          this.scheduleNextReflex();
+        }
+      } else {
+        this.stopReflexSystem();
+      }
+
       if (screenName !== "game" && window.PartyAudio) {
         window.PartyAudio.setMusicMode("lobby");
       }
@@ -573,7 +645,7 @@
         window.PartyFX.stopShower();
       }
       if (window.PartyFX) {
-        window.PartyFX.setAmbient(screenName === "main" || screenName === "modes" || screenName === "lobby");
+        window.PartyFX.setAmbient(!isPreviaCtx && (screenName === "main" || screenName === "modes" || screenName === "lobby"));
       }
       if (screenName === "lobby") {
         this.renderLobby();
@@ -581,6 +653,11 @@
       }
       else if (screenName === "modes") {
         const grid = document.getElementById("modes-grid");
+        if (grid) grid.scrollTop = 0;
+        this.broadcastAdminStates();
+      }
+      else if (screenName === "previa") {
+        const grid = document.getElementById("previa-modes-grid");
         if (grid) grid.scrollTop = 0;
         this.broadcastAdminStates();
       }
@@ -596,20 +673,27 @@
     }
 
     handleBack() {
+      if (this.reflexActive) {
+        if (this.reflexState && this.reflexState.stage === "ledger") this.closeReflexAlert(true);
+        return;
+      }
       if (this.modalOpen) { this.toggleSessionModal(false); return; }
       if (this.screen === "modes" || this.screen === "editor" || this.screen === "help" || this.screen === "settings") {
         this.goTo("main");
-      } else if (this.screen === "lobby") {
+      } else if (this.screen === "previa") {
         this.goTo("modes");
+      } else if (this.screen === "lobby") {
+        this.goTo(this.selectedGame && this.selectedGame.isPrevia ? "previa" : "modes");
       } else if (this.screen === "game") {
         this.exitGameToModes();
       }
     }
 
     exitGameToModes() {
+      const wasPrevia = Boolean(this.selectedGame && this.selectedGame.isPrevia);
       this.runner.stop(false);
       this.resetScores();
-      this.goTo("modes");
+      this.goTo(wasPrevia ? "previa" : "modes");
       this.broadcastAdminStates();
     }
 
@@ -678,6 +762,8 @@
       const total = this.players.length;
       document.getElementById("hud-players-count").textContent = total === 0 ? "0 jugadores" : `${online}/${total} jugadores`;
       document.getElementById("modes-players-pill").textContent = `👥 ${online} conectados`;
+      const prevPill = document.getElementById("previa-players-pill");
+      if (prevPill) prevPill.textContent = `👥 ${online} conectados`;
       document.getElementById("hero-players-status").textContent =
         total === 0
           ? "0 jugadores conectados · Mantén OK 2s para ver QR"
@@ -708,8 +794,45 @@
 
       grid.querySelectorAll(".mode-card").forEach((btn) => {
         btn.onclick = () => {
+          if (btn.dataset.game === "drink") {
+            if (window.PartyAudio) window.PartyAudio.playDrink();
+            this.goTo("previa");
+            return;
+          }
           this.selectedGame = window.PARTY_GAMES.find((g) => g.id === btn.dataset.game);
-          this.lobbyConfigIdx = 0;
+          this.lobbyConfigIdx = typeof this.selectedGame.defaultConfigIdx === "number" ? this.selectedGame.defaultConfigIdx : 0;
+          this.goTo("lobby");
+        };
+      });
+    }
+
+    renderPreviaGrid() {
+      const grid = document.getElementById("previa-modes-grid");
+      const list = window.PARTY_PREVIA_GAMES || [];
+      if (!grid) return;
+      grid.innerHTML = list
+        .map(
+          (g, i) => `
+        <button class="mode-card previa-card focusable" data-pgame="${g.id}" ${i === 0 ? 'data-autofocus="true"' : ""}>
+          <div class="mode-card-top">
+            <div class="mode-ico" style="--accent-bg:${g.accent}44">${g.icon}</div>
+            <span class="mode-badge">${this._esc(g.tag)}</span>
+          </div>
+          <h3>${this._esc(g.name)}</h3>
+          <p>${this._esc(g.desc)}</p>
+          <div class="mode-meta">
+            <span>👥 ${g.playersLabel}</span>
+            <span>🍺 ${g.duration}</span>
+          </div>
+        </button>
+      `
+        )
+        .join("");
+
+      grid.querySelectorAll(".mode-card").forEach((btn) => {
+        btn.onclick = () => {
+          this.selectedGame = list.find((g) => g.id === btn.dataset.pgame);
+          this.lobbyConfigIdx = typeof this.selectedGame.defaultConfigIdx === "number" ? this.selectedGame.defaultConfigIdx : 0;
           this.goTo("lobby");
         };
       });
@@ -734,6 +857,8 @@
         this.lobbyTimeIdxByGame[g.id] = typeof g.defaultTimeIdx === "number" ? g.defaultTimeIdx : 0;
       }
       const tOpt = tOpts[this.lobbyTimeIdxByGame[g.id] % tOpts.length] || tOpts[0];
+      const tLbl = document.getElementById("lobby-time-label");
+      if (tLbl) tLbl.textContent = g.id === "popurri" ? "🚀 Velocidad:" : "⏱️ Tiempo:";
       const tBtn = document.getElementById("btn-lobby-time");
       if (tBtn) tBtn.textContent = `◀ ${tOpt.label} ▶`;
 
@@ -759,6 +884,15 @@
       const pdBar = document.getElementById("lobby-pueblo-bar");
       pdBar.classList.toggle("hidden", !g.supportsPuebloConfig);
       if (g.supportsPuebloConfig) this.renderLobbyPuebloButtons();
+
+      // Show Previa Anonymous vs Named Drink Distribution toggle
+      const anonBar = document.getElementById("lobby-drink-anon-bar");
+      if (anonBar) {
+        anonBar.classList.toggle("hidden", !g.isPrevia);
+        if (g.isPrevia) this.renderLobbyDrinkAnonButton();
+      }
+      const lobbyBackBtn = document.getElementById("btn-lobby-back");
+      if (lobbyBackBtn) lobbyBackBtn.textContent = g.isPrevia ? "← Zona Previa" : "← Juegos";
 
       const url = this.info.joinUrl;
       document.getElementById("lobby-join-url").textContent = url;
@@ -796,6 +930,14 @@
       ];
       const cur = opts[this.lobbyBuzzLenIdx] || opts[0];
       btn.textContent = `◀ ${cur.label} ▶`;
+    }
+
+    renderLobbyDrinkAnonButton() {
+      const btn = document.getElementById("btn-lobby-drink-anon");
+      if (!btn) return;
+      const anon = Boolean(this.lobbyDrinkAnonymous);
+      btn.textContent = anon ? "🕵️ Anónimo (frases secretas)" : "👤 Con nombres (se ve quién manda)";
+      btn.classList.toggle("diff-on", anon);
     }
 
     renderLobbyPuebloButtons() {
@@ -1104,7 +1246,26 @@
       document.getElementById("nav-settings").onclick = () => { this.switchSettingsTab("audio"); this.goTo("settings"); };
 
       document.getElementById("btn-modes-back").onclick = () => this.goTo("main");
-      document.getElementById("btn-lobby-back").onclick = () => this.goTo("modes");
+      const prevBack = document.getElementById("btn-previa-back");
+      if (prevBack) prevBack.onclick = () => this.goTo("modes");
+      const reflexToggle = document.getElementById("btn-previa-reflex-toggle");
+      if (reflexToggle) {
+        const syncReflexBtn = () => {
+          reflexToggle.textContent = this.previaReflexEnabled ? "⚡ Reflejos (3–10m): ✅ ON" : "⚡ Reflejos (3–10m): ⭕ OFF";
+          reflexToggle.classList.toggle("diff-on", this.previaReflexEnabled);
+        };
+        syncReflexBtn();
+        reflexToggle.onclick = () => {
+          this.previaReflexEnabled = !this.previaReflexEnabled;
+          syncReflexBtn();
+          if (this.previaReflexEnabled && this.inPreviaContext) {
+            this.scheduleNextReflex();
+          } else {
+            this.stopReflexSystem();
+          }
+        };
+      }
+      document.getElementById("btn-lobby-back").onclick = () => this.goTo(this.selectedGame && this.selectedGame.isPrevia ? "previa" : "modes");
       document.getElementById("btn-editor-back").onclick = () => this.goTo("main");
       document.getElementById("btn-help-back").onclick = () => this.goTo("main");
       document.getElementById("btn-settings-back").onclick = () => this.goTo("main");
@@ -1180,6 +1341,14 @@
         };
       });
 
+      const btnDrinkAnon = document.getElementById("btn-lobby-drink-anon");
+      if (btnDrinkAnon) {
+        btnDrinkAnon.onclick = () => {
+          this.lobbyDrinkAnonymous = !this.lobbyDrinkAnonymous;
+          this.renderLobbyDrinkAnonButton();
+        };
+      }
+
       document.getElementById("btn-lobby-add-bot").onclick = () => this.addDemoBot();
       document.getElementById("btn-lobby-start").onclick = () => {
         const g = this.selectedGame || window.PARTY_GAMES[0];
@@ -1196,6 +1365,7 @@
           puebloRoles: { ...this.lobbyPuebloRoles },
           buzzLength: buzzLens[this.lobbyBuzzLenIdx] || "short",
           timeSec: chosenTime,
+          drinkAnonymous: Boolean(this.lobbyDrinkAnonymous),
         });
       };
 
@@ -1341,6 +1511,482 @@
         if (window.PartyAudio) window.PartyAudio.playOverlayOpen();
         this.toggleSessionModal(true);
       };
+    }
+
+    // ==================== PREVIA SURPRISE REFLEX ALERT (3–10 MIN · PAUSE/RESUME + SAFE TYPING/DRAWING DEFER) ====================
+    scheduleNextReflex(customMs = null) {
+      if (this.reflexScheduleTimer) { clearTimeout(this.reflexScheduleTimer); this.reflexScheduleTimer = null; }
+      if (!this.previaReflexEnabled || !this.inPreviaContext || this.reflexActive) return;
+      // Random interval between 3 and 10 minutes (180s to 600s)
+      const delayMs = typeof customMs === "number" ? customMs : (180 + Math.floor(Math.random() * 421)) * 1000;
+      this.reflexScheduleTimer = setTimeout(() => {
+        this.reflexScheduleTimer = null;
+        this.tryTriggerReflexAlert();
+      }, delayMs);
+    }
+
+    stopReflexSystem() {
+      if (this.reflexScheduleTimer) { clearTimeout(this.reflexScheduleTimer); this.reflexScheduleTimer = null; }
+      this.reflexPending = false;
+      if (this.reflexActive) this.closeReflexAlert(false);
+    }
+
+    _getReflexParticipants() {
+      // Exclude offline/disconnected human players (e.g. went to the bathroom) from Reflex Alerts!
+      return this.players.filter((p) => p.connected || p.bot);
+    }
+
+    tryTriggerReflexAlert() {
+      if (!this.previaReflexEnabled || !this.inPreviaContext || this.reflexActive) return;
+      if (this._getReflexParticipants().length < 2 || this.modalOpen) {
+        this.scheduleNextReflex(30000);
+        return;
+      }
+      // Only interrupt when no active game countdown timer is running (and not typing/drawing/allocating drinks);
+      // otherwise arm it so it triggers right between rounds!
+      if (this.runner.active && this.runner.isBusyForReflex()) {
+        this.reflexPending = true;
+        return;
+      }
+      this.startReflexAlert();
+    }
+
+    checkPendingReflex() {
+      if (!this.reflexPending || this.reflexActive || !this.previaReflexEnabled || !this.inPreviaContext) return;
+      if (this.runner.active && this.runner.isBusyForReflex()) return;
+      this.reflexPending = false;
+      setTimeout(() => {
+        if (!this.reflexActive && this.previaReflexEnabled && this.inPreviaContext && !(this.runner.active && this.runner.isBusyForReflex())) {
+          this.startReflexAlert();
+        }
+      }, 350);
+    }
+
+    _clearReflexTimers() {
+      if (this.reflexCountdown) { clearInterval(this.reflexCountdown); this.reflexCountdown = null; }
+      (this.reflexBotTimers || []).forEach((id) => clearTimeout(id));
+      this.reflexBotTimers = [];
+    }
+
+    startReflexAlert() {
+      const participants = this._getReflexParticipants();
+      if (this.reflexActive || participants.length < 2) return;
+      this.reflexActive = true;
+      this.reflexPending = false;
+      this._clearReflexTimers();
+      if (this.reflexScheduleTimer) { clearTimeout(this.reflexScheduleTimer); this.reflexScheduleTimer = null; }
+
+      // Freeze active game cleanly behind the overlay (Option B!)
+      if (this.runner.active) this.runner.pauseForReflex();
+
+      this.reflexState = {
+        stage: "press",
+        openedAt: performance.now(),
+        timeLeft: 8,
+        participantIds: participants.map((p) => p.id),
+        pressOrder: [],
+        toAssign: {},
+        selfDrinks: {},
+        submissions: {},
+        ledger: [],
+      };
+
+      if (window.PartyAudio) {
+        window.PartyAudio.playBuzz();
+        window.PartyAudio.setMusicMode("bomb");
+      }
+      if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.52)");
+
+      const modal = document.getElementById("modal-reflex");
+      if (modal) modal.classList.remove("hidden");
+      this._renderReflexModal();
+      this._broadcastReflexMobiles();
+
+      // Bots press with realistic reaction times
+      participants.filter((p) => p.bot).forEach((bot) => {
+        const id = setTimeout(() => {
+          if (this.reflexActive && this.reflexState && this.reflexState.stage === "press") {
+            this.handleReflexAction(bot, { action: "press", serverTs: Date.now() });
+          }
+        }, 700 + Math.random() * 3400);
+        this.reflexBotTimers.push(id);
+      });
+
+      this.reflexCountdown = setInterval(() => {
+        if (!this.reflexActive || !this.reflexState || this.reflexState.stage !== "press") {
+          this._clearReflexTimers();
+          return;
+        }
+        this.reflexState.timeLeft--;
+        if (window.PartyAudio && this.reflexState.timeLeft > 0) window.PartyAudio.playTick(this.reflexState.timeLeft <= 3);
+        const tEl = document.getElementById("reflex-sec");
+        if (tEl) tEl.textContent = `${this.reflexState.timeLeft}s`;
+        if (this.reflexState.timeLeft <= 0) {
+          this.resolveReflexPresses();
+        }
+      }, 1000);
+    }
+
+    _getActiveReflexPlayers() {
+      const ids = (this.reflexState && this.reflexState.participantIds) || [];
+      return ids.map((id) => this.getPlayerById(id)).filter(Boolean);
+    }
+
+    _broadcastReflexMobiles() {
+      const st = this.reflexState;
+      const anon = Boolean(this.lobbyDrinkAnonymous);
+      const participants = this._getActiveReflexPlayers();
+      const activePlayers = participants.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, color: p.color }));
+      const partIdSet = new Set(participants.map((p) => p.id));
+
+      this.players.forEach((p) => {
+        if (!p.connected || !p.clientId) return;
+        const isAdmin = p.id === this.adminId;
+        if (!this.reflexActive || !st || !partIdSet.has(p.id)) {
+          this.sendToPlayer(p, { type: "reflex_state", mode: "off" });
+          return;
+        }
+        if (st.stage === "press") {
+          const idx = st.pressOrder.findIndex((x) => x.id === p.id);
+          if (idx >= 0) {
+            this.sendToPlayer(p, {
+              type: "reflex_state",
+              mode: "pressed",
+              rank: idx + 1,
+              ms: st.pressOrder[idx].ms,
+              isAdmin,
+            });
+          } else {
+            this.sendToPlayer(p, {
+              type: "reflex_state",
+              mode: "buzz",
+              title: "⚡ ¡ALERTA DE REFLEJOS!",
+              subtitle: "¡PULSA YA! (8s máx · si no llegas, bebes 2 tragos)",
+              isAdmin,
+            });
+          }
+        } else if (st.stage === "assign") {
+          const quota = st.toAssign[p.id] || 0;
+          const done = Boolean(st.submissions[p.id]);
+          if (quota > 0 && !done) {
+            const targets = activePlayers.filter((x) => x.id !== p.id);
+            this.sendToPlayer(p, {
+              type: "reflex_state",
+              mode: "assign",
+              title: `⚡ ¡Ganaste! Reparte ${quota} trago${quota > 1 ? "s" : ""}`,
+              subtitle: anon ? "Modo ANÓNIMO 🕵️ — manda tus tragos en secreto" : "Reparto secreto — se revelará al acabar",
+              quota,
+              targets: targets.length ? targets : activePlayers,
+              isAdmin,
+            });
+          } else {
+            this.sendToPlayer(p, {
+              type: "reflex_state",
+              mode: "waiting",
+              title: done ? "✅ ¡Reparto enviado!" : "🤫 Reparto secreto en curso...",
+              subtitle: "Esperando a revelar los tragos de la Alerta de Reflejos",
+              isAdmin,
+            });
+          }
+        } else if (st.stage === "ledger") {
+          const mine = (st.ledger || []).find((e) => e.player.id === p.id);
+          this.sendToPlayer(p, {
+            type: "reflex_state",
+            mode: "receipt",
+            totalRound: mine ? mine.totalRound : 0,
+            totalCum: p.sips || 0,
+            own: mine ? mine.own : 0,
+            ownReason: mine ? mine.ownReason : "",
+            gifts: mine ? mine.gifts : [],
+            anonymous: anon,
+            isAdmin,
+          });
+        }
+      });
+    }
+
+    _renderReflexModal() {
+      const box = document.getElementById("reflex-modal-body");
+      const st = this.reflexState;
+      if (!box || !st) return;
+      const participants = this._getActiveReflexPlayers();
+      const total = participants.length;
+      const overSix = total > 6;
+
+      if (st.stage === "press") {
+        box.innerHTML = `
+          <div class="pill-badge" style="background:#ef4444;color:#fff;">🚨 ALERTA SORPRESA DE PREVIA (JUEGO EN PAUSA)</div>
+          <h2 class="reflex-siren-title">⚡ ¡REFLEJOS! ¡PULSA YA EN TU MÓVIL! ⚡</h2>
+          <div class="reflex-timer-big" id="reflex-sec">${st.timeLeft}s</div>
+          <p class="stage-sub" style="margin:0.1rem 0;">
+            ${overSix ? "Más de 6 conectados: 🥇 1º manda 4 🍺 · 🥈 2º manda 2 🍺 · 💀 Último o sin pulsar bebe 2 🍺" : "🥇 1º manda 2 🍺 · 💀 Último o sin pulsar a tiempo bebe 2 🍺"}
+          </p>
+          <div class="reflex-order-list">
+            ${st.pressOrder.map((e, i) => `
+              <div class="reflex-chip ${i === 0 ? "first" : i === 1 && overSix ? "second" : ""}" style="--pcol:${e.color}">
+                #${i + 1} ${e.avatar} ${this._esc(e.name)} · ${(e.ms / 1000).toFixed(2)}s
+              </div>
+            `).join("") || `<span class="small-muted">Esperando pulsaciones (${st.pressOrder.length}/${total} conectados)...</span>`}
+          </div>
+          <div class="stage-actions">
+            <button class="tv-btn secondary sm focusable" id="btn-reflex-force-resolve" data-autofocus="true">Cerrar ahora ▶</button>
+          </div>
+        `;
+        document.getElementById("btn-reflex-force-resolve").onclick = () => this.resolveReflexPresses();
+        window.PartyDPad.setScope("#modal-reflex", true);
+        return;
+      }
+
+      if (st.stage === "assign") {
+        const assigners = participants.filter((p) => (st.toAssign[p.id] || 0) > 0);
+        const done = Object.keys(st.submissions).length;
+        box.innerHTML = `
+          <div class="pill-badge">${this.lobbyDrinkAnonymous ? "🕵️ REPARTO SECRETO · ANÓNIMO" : "🍻 REPARTO SECRETO DE REFLEJOS"}</div>
+          <h2 class="stage-title" style="margin:0.15rem 0;">¡Los más rápidos reparten sus tragos en secreto!</h2>
+          <div class="reflex-order-list">
+            ${assigners.map((p) => `
+              <div class="reflex-chip first" style="--pcol:${p.color}">
+                ${p.avatar} ${this._esc(p.name)}: reparte ${st.toAssign[p.id]} 🍺 ${st.submissions[p.id] ? "✅" : "⏳"}
+              </div>
+            `).join("")}
+          </div>
+          <div class="vote-progress-pill">${done} / ${assigners.length} repartos enviados</div>
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-reflex-reveal" data-autofocus="true">Revelar tragos ahora 🍻 ▶</button>
+          </div>
+        `;
+        document.getElementById("btn-reflex-reveal").onclick = () => this.revealReflexLedger();
+        window.PartyDPad.setScope("#modal-reflex", true);
+        return;
+      }
+
+      if (st.stage === "ledger") {
+        const anon = Boolean(this.lobbyDrinkAnonymous);
+        box.innerHTML = `
+          <div class="pill-badge">${anon ? "🕵️ ALERTA REFLEJOS · ANÓNIMO" : "🍻 ALERTA REFLEJOS · ¡A BEBER!"}</div>
+          <h2 class="stage-title" style="margin:0.1rem 0 0.25rem;">¡Tragos de la Alerta de Reflejos!</h2>
+          <div class="drink-ledger-grid">
+            ${(st.ledger || []).map((e) => {
+              const cls = e.totalRound >= 4 ? "heavy" : e.totalRound === 0 ? "safe" : "";
+              const items = [];
+              if (e.own > 0) items.push(`<div class="dl-gift-row own">📌 <strong>+${e.own} propio${e.own > 1 ? "s" : ""}</strong> (${this._esc(e.ownReason)})</div>`);
+              e.gifts.forEach((g) => {
+                items.push(anon
+                  ? `<div class="dl-gift-row anon">🎭 <strong>+${g.amount} 🍺</strong> — "${this._esc(g.phrase)}"</div>`
+                  : `<div class="dl-gift-row">🎯 <strong>+${g.amount} 🍺</strong> de ${g.fromAvatar} <strong>${this._esc(g.fromName)}</strong></div>`
+                );
+              });
+              if (items.length === 0) items.push(`<div class="dl-gift-row">😌 ¡Salvado esta vez!</div>`);
+              return `
+                <div class="drink-ledger-card focusable ${cls}" tabindex="0">
+                  <div class="dl-head">
+                    <div class="dl-who">${this.renderCharHtml(e.player, "xs", e.totalRound > 0 ? "react" : "win")}<span>${this._esc(e.player.name)}</span></div>
+                    <span class="dl-total">${e.totalRound > 0 ? `🍺 ${e.totalRound}` : "✨ 0"}</span>
+                  </div>
+                  <div class="dl-items">${items.join("")}</div>
+                  <div class="dl-cum">Acumulado previa: <strong>${e.player.sips || 0} 🍺</strong></div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="stage-actions" style="margin-top:0.4rem;">
+            <button class="tv-btn primary focusable" id="btn-reflex-resume" data-autofocus="true">▶ Volver a la partida</button>
+          </div>
+        `;
+        document.getElementById("btn-reflex-resume").onclick = () => this.closeReflexAlert(true);
+        window.PartyDPad.setScope("#modal-reflex", true);
+      }
+    }
+
+    handleReflexAction(player, msg) {
+      const st = this.reflexState;
+      if (!this.reflexActive || !st) return;
+
+      if (msg.action === "admin_next" && player.id === this.adminId) {
+        if (st.stage === "press") this.resolveReflexPresses();
+        else if (st.stage === "assign") this.revealReflexLedger();
+        else if (st.stage === "ledger") this.closeReflexAlert(true);
+        return;
+      }
+
+      const participants = this._getActiveReflexPlayers();
+      if (!participants.some((p) => p.id === player.id)) return;
+
+      if (st.stage === "press" && msg.action === "press") {
+        if (st.pressOrder.some((x) => x.id === player.id)) return;
+        const ms = Math.max(15, Math.round(performance.now() - st.openedAt));
+        st.pressOrder.push({
+          id: player.id,
+          name: player.name,
+          avatar: player.avatar,
+          color: player.color,
+          ts: msg.serverTs || Date.now(),
+          ms,
+        });
+        st.pressOrder.sort((a, b) => a.ts - b.ts);
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this._renderReflexModal();
+        this._broadcastReflexMobiles();
+        if (st.pressOrder.length >= participants.length) {
+          setTimeout(() => {
+            if (this.reflexActive && this.reflexState && this.reflexState.stage === "press") {
+              this.resolveReflexPresses();
+            }
+          }, 350);
+        }
+        return;
+      }
+
+      if (st.stage === "assign" && msg.action === "assign") {
+        const quota = st.toAssign[player.id] || 0;
+        if (quota <= 0 || st.submissions[player.id]) return;
+        const clean = {};
+        let used = 0;
+        const raw = msg.allocations && typeof msg.allocations === "object" ? msg.allocations : {};
+        for (const [tid, cRaw] of Object.entries(raw)) {
+          const c = Math.max(0, Math.floor(Number(cRaw) || 0));
+          if (c <= 0 || !participants.some((p) => p.id === tid)) continue;
+          const take = Math.min(c, quota - used);
+          if (take > 0) { clean[tid] = (clean[tid] || 0) + take; used += take; }
+          if (used >= quota) break;
+        }
+        st.submissions[player.id] = clean;
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this._renderReflexModal();
+        this._broadcastReflexMobiles();
+        const assigners = participants.filter((p) => (st.toAssign[p.id] || 0) > 0);
+        if (Object.keys(st.submissions).length >= assigners.length) {
+          setTimeout(() => {
+            if (this.reflexActive && this.reflexState && this.reflexState.stage === "assign") {
+              this.revealReflexLedger();
+            }
+          }, 380);
+        }
+      }
+    }
+
+    resolveReflexPresses() {
+      const st = this.reflexState;
+      if (!this.reflexActive || !st || st.stage !== "press") return;
+      this._clearReflexTimers();
+
+      const participants = this._getActiveReflexPlayers();
+      const overSix = participants.length > 6;
+      const pressedIds = new Set(st.pressOrder.map((x) => x.id));
+      const missing = participants.filter((p) => !pressedIds.has(p.id));
+
+      st.toAssign = {};
+      st.selfDrinks = {};
+      st.submissions = {};
+
+      if (st.pressOrder.length > 0) {
+        st.toAssign[st.pressOrder[0].id] = overSix ? 4 : 2;
+        if (overSix && st.pressOrder.length > 1) {
+          st.toAssign[st.pressOrder[1].id] = 2;
+        }
+      }
+      if (missing.length > 0) {
+        missing.forEach((p) => {
+          st.selfDrinks[p.id] = { amount: 2, reason: "⚡ No pulsó a tiempo" };
+        });
+      } else if (st.pressOrder.length >= 2) {
+        const last = st.pressOrder[st.pressOrder.length - 1];
+        st.selfDrinks[last.id] = { amount: 2, reason: "⚡ Último en pulsar" };
+      }
+
+      const assigners = participants.filter((p) => (st.toAssign[p.id] || 0) > 0);
+      if (assigners.length === 0) {
+        this.revealReflexLedger();
+        return;
+      }
+
+      st.stage = "assign";
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("tension");
+      this._renderReflexModal();
+      this._broadcastReflexMobiles();
+
+      assigners.filter((p) => p.bot).forEach((bot) => {
+        const id = setTimeout(() => {
+          if (!this.reflexActive || !this.reflexState || this.reflexState.stage !== "assign") return;
+          const quota = st.toAssign[bot.id] || 0;
+          const others = participants.filter((x) => x.id !== bot.id);
+          const pool = others.length ? others : participants;
+          const alloc = {};
+          for (let i = 0; i < quota; i++) {
+            const v = pool[Math.floor(Math.random() * pool.length)];
+            alloc[v.id] = (alloc[v.id] || 0) + 1;
+          }
+          this.handleReflexAction(bot, { action: "assign", allocations: alloc });
+        }, 1200 + Math.random() * 1800);
+        this.reflexBotTimers.push(id);
+      });
+    }
+
+    revealReflexLedger() {
+      const st = this.reflexState;
+      if (!this.reflexActive || !st || st.stage === "ledger") return;
+      this._clearReflexTimers();
+      st.stage = "ledger";
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playDrink();
+      }
+      if (window.PartyFX) window.PartyFX.burst(40, 0.5, 0.35, ["#fde047", "#ef4444", "#ffffff"]);
+
+      const participants = this._getActiveReflexPlayers();
+      const phrases = (window.PARTY_ANON_DRINK_PHRASES || ["💘 Tu admirador secreto te invita"]).slice();
+      for (let i = phrases.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [phrases[i], phrases[j]] = [phrases[j], phrases[i]];
+      }
+      let pIdx = 0;
+
+      const giftsByTarget = {};
+      participants.forEach((p) => (giftsByTarget[p.id] = []));
+      Object.entries(st.submissions || {}).forEach(([fromId, alloc]) => {
+        const sender = this.getPlayerById(fromId);
+        if (!sender) return;
+        Object.entries(alloc || {}).forEach(([toId, amt]) => {
+          if (amt > 0 && giftsByTarget[toId]) {
+            giftsByTarget[toId].push({
+              fromId,
+              fromName: sender.name,
+              fromAvatar: sender.avatar,
+              amount: amt,
+              phrase: phrases[(pIdx++) % phrases.length],
+            });
+          }
+        });
+      });
+
+      st.ledger = participants
+        .map((p) => {
+          const ownObj = st.selfDrinks[p.id];
+          const own = ownObj ? ownObj.amount : 0;
+          const ownReason = ownObj ? ownObj.reason : "";
+          const gifts = giftsByTarget[p.id] || [];
+          const totalRound = own + gifts.reduce((s, g) => s + g.amount, 0);
+          p.sips = (p.sips || 0) + totalRound;
+          return { player: p, own, ownReason, gifts, totalRound };
+        })
+        .sort((a, b) => b.totalRound - a.totalRound || (b.player.sips || 0) - (a.player.sips || 0));
+
+      this._renderReflexModal();
+      this._broadcastReflexMobiles();
+    }
+
+    closeReflexAlert(reschedule = true) {
+      this._clearReflexTimers();
+      this.reflexActive = false;
+      this.reflexState = null;
+      const modal = document.getElementById("modal-reflex");
+      if (modal) modal.classList.add("hidden");
+      this._broadcastReflexMobiles();
+      if (this.runner.active) this.runner.resumeFromReflex();
+      if (!this.modalOpen) window.PartyDPad.setScope(`#screen-${this.screen}`, false);
+      if (reschedule && this.previaReflexEnabled && this.inPreviaContext) {
+        this.scheduleNextReflex();
+      }
     }
 
     _esc(str) {

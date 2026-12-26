@@ -284,8 +284,10 @@
       player = null;
       playerToken = "";
       localStorage.removeItem("partydea_player_token");
+      document.body.classList.remove("is-drawing-view", "draw-wide-mode");
       $("view-controller").classList.add("hidden");
       $("view-join").classList.remove("hidden");
+      wsSend({ type: "request_slots" });
       return;
     }
     if (msg.type === "score_update") {
@@ -294,6 +296,10 @@
         if (typeof msg.wins === "number") player.wins = msg.wins;
         $("pb-score").textContent = `🏆 ${player.wins || 0} · ${player.score || 0} pts`;
       }
+      return;
+    }
+    if (msg.type === "reflex_state") {
+      renderReflexOverlay(msg);
       return;
     }
     if (msg.type === "game_state") {
@@ -344,12 +350,15 @@
     list.innerHTML = reclaimable
       .map(
         (s) => `
-      <button class="reclaim-btn" data-slot="${s.id}">
-        <span style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="reclaim-btn" data-slot="${s.id}">
+        <span style="display:flex;align-items:center;gap:9px;min-width:0;">
           ${window.PartyCharacters ? window.PartyCharacters.render(s.charId || s.avatar, { size: "xs", state: "idle", color: s.color, custom: s.charConfig || null }) : s.avatar}
-          <span>#${s.slot} · ${esc(s.name)}</span>
+          <span style="text-align:left;min-width:0;">
+            <strong style="display:block;font-size:15px;color:#fff;">${esc(s.name)}</strong>
+            <small style="display:block;font-size:11.5px;color:#fde68a;">#${s.slot} · ${s.score || 0} pts · 🏆 ${s.wins || 0}</small>
+          </span>
         </span>
-        <span>🏆 ${s.wins || 0} → Volver</span>
+        <span class="reclaim-pill">🔴 Offline · Entrar</span>
       </button>
     `
       )
@@ -361,10 +370,158 @@
         wsSend({
           type: "reclaim_slot",
           playerId: btn.dataset.slot,
-          token: playerToken || "tok_" + Date.now(),
+          token: playerToken || "tok_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         });
       };
     });
+  }
+
+  function renderReflexOverlay(st) {
+    const ov = $("m-reflex-overlay");
+    const card = $("m-reflex-card");
+    if (!ov || !card) return;
+    if (!st || st.mode === "off") {
+      ov.classList.add("hidden");
+      card.innerHTML = "";
+      return;
+    }
+    ov.classList.remove("hidden");
+
+    const adminNextBtn = st.isAdmin
+      ? `<button type="button" id="btn-m-reflex-admin" class="m-btn secondary" style="margin-top:10px;">👑 ${st.mode === "receipt" ? "▶ Volver a la partida" : "⏭️ Continuar / Revelar"}</button>`
+      : "";
+
+    if (st.mode === "buzz") {
+      vibrate([90, 50, 90]);
+      playMobileSound("buzz");
+      card.innerHTML = `
+        <div class="buzzer-wrap" style="padding:8px 4px;">
+          <h2 style="margin:0 0 6px;color:#fef08a;">${esc(st.title || "⚡ ¡ALERTA DE REFLEJOS!")}</h2>
+          <p class="small" style="color:#fecaca;">${esc(st.subtitle || "¡Pulsa ya!")}</p>
+          <button type="button" id="btn-m-reflex-hit" class="giant-buzzer reflex-hit-btn">⚡<br/>¡YA!</button>
+        </div>
+      `;
+      const hitBtn = $("btn-m-reflex-hit");
+      let fired = false;
+      hitBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (fired) return;
+        fired = true;
+        hitBtn.disabled = true;
+        playMobileSound("buzz");
+        vibrate(70);
+        wsSend({ type: "reflex_action", playerId: player ? player.id : null, action: "press" });
+      }, { passive: false });
+      return;
+    }
+
+    if (st.mode === "pressed") {
+      card.innerHTML = `
+        <div style="text-align:center;padding:12px 4px;">
+          <div style="font-size:46px;">⚡</div>
+          <h2 style="color:#6ee7b7;margin:4px 0;">¡Pulsado! Puesto #${st.rank || 1}</h2>
+          <p class="small">Tiempo: <strong>${((st.ms || 0) / 1000).toFixed(2)}s</strong> · Esperando al resto...</p>
+          ${adminNextBtn}
+        </div>
+      `;
+      const ab = $("btn-m-reflex-admin");
+      if (ab) ab.onclick = () => wsSend({ type: "reflex_action", playerId: player ? player.id : null, action: "admin_next" });
+      return;
+    }
+
+    if (st.mode === "assign") {
+      const quota = Math.max(1, Number(st.quota) || 1);
+      const targets = st.targets || [];
+      const alloc = {};
+      targets.forEach((t) => (alloc[t.id] = 0));
+
+      const drawAssign = () => {
+        const used = Object.values(alloc).reduce((a, b) => a + b, 0);
+        const rem = Math.max(0, quota - used);
+        card.innerHTML = `
+          <h3 style="margin:0 0 4px;color:#fde047;">${esc(st.title)}</h3>
+          <p class="small">${esc(st.subtitle || "")}</p>
+          <div class="da-rem-pill ${rem === 0 ? "ready" : ""}">
+            ${rem === 0 ? "✅ ¡Listo para enviar!" : `🍺 Te quedan <strong>${rem}</strong> de ${quota} tragos`}
+          </div>
+          <div class="da-list">
+            ${targets.map((t) => `
+              <div class="da-row" style="border-left:4px solid ${esc(t.color || "#fbbf24")};">
+                <div class="da-who"><span class="da-av">${t.avatar}</span><strong>${esc(t.name)}</strong></div>
+                <div class="da-stepper">
+                  <button type="button" class="da-step-btn" data-rda-m="${esc(t.id)}" ${alloc[t.id] <= 0 ? "disabled" : ""}>−</button>
+                  <span class="da-val">${alloc[t.id]}</span>
+                  <button type="button" class="da-step-btn plus" data-rda-p="${esc(t.id)}" ${rem <= 0 ? "disabled" : ""}>+</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <button type="button" id="btn-rda-send" class="m-btn primary lg" style="margin-top:10px;" ${rem > 0 ? "disabled" : ""}>
+            🚀 Enviar reparto secreto (${used}/${quota})
+          </button>
+        `;
+        card.querySelectorAll("[data-rda-m]").forEach((b) => {
+          b.onclick = () => { if (alloc[b.dataset.rdaM] > 0) { alloc[b.dataset.rdaM]--; playMobileSound("tap"); vibrate(18); drawAssign(); } };
+        });
+        card.querySelectorAll("[data-rda-p]").forEach((b) => {
+          b.onclick = () => {
+            const cur = Object.values(alloc).reduce((a, x) => a + x, 0);
+            if (cur < quota) { alloc[b.dataset.rdaP]++; playMobileSound("tap"); vibrate(22); drawAssign(); }
+          };
+        });
+        const sb = $("btn-rda-send");
+        if (sb && rem === 0) {
+          sb.onclick = () => {
+            playMobileSound("tap");
+            vibrate(50);
+            sb.disabled = true;
+            wsSend({ type: "reflex_action", playerId: player ? player.id : null, action: "assign", allocations: alloc });
+          };
+        }
+      };
+      drawAssign();
+      return;
+    }
+
+    if (st.mode === "waiting") {
+      card.innerHTML = `
+        <div style="text-align:center;padding:12px 4px;">
+          <div style="font-size:44px;">🤫</div>
+          <h3 style="color:#fde047;">${esc(st.title || "Reparto secreto...")}</h3>
+          <p class="small">${esc(st.subtitle || "")}</p>
+          ${adminNextBtn}
+        </div>
+      `;
+      const ab = $("btn-m-reflex-admin");
+      if (ab) ab.onclick = () => wsSend({ type: "reflex_action", playerId: player ? player.id : null, action: "admin_next" });
+      return;
+    }
+
+    if (st.mode === "receipt") {
+      const total = Number(st.totalRound) || 0;
+      const own = Number(st.own) || 0;
+      const gifts = st.gifts || [];
+      const anon = Boolean(st.anonymous);
+      card.innerHTML = `
+        <div style="text-align:center;">
+          <div class="dr-big-num ${total === 0 ? "safe" : ""}">
+            ${total > 0 ? `🍺 BEBES ${total} TRAGO${total > 1 ? "S" : ""}` : "😌 ¡0 TRAGOS! Te libraste"}
+          </div>
+          <div class="dr-items-list">
+            ${own > 0 ? `<div class="dr-gift-item own">📌 <strong>+${own} propio${own > 1 ? "s" : ""}</strong>${st.ownReason ? ` (${esc(st.ownReason)})` : ""}</div>` : ""}
+            ${gifts.map((g) => anon
+              ? `<div class="dr-gift-item anon">🎭 <strong>+${g.amount} 🍺</strong> — "${esc(g.phrase)}"</div>`
+              : `<div class="dr-gift-item">🎯 <strong>+${g.amount} 🍺</strong> de ${g.fromAvatar} <strong>${esc(g.fromName)}</strong></div>`
+            ).join("")}
+            ${total === 0 ? `<div class="dr-gift-item">✨ Nadie te mandó tragos esta vez.</div>` : ""}
+          </div>
+          <p class="small" style="margin:8px 0 0;color:#fde68a;">Acumulado previa: <strong>${st.totalCum || 0} 🍺</strong></p>
+          ${adminNextBtn}
+        </div>
+      `;
+      const ab = $("btn-m-reflex-admin");
+      if (ab) ab.onclick = () => wsSend({ type: "reflex_action", playerId: player ? player.id : null, action: "admin_next" });
+    }
   }
 
   function sendAction(action, extra = {}) {
@@ -444,7 +601,7 @@
   function renderGameState(st) {
     const stage = $("controller-stage");
     const view = st.view || "lobby";
-    const preserveViews = ["draw", "draw_submit", "text_prompt", "guess_input", "guess_image", "cow_input"];
+    const preserveViews = ["draw", "draw_submit", "text_prompt", "guess_input", "guess_image", "cow_input", "horse_bet", "drink_assign"];
     const sig = [
       st.stateKey || "",
       view,
@@ -460,6 +617,9 @@
     }
     lastRenderSig = sig;
     currentGamePhase = st.phase || "";
+    const isDrawingNow = (view === "draw" || view === "draw_submit") && !st.disabled;
+    document.body.classList.toggle("is-drawing-view", isDrawingNow);
+    if (!isDrawingNow) document.body.classList.remove("draw-wide-mode");
 
     if (view !== "draw_submit" || st.disabled) {
       activeGarticAutoSubmit = null;
@@ -844,6 +1004,53 @@
       return;
     }
 
+    if (view === "gartic_vote") {
+      const opts = st.options || [];
+      stage.innerHTML = `
+        <div class="card">
+          <h3>${esc(st.title || "🗳️ Puntúa esta historia")}</h3>
+          <p class="small">${esc(st.subtitle || "¿Qué tal se transmitió el mensaje?")}</p>
+          ${(st.origText || st.guessText) ? `
+            <div class="gv-summary">
+              ${st.origText ? `<div>📝 <strong>Original:</strong> "${esc(st.origText)}"</div>` : ""}
+              ${st.guessText ? `<div>🤔 <strong>Final:</strong> "${esc(st.guessText)}"</div>` : ""}
+            </div>
+          ` : ""}
+          <div class="gv-stack">
+            ${opts.map((o) => `
+              <button type="button" class="gv-btn ${st.votedId === o.id ? "chosen" : ""}" data-gvid="${esc(o.id)}" style="--gvcol:${esc(o.color || "#fbbf24")}">
+                <span>${esc(o.icon)} ${esc(o.label)}</span>
+                <span class="gv-pts">+${o.pts} pts</span>
+              </button>
+            `).join("")}
+          </div>
+          ${st.canAdminValidate ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(251,191,36,0.35);">
+              <p class="small" style="margin-bottom:6px;color:#fde68a;">👑 Validación rápida de Admin (cierra y puntúa ya):</p>
+              <div class="chip-grid" style="margin-bottom:0;">
+                ${opts.map((o) => `<button type="button" class="chip-btn" data-gadmin="${esc(o.id)}">${esc(o.icon)} ${esc(o.pts)} pts</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      stage.querySelectorAll("[data-gvid]").forEach((b) => {
+        b.onclick = () => {
+          playMobileSound("tap");
+          vibrate(35);
+          sendAction("gartic_vote", { category: b.dataset.gvid });
+        };
+      });
+      stage.querySelectorAll("[data-gadmin]").forEach((b) => {
+        b.onclick = () => {
+          playMobileSound("tap");
+          vibrate(45);
+          wsSend({ type: "admin_action", playerId: player ? player.id : null, action: "gartic_admin_rate", category: b.dataset.gadmin });
+        };
+      });
+      return;
+    }
+
     if (view === "vote_player") {
       const list = st.players || [];
       stage.innerHTML = `
@@ -877,21 +1084,30 @@
     if (view === "draw" || view === "draw_submit") {
       const isSubmit = view === "draw_submit";
       stage.innerHTML = `
-        <div class="card">
-          <h3>${esc(st.title)}</h3>
-          <p class="small">${esc(st.subtitle || "")}</p>
-          <div class="draw-tools">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div class="card draw-card">
+          <div class="draw-canvas-col">
+            <div class="draw-header-bar">
+              <div class="draw-title-wrap">
+                <h3>${esc(st.title)}</h3>
+                <p class="small draw-sub">${esc(st.subtitle || "Puedes girar el móvil en horizontal para dibujar más cómodo")}</p>
+              </div>
+              <button type="button" id="btn-draw-fs" class="icon-btn draw-fs-btn" title="Modo horizontal / pantalla completa">↔️</button>
+            </div>
+            <div class="draw-canvas-wrap">
+              <canvas id="m-draw-canvas" width="640" height="360"></canvas>
+            </div>
+          </div>
+          <div class="draw-sidebar">
+            <div class="draw-colors-grid">
               ${DRAW_COLORS.map((c) => `<button type="button" class="color-swatch ${c === currentDrawColor ? "active" : ""}" style="background:${c}" data-col="${c}"></button>`).join("")}
             </div>
-            <div style="display:flex;gap:6px;">
+            <div class="draw-actions-row">
               <button type="button" id="btn-draw-undo" class="icon-btn" title="Deshacer paso" disabled>↩️</button>
               <button type="button" id="btn-draw-size" class="icon-btn" title="Grosor">●</button>
               <button type="button" id="btn-draw-clear" class="icon-btn" title="Borrar todo">🗑️</button>
             </div>
+            ${isSubmit ? `<button type="button" id="btn-gartic-draw-send" class="m-btn primary draw-send-btn" ${st.disabled ? "disabled" : ""}>📤 Enviar dibujo</button>` : ""}
           </div>
-          <canvas id="m-draw-canvas" width="640" height="360"></canvas>
-          ${isSubmit ? `<button type="button" id="btn-gartic-draw-send" class="m-btn primary" style="margin-top:16px;" ${st.disabled ? "disabled" : ""}>📤 Enviar dibujo</button>` : ""}
         </div>
       `;
       setupDrawCanvas(isSubmit, st.disabled, st.phase || "GARTIC_DRAW");
@@ -977,10 +1193,11 @@
 
     if (view === "cow_admin_reveal") {
       const list = st.entries || [];
+      const step = st.adjStep || 1;
       stage.innerHTML = `
         <div class="card cow-admin-card">
           <h3>⚖️ Árbitro Admin · Mente Vacuna</h3>
-          <p class="small">Si alguien puso un sinónimo que el juego no detectó (ej: fútbol / soccer), dale <strong>+1</strong> (o quita <strong>-1</strong>):</p>
+          <p class="small">Si alguien puso un sinónimo que el juego no detectó (ej: fútbol / soccer), dale <strong>+${step}</strong> (o quita <strong>-${step}</strong>):</p>
           <div class="cow-adj-list">
             ${list
               .map(
@@ -988,11 +1205,11 @@
               <div class="cow-adj-row">
                 <div class="cow-adj-info">
                   <strong>${e.avatar} ${esc(e.name)}</strong>
-                  <small>"${esc(e.raw)}" · ${e.score}/${st.targetPts} pts ${e.adminAdj ? `(⚖️ ${e.adminAdj > 0 ? "+" + e.adminAdj : e.adminAdj})` : ""}</small>
+                  <small>"${esc(e.raw)}" · ${st.isPopurri ? `${e.score} pts` : `${e.score}/${st.targetPts} pts`} ${e.adminAdj ? `(⚖️ ${e.adminAdj > 0 ? "+" + e.adminAdj : e.adminAdj})` : ""}</small>
                 </div>
                 <div class="cow-adj-btns">
-                  <button type="button" class="cow-adj-btn minus" data-adj-pid="${e.id}" data-adj-d="-1">-1</button>
-                  <button type="button" class="cow-adj-btn plus" data-adj-pid="${e.id}" data-adj-d="1">+1</button>
+                  <button type="button" class="cow-adj-btn minus" data-adj-pid="${e.id}" data-adj-d="${-step}">-${step}</button>
+                  <button type="button" class="cow-adj-btn plus" data-adj-pid="${e.id}" data-adj-d="${step}">+${step}</button>
                 </div>
               </div>
             `
@@ -1039,35 +1256,45 @@
     }
 
     if (view === "codenames_spymaster") {
+      const isSim = Boolean(st.secretSimultaneous);
       const teamName = st.team === "red" ? "🔴 JEFE EQUIPO ROJO" : "🔵 JEFE EQUIPO AZUL";
+      const scoreBadge = isSim ? `🎯 4 tuyas · 💀 1 negra` : `🔴 ${st.remRed} · 🔵 ${st.remBlue}`;
+      const numOpts = isSim ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6, 7, 8, 9, "∞"];
+      const statusTxt = isSim
+        ? (st.teamStage === "done"
+            ? "✅ ¡Tu equipo terminó en secreto! Esperando al rival..."
+            : `🎯 Pista secreta: <strong>${esc(st.clue?.word || "")} · ${st.clue?.num || ""}</strong> (${st.picksCount || 0} elegidas)`)
+        : (st.clue
+            ? `🎯 Pista activa: <strong>${esc(st.clue.word)} · ${st.clue.num}</strong>`
+            : `Turno de ${st.turn === "red" ? "🔴 Rojo" : "🔵 Azul"}...`);
       stage.innerHTML = `
         <div class="card cn-mobile-card team-${st.team}">
           <div class="cn-m-head">
             <strong>🕵️ ${teamName}</strong>
-            <span>🔴 ${st.remRed} · 🔵 ${st.remBlue}</span>
+            <span>${scoreBadge}</span>
           </div>
           ${st.canGiveClue
             ? `<form id="m-cn-clue-form" class="cn-clue-form">
                 <input type="text" id="cn-clue-word" class="m-input" placeholder="1 palabra pista..." autocomplete="off" />
                 <select id="cn-clue-num" class="m-input" style="width:86px;">
-                  ${[1, 2, 3, 4, 5, 6, 7, 8, 9, "∞"].map((n) => `<option value="${n}">${n}</option>`).join("")}
+                  ${numOpts.map((n) => `<option value="${n}">${n}</option>`).join("")}
                 </select>
                 <button type="submit" class="m-btn primary" style="margin:0;width:auto;padding:12px 14px;">Enviar</button>
               </form>`
-            : `<p class="small" style="margin:6px 0;">${st.clue ? `🎯 Pista activa: <strong>${esc(st.clue.word)} · ${st.clue.num}</strong>` : `Turno de ${st.turn === "red" ? "🔴 Rojo" : "🔵 Azul"}...`}</p>`}
-          <div class="cn-m-grid">
+            : `<p class="small" style="margin:6px 0;">${statusTxt}</p>`}
+          <div class="cn-m-grid ${st.cols === 4 ? "cols-4" : ""}">
             ${(st.board || [])
               .map(
                 (c) => `
-              <div class="cn-m-cell c-${c.color} ${c.revealed ? "rev" : ""}">
+              <div class="cn-m-cell c-${c.color} ${c.revealed ? "rev" : ""} ${c.picked ? "picked" : ""}">
                 <span>${esc(c.word)}</span>
-                ${c.color === "black" ? "💀" : ""}
+                ${c.color === "black" ? "💀" : ""}${c.picked ? " 🔒" : ""}
               </div>
             `
               )
               .join("")}
           </div>
-          <p class="small" style="text-align:center;margin:8px 0 0;">🔒 ¡No enseñes tu pantalla! Rojo · Azul · Beige neutral · ⬛ Negra = derrota.</p>
+          <p class="small" style="text-align:center;margin:8px 0 0;">${isSim ? "🔒 ¡En secreto! Ambos equipos juegan a la vez — nada se revela hasta que acabéis los dos." : "🔒 ¡No enseñes tu pantalla! Rojo · Azul · Beige neutral · ⬛ Negra = derrota."}</p>
         </div>
       `;
       const f = $("m-cn-clue-form");
@@ -1086,29 +1313,33 @@
     }
 
     if (view === "codenames_operative") {
+      const isSim = Boolean(st.secretSimultaneous);
       const teamName = st.team === "red" ? "🔴 AGENTE ROJO" : "🔵 AGENTE AZUL";
+      const scoreBadge = isSim ? `🎯 4 tuyas · 💀 1 negra` : `🔴 ${st.remRed} · 🔵 ${st.remBlue}`;
       stage.innerHTML = `
         <div class="card cn-mobile-card team-${st.team}">
           <div class="cn-m-head">
             <strong>${teamName}</strong>
-            <span>🔴 ${st.remRed} · 🔵 ${st.remBlue}</span>
+            <span>${scoreBadge}</span>
           </div>
-          ${st.clue
-            ? `<div class="cn-m-clue">🎯 PISTA: <strong>${esc(st.clue.word)} · ${st.clue.num}</strong> ${st.canGuess ? `(${st.guessesLeft > 20 ? "∞" : st.guessesLeft} intentos)` : ""}</div>`
-            : `<p class="small">Esperando pista del Jefe de ${st.turn === "red" ? "🔴 Rojo" : "🔵 Azul"}...</p>`}
-          <div class="cn-m-grid">
+          ${isSim && st.teamStage === "done"
+            ? `<div class="cn-m-clue">✅ ¡Selección enviada en secreto! (${st.picksCount || 0} palabras) — Esperando al equipo rival...</div>`
+            : st.clue
+              ? `<div class="cn-m-clue">🎯 PISTA SECRETA: <strong>${esc(st.clue.word)} · ${st.clue.num}</strong> ${st.canGuess ? `(${st.guessesLeft > 20 ? "∞" : st.guessesLeft} intentos)` : ""}</div>`
+              : `<p class="small">${isSim ? "Esperando la pista secreta de tu Jefe..." : `Esperando pista del Jefe de ${st.turn === "red" ? "🔴 Rojo" : "🔵 Azul"}...`}</p>`}
+          <div class="cn-m-grid ${st.cols === 4 ? "cols-4" : ""}">
             ${(st.board || [])
               .map(
                 (c) => `
-              <button type="button" class="cn-m-cell c-${c.color} ${c.revealed ? "rev" : "pickable"}" data-cn-pick="${c.idx}" ${st.canGuess && !c.revealed ? "" : "disabled"}>
+              <button type="button" class="cn-m-cell c-${c.color} ${c.revealed ? "rev" : "pickable"} ${c.picked ? "picked" : ""}" data-cn-pick="${c.idx}" ${st.canGuess && !c.revealed && !c.picked ? "" : "disabled"}>
                 <span>${esc(c.word)}</span>
-                ${c.revealed && c.color === "black" ? "💀" : ""}
+                ${c.revealed && c.color === "black" ? "💀" : ""}${c.picked ? " 🔒" : ""}
               </button>
             `
               )
               .join("")}
           </div>
-          ${st.canGuess ? `<button type="button" id="btn-cn-pass-m" class="m-btn secondary">✋ Terminar turno</button>` : ""}
+          ${st.canGuess ? `<button type="button" id="btn-cn-pass-m" class="m-btn secondary">${isSim ? "✅ Confirmar selección y terminar" : "✋ Terminar turno"}</button>` : ""}
         </div>
       `;
       if (st.canGuess) {
@@ -1122,6 +1353,143 @@
         const passBtn = $("btn-cn-pass-m");
         if (passBtn) passBtn.onclick = () => { playMobileSound("tap"); sendAction("cn_pass"); };
       }
+      return;
+    }
+
+    if (view === "horse_bet") {
+      const horses = st.horses || [];
+      let chosenSuit = horses[0] ? horses[0].id : "oros";
+      let chosenAmt = 2;
+
+      const renderHorseForm = () => {
+        const curH = horses.find((h) => h.id === chosenSuit) || horses[0];
+        stage.innerHTML = `
+          <div class="card">
+            <h3>${esc(st.title || "🐎 Carrera de Caballos")}</h3>
+            <p class="small">${esc(st.subtitle || "Elige caballo y apuesta 1–5 tragos")}</p>
+            <div class="horse-m-grid">
+              ${horses.map((h) => `
+                <button type="button" class="horse-m-btn ${chosenSuit === h.id ? "active" : ""}" data-hsuit="${esc(h.id)}" style="--hcol:${esc(h.color)}">
+                  <span class="hm-ico">${h.icon} ${h.horse}</span>
+                  <strong>${esc(h.name)}</strong>
+                </button>
+              `).join("")}
+            </div>
+            <label class="m-label" style="margin-top:12px;">🍺 ¿Cuántos tragos apuestas? (1º reparte ×2 · 4º bebe)</label>
+            <div class="bet-num-row">
+              ${[1, 2, 3, 4, 5].map((n) => `
+                <button type="button" class="bet-num-btn ${chosenAmt === n ? "active" : ""}" data-hamt="${n}">${n} 🍺</button>
+              `).join("")}
+            </div>
+            <button type="button" id="btn-horse-confirm" class="m-btn primary lg" style="margin-top:14px;">
+              🏁 Apostar ${chosenAmt} 🍺 a ${curH ? `${curH.icon} ${esc(curH.name)}` : ""}
+            </button>
+          </div>
+        `;
+        stage.querySelectorAll("[data-hsuit]").forEach((b) => {
+          b.onclick = () => { playMobileSound("tap"); vibrate(25); chosenSuit = b.dataset.hsuit; renderHorseForm(); };
+        });
+        stage.querySelectorAll("[data-hamt]").forEach((b) => {
+          b.onclick = () => { playMobileSound("tap"); vibrate(25); chosenAmt = Number(b.dataset.hamt); renderHorseForm(); };
+        });
+        const confirmBtn = $("btn-horse-confirm");
+        if (confirmBtn) {
+          confirmBtn.onclick = () => {
+            playMobileSound("tap");
+            vibrate(45);
+            confirmBtn.disabled = true;
+            sendAction("horse_bet", { suit: chosenSuit, amount: chosenAmt });
+          };
+        }
+      };
+      renderHorseForm();
+      return;
+    }
+
+    if (view === "drink_assign") {
+      const quota = Math.max(1, Number(st.quota) || 1);
+      const targets = st.targets || [];
+      const alloc = {};
+      targets.forEach((t) => (alloc[t.id] = 0));
+
+      const renderAssigner = () => {
+        const used = Object.values(alloc).reduce((a, b) => a + b, 0);
+        const rem = Math.max(0, quota - used);
+        stage.innerHTML = `
+          <div class="card">
+            <h3>${esc(st.title || `🍺 Reparte ${quota} tragos`)}</h3>
+            <p class="small">${esc(st.subtitle || "")}</p>
+            <div class="da-rem-pill ${rem === 0 ? "ready" : ""}">
+              ${rem === 0 ? "✅ ¡Listo para enviar en secreto!" : `🍺 Te quedan <strong>${rem}</strong> de ${quota} tragos por asignar`}
+            </div>
+            <div class="da-list">
+              ${targets.map((t) => `
+                <div class="da-row" style="border-left:4px solid ${esc(t.color || "#fbbf24")};">
+                  <div class="da-who">
+                    <span class="da-av">${t.avatar}</span>
+                    <strong>${esc(t.name)}</strong>
+                  </div>
+                  <div class="da-stepper">
+                    <button type="button" class="da-step-btn" data-da-m="${esc(t.id)}" ${alloc[t.id] <= 0 ? "disabled" : ""}>−</button>
+                    <span class="da-val">${alloc[t.id]}</span>
+                    <button type="button" class="da-step-btn plus" data-da-p="${esc(t.id)}" ${rem <= 0 ? "disabled" : ""}>+</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <button type="button" id="btn-da-send" class="m-btn primary lg" style="margin-top:12px;" ${rem > 0 ? "disabled" : ""}>
+              🚀 Enviar reparto secreto (${used}/${quota})
+            </button>
+          </div>
+        `;
+        stage.querySelectorAll("[data-da-m]").forEach((b) => {
+          b.onclick = () => {
+            const id = b.dataset.daM;
+            if (alloc[id] > 0) { alloc[id]--; playMobileSound("tap"); vibrate(18); renderAssigner(); }
+          };
+        });
+        stage.querySelectorAll("[data-da-p]").forEach((b) => {
+          b.onclick = () => {
+            const id = b.dataset.daP;
+            const curUsed = Object.values(alloc).reduce((a, x) => a + x, 0);
+            if (curUsed < quota) { alloc[id]++; playMobileSound("tap"); vibrate(22); renderAssigner(); }
+          };
+        });
+        const sendBtn = $("btn-da-send");
+        if (sendBtn && rem === 0) {
+          sendBtn.onclick = () => {
+            playMobileSound("tap");
+            vibrate(50);
+            sendBtn.disabled = true;
+            sendAction("drink_assign_submit", { allocations: alloc });
+          };
+        }
+      };
+      renderAssigner();
+      return;
+    }
+
+    if (view === "drink_receipt") {
+      const total = Number(st.totalRound) || 0;
+      const own = Number(st.own) || 0;
+      const gifts = st.gifts || [];
+      const anon = Boolean(st.anonymous);
+      stage.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <div class="dr-big-num ${total === 0 ? "safe" : ""}">
+            ${total > 0 ? `🍺 BEBES ${total} TRAGO${total > 1 ? "S" : ""}` : "😌 ¡0 TRAGOS! Te libraste"}
+          </div>
+          <div class="dr-items-list">
+            ${own > 0 ? `<div class="dr-gift-item own">📌 <strong>+${own} propio${own > 1 ? "s" : ""}</strong>${st.ownReason ? ` (${esc(st.ownReason)})` : ""}</div>` : ""}
+            ${gifts.map((g) => anon
+              ? `<div class="dr-gift-item anon">🎭 <strong>+${g.amount} 🍺</strong> — "${esc(g.phrase)}"</div>`
+              : `<div class="dr-gift-item">🎯 <strong>+${g.amount} 🍺</strong> de ${g.fromAvatar} <strong>${esc(g.fromName)}</strong></div>`
+            ).join("")}
+            ${total === 0 ? `<div class="dr-gift-item">✨ Nadie te mandó tragos esta ronda.</div>` : ""}
+          </div>
+          <p class="small" style="margin:10px 0 0;color:#fde68a;">Total acumulado en la previa: <strong>${st.totalCum || 0} 🍺</strong></p>
+        </div>
+      `;
       return;
     }
 
@@ -1281,6 +1649,31 @@
       }
     };
 
+    const fsBtn = $("btn-draw-fs");
+    if (fsBtn) {
+      fsBtn.onclick = async () => {
+        playMobileSound("tap");
+        const wide = document.body.classList.toggle("draw-wide-mode");
+        try {
+          if (wide) {
+            if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+              await document.documentElement.requestFullscreen();
+            }
+            if (screen.orientation && screen.orientation.lock) {
+              await screen.orientation.lock("landscape");
+            }
+          } else {
+            if (screen.orientation && screen.orientation.unlock) {
+              screen.orientation.unlock();
+            }
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen();
+            }
+          }
+        } catch (_) {}
+      };
+    }
+
     // Touch events (critical for smooth iOS Safari drawing without page scroll!)
     canvas.addEventListener("touchstart", (e) => {
       if (disabled) return;
@@ -1289,6 +1682,7 @@
       const t = e.touches[0];
       drawing = true;
       last = getPos(t.clientX, t.clientY);
+      drawSegment(last, { x: Math.min(1, last.x + 0.001), y: Math.min(1, last.y + 0.001) });
     }, { passive: false });
 
     canvas.addEventListener("touchmove", (e) => {
@@ -1309,6 +1703,7 @@
       saveUndoPoint();
       drawing = true;
       last = getPos(e.clientX, e.clientY);
+      drawSegment(last, { x: Math.min(1, last.x + 0.001), y: Math.min(1, last.y + 0.001) });
     });
     canvas.addEventListener("mousemove", (e) => {
       if (!drawing || !last || disabled) return;
@@ -1486,5 +1881,17 @@
     renderAvatars();
     bindStaticEvents();
     connectWS();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !joined && ws && ws.readyState === WebSocket.OPEN) {
+      wsSend({ type: "request_slots" });
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    try {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.close(1000, "pagehide");
+    } catch (_) {}
   });
 })();

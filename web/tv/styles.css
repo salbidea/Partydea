@@ -497,11 +497,17 @@ html, body {
 .dr-tag.draw { background: rgba(251,191,36,0.24); color: #fde68a; border: 1px solid var(--gold); }
 .dr-tag.wait { opacity: 0.65; }
 
-.gartic-strip { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 0.75rem 0; }
-.gartic-step { width: 14rem; padding: 0.72rem; border-radius: 0.9rem; background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
-.g-author { font-weight: 700; color: var(--gold); margin-bottom: 0.38rem; font-size: 0.84rem; }
-.g-text { font-size: 0.98rem; font-weight: 700; }
+.gartic-strip { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin: 0.5rem 0; }
+.gartic-step { width: 13.5rem; padding: 0.65rem; border-radius: 0.9rem; background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+.g-author { font-weight: 700; color: var(--gold); margin-bottom: 0.35rem; font-size: 0.82rem; }
+.g-text { font-size: 0.96rem; font-weight: 700; }
 .gartic-img { width: 100%; border-radius: 0.6rem; background: #fff; }
+.gartic-vote-legend { display: flex; gap: 0.45rem; justify-content: center; flex-wrap: wrap; margin: 0.35rem 0 0.45rem; }
+.gv-pill {
+  padding: 0.25rem 0.65rem; border-radius: 99px; font-size: 0.78rem; font-weight: 800;
+  background: rgba(255,255,255,0.09); border: 1.5px solid var(--gvcol, var(--border)); color: #fff;
+}
+.gv-participants { font-size: 0.84rem; color: #fde68a; font-weight: 800; margin: 0.15rem 0 0.35rem; }
 
 .podium-stage { display: flex; flex-direction: column; max-height: 100%; }
 .podium-head-row { display: flex; align-items: center; justify-content: center; gap: 0.7rem; margin-bottom: 0.3rem; }
@@ -1214,6 +1220,13 @@ html, body {
   display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr);
   gap: 0.45rem; flex: 1; min-height: 0; perspective: 900px;
 }
+.cn-grid-5x5.cn-grid-3x4 {
+  grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 0.65rem;
+}
+.cn-pick-tags {
+  display: inline-flex; gap: 0.25rem; margin-top: 0.25rem; padding: 0.1rem 0.45rem;
+  border-radius: 99px; background: rgba(0, 0, 0, 0.45); font-size: 0.82rem; font-weight: 900;
+}
 .cn-card {
   position: relative; border-radius: 0.72rem; border: 2px solid rgba(251, 191, 36, 0.42);
   background: linear-gradient(180deg, #f8f0dc 0%, #e7d7b5 100%);
@@ -1235,3 +1248,219 @@ html, body {
 }
 .cn-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.25rem 0.4rem; }
 .cn-log { font-size: 0.82rem; color: #fde68a; font-weight: 700; }
+
+/* ==================== PREVIA / BEER THEME (GOLDEN BEER + BUBBLES + WHITE FOAM TOP) ==================== */
+.beer-backdrop {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  opacity: 0; visibility: hidden; transition: opacity 0.45s ease;
+  background: radial-gradient(circle at 50% 24%, #fde047 0%, #f59e0b 32%, #d97706 72%, #92400e 100%);
+}
+body.beer-theme .beer-backdrop { opacity: 1; visibility: visible; }
+body.beer-theme .bg-canvas { opacity: 0; }
+
+.beer-bubbles-layer { position: absolute; inset: 0; overflow: hidden; }
+.beer-bubbles-layer .bb {
+  position: absolute; bottom: -32px; left: var(--x, 50%);
+  width: var(--sz, 12px); height: var(--sz, 12px); border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(254, 249, 195, 0.32) 60%, rgba(255,255,255,0.06));
+  border: 1px solid rgba(255,255,255,0.5);
+  animation: beerBubbleRise var(--dur, 7s) linear infinite;
+  animation-delay: var(--del, 0s);
+  will-change: transform, opacity;
+}
+@keyframes beerBubbleRise {
+  0%   { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0; }
+  12%  { opacity: 0.75; }
+  50%  { transform: translate3d(10px, -50vh, 0) scale(1); opacity: 0.65; }
+  88%  { opacity: 0.5; }
+  100% { transform: translate3d(-8px, -108vh, 0) scale(1.15); opacity: 0; }
+}
+
+.beer-foam-top {
+  position: absolute; top: 0; left: 0; right: 0; height: 4.1rem; z-index: 2;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 62%, rgba(255, 251, 235, 0.92) 86%, rgba(255, 251, 235, 0) 100%);
+  box-shadow: 0 6px 26px rgba(120, 53, 15, 0.28);
+}
+.foam-wave {
+  position: absolute; left: -3%; right: -3%; bottom: -1.15rem; height: 2.3rem;
+  background-repeat: repeat-x;
+}
+.foam-w1 {
+  background-image:
+    radial-gradient(circle at 2.2rem 0.25rem, #ffffff 1.7rem, transparent 1.75rem),
+    radial-gradient(circle at 5.2rem 0.55rem, #fffbeb 2.05rem, transparent 2.1rem),
+    radial-gradient(circle at 8.4rem 0.2rem, #ffffff 1.55rem, transparent 1.6rem);
+  background-size: 9.6rem 2.3rem;
+  filter: drop-shadow(0 5px 8px rgba(146, 64, 14, 0.22));
+}
+.foam-w2 {
+  bottom: -0.75rem; opacity: 0.85;
+  background-image:
+    radial-gradient(circle at 3.6rem 0.2rem, #fef3c7 1.35rem, transparent 1.4rem),
+    radial-gradient(circle at 7.0rem 0.45rem, #ffffff 1.6rem, transparent 1.65rem);
+  background-size: 8.6rem 2.2rem;
+}
+
+/* High-contrast Beer Theme UI Overrides */
+body.beer-theme .screen { padding-top: 3.1rem; }
+body.beer-theme .sub-header h2,
+body.beer-theme .lobby-title-badge h2 { color: #3b1704; text-shadow: 0 1px 0 rgba(255, 251, 235, 0.75); }
+body.beer-theme .sub-header .muted,
+body.beer-theme .lobby-title-badge .muted { color: #5c2707; font-weight: 700; }
+body.beer-theme .tv-btn.ghost {
+  background: rgba(59, 23, 4, 0.86); color: #fef3c7; border-color: rgba(254, 240, 138, 0.55);
+}
+body.beer-theme .header-players-pill,
+body.beer-theme .lobby-tag {
+  background: rgba(59, 23, 4, 0.88); color: #fde047; border: 1.5px solid #fef08a;
+}
+body.beer-theme .panel,
+body.beer-theme .mode-card,
+body.beer-theme .game-card,
+body.beer-theme .top-hud {
+  background: rgba(45, 19, 4, 0.88);
+  border-color: rgba(254, 240, 138, 0.52);
+  box-shadow: 0 12px 30px rgba(69, 26, 3, 0.42);
+}
+body.beer-theme .mode-card.previa-card {
+  background: linear-gradient(155deg, rgba(62, 26, 5, 0.92), rgba(35, 14, 3, 0.94));
+}
+body.beer-theme .focusable.focused,
+body.beer-theme .focusable:focus {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 4px #fef08a, 0 0 28px rgba(255, 255, 255, 0.85) !important;
+}
+
+/* ==================== CARRERA DE CABALLOS (PREVIA) ==================== */
+.horse-stage { display: flex; flex-direction: column; gap: 0.55rem; width: 100%; max-width: 72rem; padding: 0.9rem 1.15rem !important; }
+.horse-top-strip { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.horse-drawn-card {
+  display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.42rem 0.95rem;
+  border-radius: 0.9rem; background: rgba(255,255,255,0.12); border: 2px solid var(--gold);
+  font-size: 1rem; font-weight: 900; color: #fff; animation: popSplash 0.25s ease;
+}
+.horse-drawn-card.setback { background: linear-gradient(135deg, #dc2626, #7f1d1d); border-color: #fecaca; }
+
+.horse-track-wrap {
+  display: flex; flex-direction: column; gap: 0.42rem;
+  background: linear-gradient(180deg, rgba(20, 83, 45, 0.88), rgba(6, 78, 59, 0.92));
+  border: 2.5px solid #fde047; border-radius: 1.1rem; padding: 0.7rem 0.85rem;
+}
+.horse-lane {
+  display: grid; grid-template-columns: 7.4rem repeat(8, 1fr); gap: 0.28rem; align-items: center;
+}
+.horse-lane-meta {
+  display: flex; flex-direction: column; gap: 0.1rem; padding: 0.28rem 0.45rem;
+  border-radius: 0.65rem; background: rgba(0,0,0,0.38); border-left: 4px solid var(--hcol, #fbbf24);
+}
+.horse-lane-title { font-size: 0.88rem; font-weight: 900; color: #fff; }
+.horse-lane-bets { font-size: 0.68rem; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.horse-cell {
+  height: 3.1rem; border-radius: 0.55rem; display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.08); border: 1px dashed rgba(255,255,255,0.2); position: relative;
+}
+.horse-cell.finish {
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,0.22) 0 8px, rgba(0,0,0,0.25) 8px 16px);
+  border: 2px solid #fde047;
+}
+.horse-token {
+  display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.22rem 0.45rem;
+  border-radius: 0.6rem; background: var(--hcol, #f59e0b); color: #fff; font-weight: 900;
+  font-size: 1.15rem; box-shadow: 0 4px 12px rgba(0,0,0,0.45); border: 2px solid #fff;
+  animation: popSplash 0.22s ease;
+}
+.horse-rank-badge {
+  position: absolute; top: -6px; right: -4px; font-size: 0.78rem; padding: 0.05rem 0.35rem;
+  border-radius: 99px; background: #111827; border: 1px solid #fde047; color: #fde047; font-weight: 900;
+}
+
+.horse-setback-row {
+  display: grid; grid-template-columns: 7.4rem repeat(8, 1fr); gap: 0.28rem; align-items: center;
+  padding-top: 0.35rem; border-top: 1.5px dashed rgba(254, 240, 138, 0.35);
+}
+.horse-setback-lbl { font-size: 0.74rem; font-weight: 900; color: #fde68a; text-align: right; padding-right: 0.3rem; }
+.setback-card {
+  height: 2.35rem; border-radius: 0.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 900; border: 1.5px solid rgba(255,255,255,0.28);
+  background: linear-gradient(145deg, #1e293b, #0f172a); color: #cbd5e1;
+}
+.setback-card.flipped {
+  background: linear-gradient(145deg, #dc2626, #7f1d1d); border-color: #fecaca; color: #fff;
+  animation: popSplash 0.3s ease;
+}
+
+.horse-bet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem; width: 100%; margin: 0.45rem 0; }
+.horse-bet-col {
+  padding: 0.65rem; border-radius: 0.9rem; background: rgba(0,0,0,0.34);
+  border: 2px solid var(--hcol, #fbbf24); display: flex; flex-direction: column; gap: 0.35rem;
+}
+.horse-bet-col h4 { margin: 0; font-size: 1rem; color: #fff; text-align: center; }
+.horse-bet-chip {
+  padding: 0.24rem 0.5rem; border-radius: 0.55rem; background: rgba(255,255,255,0.1);
+  font-size: 0.78rem; font-weight: 800; color: #fef3c7; display: flex; justify-content: space-between;
+}
+
+/* ==================== UNIVERSAL DRINK REVEAL LEDGER ==================== */
+.drink-ledger-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 0.6rem; width: 100%; max-height: 52vh; overflow-y: auto; padding: 0.2rem;
+}
+.drink-ledger-card {
+  padding: 0.7rem 0.85rem; border-radius: 0.95rem; text-align: left;
+  background: rgba(0, 0, 0, 0.38); border: 2px solid rgba(254, 240, 138, 0.35);
+  display: flex; flex-direction: column; gap: 0.32rem;
+}
+.drink-ledger-card.heavy { border-color: #f97316; background: linear-gradient(155deg, rgba(154, 52, 18, 0.68), rgba(45, 19, 4, 0.9)); }
+.drink-ledger-card.safe  { border-color: #34d399; opacity: 0.85; }
+.dl-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.dl-who { display: flex; align-items: center; gap: 0.45rem; font-weight: 900; font-size: 0.95rem; color: #fff; }
+.dl-total {
+  padding: 0.22rem 0.6rem; border-radius: 99px; font-weight: 900; font-size: 0.92rem;
+  background: #f59e0b; color: #3b1704;
+}
+.drink-ledger-card.safe .dl-total { background: #10b981; color: #052e16; }
+.dl-items { display: flex; flex-direction: column; gap: 0.22rem; font-size: 0.8rem; color: #fef3c7; }
+.dl-gift-row {
+  padding: 0.24rem 0.48rem; border-radius: 0.5rem; background: rgba(255,255,255,0.08);
+  line-height: 1.25;
+}
+.dl-gift-row.own { background: rgba(239, 68, 68, 0.24); border-left: 3px solid #f87171; }
+.dl-gift-row.anon { background: rgba(251, 191, 36, 0.16); border-left: 3px solid #fde047; font-style: italic; }
+.dl-cum { font-size: 0.72rem; color: #fcd34d; opacity: 0.85; margin-top: auto; padding-top: 0.15rem; }
+
+/* ==================== SURPRISE REFLEX ALERT OVERLAY (TV) ==================== */
+.reflex-backdrop {
+  z-index: 95 !important;
+  background: radial-gradient(circle at center, rgba(220, 38, 38, 0.72), rgba(15, 7, 2, 0.94) 72%) !important;
+  animation: reflexPulseBg 0.9s ease-in-out infinite alternate;
+}
+@keyframes reflexPulseBg {
+  from { box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.45); }
+  to   { box-shadow: inset 0 0 120px rgba(251, 191, 36, 0.65); }
+}
+.reflex-card {
+  max-width: 68rem !important; width: 92vw !important; text-align: center;
+  border: 3px solid #fde047 !important;
+  background: linear-gradient(160deg, rgba(69, 10, 10, 0.96), rgba(35, 14, 3, 0.97)) !important;
+  box-shadow: 0 0 60px rgba(239, 68, 68, 0.65), 0 20px 50px rgba(0, 0, 0, 0.7) !important;
+  display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+}
+.reflex-siren-title {
+  font-size: 2.35rem; font-weight: 900; margin: 0; color: #fef08a;
+  text-shadow: 0 4px 20px rgba(239, 68, 68, 0.85); letter-spacing: 1px;
+  animation: popSplash 0.35s ease;
+}
+.reflex-timer-big {
+  font-size: 2.6rem; font-weight: 900; color: #fff;
+  padding: 0.25rem 1.2rem; border-radius: 99px;
+  background: linear-gradient(135deg, #ef4444, #b91c1c); border: 2px solid #fde047;
+}
+.reflex-order-list {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; width: 100%; margin: 0.3rem 0;
+}
+.reflex-chip {
+  padding: 0.35rem 0.72rem; border-radius: 0.75rem; background: rgba(255,255,255,0.1);
+  border: 2px solid var(--pcol, #fbbf24); font-weight: 800; font-size: 0.88rem; color: #fff;
+}
+.reflex-chip.first { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fef08a; }
+.reflex-chip.second { background: linear-gradient(135deg, #2563eb, #1e40af); border-color: #93c5fd; }

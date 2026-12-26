@@ -254,25 +254,26 @@
       name: "Popurrí",
       icon: "🎰",
       accent: "#ec4899",
-      tag: "EXTRA · Mix Rápido",
+      tag: "EXTRA · Mix Total",
       supportsDifficulty: true,
       extra: true,
       minPlayers: 1,
       playersLabel: "1–24 jugadores",
-      duration: "8–15 min",
-      desc: "Mezcla frenética de rondas cortas: Buzz, Más Probable, Mini-Pinturillo y Dedos de Rayo.",
+      duration: "8–20 min",
+      desc: "¡Fiesta total por rondas! Mezcla nivelada de los juegos (Buzz, Preguntados, Impostor, Más Probable, Pinturillo, Gartic, Mente Vacuna, Código Secreto 3×4 y Rayo).",
       configLabel: "Rondas Mix",
+      defaultConfigIdx: 2,
       configOptions: [
-        { value: 6, label: "6 rondas" },
-        { value: 10, label: "10 rondas" },
-        { value: 14, label: "14 rondas" },
+        { value: 6, label: "6 rondas (Rápido)" },
+        { value: 10, label: "10 rondas (Clásico)" },
+        { value: 12, label: "12 rondas (Fiesta)" },
+        { value: 16, label: "16 rondas (Maratón)" },
       ],
       defaultTimeIdx: 1,
       timeOptions: [
-        { value: 0.75, label: "⚡ Rápido (0.75×)" },
-        { value: 1, label: "⏱ Normal (1×)" },
-        { value: 1.4, label: "🛋️ Relajado (1.4×)" },
-        { value: 2, label: "🐢 Largo (2×)" },
+        { value: 0.65, label: "🔥 Frenético (Muy rápido)" },
+        { value: 1, label: "⚡ Normal" },
+        { value: 1.45, label: "🛋️ Relajado" },
         { value: 0, label: "∞ Sin tiempo" },
       ],
     },
@@ -280,14 +281,14 @@
       id: "drink",
       name: "Drink! Previas",
       icon: "🍻",
-      accent: "#f97316",
-      tag: "EXTRA · +18 Previas",
+      accent: "#f59e0b",
+      tag: "🍺 ZONA PREVIA · +18",
       supportsDifficulty: false,
       extra: true,
       minPlayers: 2,
       playersLabel: "2–24 jugadores",
-      duration: "Sin límite",
-      desc: "Yo Nunca, Verdad o Trago, Más Probable y pulsadores de reflejos pensados para calentar la previa.",
+      duration: "Menú Previa",
+      desc: "¡Entra al bar cervecero! Carrera de Caballos, Mente Vacuna (tragos) y Cartas de Previa con reparto secreto o anónimo.",
       configLabel: "Intensidad",
       configOptions: [
         { value: 1, label: "🍺 Suave" },
@@ -302,6 +303,124 @@
         { value: 0, label: "∞ Sin tiempo" },
       ],
     },
+  ];
+
+  const PREVIA_CATALOG = [
+    {
+      id: "drink_horses",
+      name: "Carrera de Caballos",
+      icon: "🐎",
+      accent: "#f59e0b",
+      tag: "🍺 Apuestas · 7 Etapas",
+      isPrevia: true,
+      supportsDifficulty: false,
+      minPlayers: 2,
+      playersLabel: "2–24 jugadores",
+      duration: "5–15 min",
+      desc: "Elige caballo y apuesta 1–5 tragos. 7 etapas con 6 retrocesos sorpresa: 1º reparte ×2, 2º mitad (bebe 1 si impar), 3º nada, 4º bebe.",
+      configLabel: "Carreras",
+      defaultConfigIdx: 1,
+      configOptions: [
+        { value: 1, label: "🐎 1 carrera rápida" },
+        { value: 3, label: "🏆 3 carreras" },
+        { value: 5, label: "🔥 5 carreras" },
+        { value: 99, label: "∞ Sin límite" },
+      ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 650, label: "⚡ Rápida" },
+        { value: 1050, label: "⏱ Normal" },
+        { value: 1500, label: "🥁 Con suspense" },
+      ],
+    },
+    {
+      id: "drink_cow",
+      name: "Mente Vacuna (Previa)",
+      icon: "🐄",
+      accent: "#ec4899",
+      tag: "🍺 Mayoría · 3 Tragos",
+      isPrevia: true,
+      supportsDifficulty: false,
+      minPlayers: 3,
+      playersLabel: "3–24 jugadores",
+      duration: "6–15 min",
+      desc: "Piensa como el rebaño: acertar la mayoría reparte 3 tragos en secreto, quedar en medio 0, y la Vaca Rosa solitaria bebe 3.",
+      configLabel: "Rondas",
+      defaultConfigIdx: 1,
+      configOptions: [
+        { value: 5, label: "🐄 5 rondas" },
+        { value: 8, label: "🐄 8 rondas" },
+        { value: 12, label: "🐄 12 rondas" },
+      ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 15, label: "⚡ 15s" },
+        { value: 28, label: "⏱ 28s (Normal)" },
+        { value: 45, label: "🛋️ 45s" },
+        { value: 0, label: "∞ Sin tiempo" },
+      ],
+    },
+    {
+      id: "drink",
+      name: "Cartas de Previa",
+      icon: "🍻",
+      accent: "#f97316",
+      tag: "🍺 Clásico · +18",
+      isPrevia: true,
+      supportsDifficulty: false,
+      minPlayers: 2,
+      playersLabel: "2–24 jugadores",
+      duration: "Sin límite",
+      desc: "Yo Nunca, Verdad o Trago, Más Probable y pulsadores de reflejos pensados para calentar la previa.",
+      configLabel: "Intensidad",
+      defaultConfigIdx: 1,
+      configOptions: [
+        { value: 1, label: "🍺 Suave" },
+        { value: 2, label: "🔥 Fiesta" },
+        { value: 3, label: "💀 Caos" },
+      ],
+      defaultTimeIdx: 1,
+      timeOptions: [
+        { value: 12, label: "⚡ 12s" },
+        { value: 20, label: "⏱ 20s (Normal)" },
+        { value: 35, label: "🛋️ 35s" },
+        { value: 0, label: "∞ Sin tiempo" },
+      ],
+    },
+  ];
+
+  const HORSE_SUITS = [
+    { id: "oros",    name: "Oros",    icon: "🪙", horse: "🐎", color: "#f59e0b" },
+    { id: "copas",   name: "Copas",   icon: "🍷", horse: "🐎", color: "#ef4444" },
+    { id: "espadas", name: "Espadas", icon: "⚔️", horse: "🐎", color: "#3b82f6" },
+    { id: "bastos",  name: "Bastos",  icon: "🪵", horse: "🐎", color: "#10b981" },
+  ];
+
+  const ANON_DRINK_PHRASES = [
+    "💘 Tu admirador secreto quiere que disfrutes",
+    "🥂 Alguien que quiere verte feliz te deja esto",
+    "🕵️ Un amigo misterioso dice que tienes sed",
+    "😈 Desde las sombras te mandan saludos líquidos",
+    "🎁 Regalo anónimo con mucho cariño (y maldad)",
+    "🌹 Alguien de esta sala te aprecia demasiado",
+    "👀 No mires a tu izquierda... o quizá sí",
+    "🤝 La traición sabe mejor bien fresquita",
+    "✨ El destino (y alguien con móvil) te ha elegido",
+    "🎭 Sin rencores, solo hidratación nocturna",
+    "🔥 Alguien quiere verte cantar antes de medianoche",
+    "🦊 Un zorro silencioso te invita a esta ronda",
+    "🎯 Blanco fijado desde algún sofá cercano",
+    "🍾 Patrocinado por tu fan número 1 en secreto",
+    "🧙‍♂️ Un hechizo anónimo te obliga a empinar el codo",
+    "💌 Posdata: no intentes adivinar quién fui",
+    "🐍 Una cobra discreta deslizó esto en tu vaso",
+    "🌟 Alguien piensa que vas demasiado sobrio",
+    "🎪 Cortesía de tu club de fans oculto",
+    "⚡ Un rayo anónimo impactó directo en tu copa",
+    "🧊 Para que no se te caliente el vaso, firma: nadie",
+    "👑 Tu benefactor misterioso ordena beber",
+    "🎈 Sorpresa sin remitente: ¡salud!",
+    "🫣 Quien te mandó esto ahora mismo está disimulando",
   ];
 
   const TRIVIAL_CATS = [
@@ -345,6 +464,13 @@
     },
   };
 
+  const GARTIC_VOTE_OPTS = [
+    { id: "none",    icon: "❌", label: "No conseguido",           pts: 0,   popPts: 0,   color: "#ef4444" },
+    { id: "partial", icon: "🤏", label: "Parcialmente conseguido", pts: 100, popPts: 80,  color: "#f59e0b" },
+    { id: "trans",   icon: "🎯", label: "Transmitido",             pts: 200, popPts: 160, color: "#3b82f6" },
+    { id: "exact",   icon: "🏆", label: "Palabra a palabra",       pts: 300, popPts: 220, color: "#10b981" },
+  ];
+
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -383,6 +509,7 @@
     getEffectiveMode() {
       if (this.gameId === "popurri") return this.state.subMode;
       if (this.gameId === "pinturillo" && this.state.variant === "gartic") return "gartic";
+      if (this.gameId === "drink_cow") return "mente_vacuna";
       return this.gameId;
     }
 
@@ -420,11 +547,49 @@
       if (this.transitionTimer) { clearTimeout(this.transitionTimer); this.transitionTimer = null; }
       this.botTimers.forEach((id) => clearTimeout(id));
       this.botTimers = [];
+      this._timerArgs = null;
+    }
+
+    isBusyForReflex() {
+      // Never interrupt while a game countdown timer is actively running, or while typing/drawing/allocating drinks (even in ∞ Sin tiempo)
+      if (this.timer) return true;
+      return ["COW_INPUT", "DRAW_ACTIVE", "GARTIC_PROMPT", "GARTIC_DRAW", "GARTIC_GUESS", "DRINK_ASSIGN", "DRINK_LEDGER"].includes(this.phase);
+    }
+
+    pauseForReflex() {
+      if (!this.active || this._pausedForReflex) return;
+      this._pausedForReflex = true;
+      this._pausedHorseRace = this.phase === "HORSE_RACE";
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+      if (this.transitionTimer) {
+        clearTimeout(this.transitionTimer);
+        this.transitionTimer = null;
+      }
+    }
+
+    resumeFromReflex() {
+      if (!this._pausedForReflex) return;
+      this._pausedForReflex = false;
+      if (!this.active) return;
+      if (this._pausedHorseRace && this.phase === "HORSE_RACE") {
+        this._pausedHorseRace = false;
+        if (window.PartyAudio) window.PartyAudio.setMusicMode("quiz_fast");
+        this._scheduleNextHorseStep(700);
+        return;
+      }
+      this._pausedHorseRace = false;
+      if (this._timerArgs && this.timeLeft > 0) {
+        const { onTick, onDone, quizMusic } = this._timerArgs;
+        this.startTimer(this.timeLeft, onTick, onDone, quizMusic);
+      }
     }
 
     scheduleBot(ms, fn) {
       const id = setTimeout(() => {
-        if (this.active) fn();
+        if (this.active && !this._pausedForReflex) fn();
       }, ms);
       this.botTimers.push(id);
     }
@@ -434,12 +599,14 @@
       // Unlimited time mode (0 = ∞ Sin tiempo): never expires automatically!
       if (seconds <= 0) {
         this.timeLeft = 0;
+        this._timerArgs = null;
         this.state.roundDurationSec = 60;
         if (quizMusic && window.PartyAudio) window.PartyAudio.setMusicMode("quiz");
         this.setTimerBadge("∞");
         return;
       }
       this.timeLeft = seconds;
+      this._timerArgs = { onTick, onDone, quizMusic };
       this.state.roundDurationSec = seconds;
       if (quizMusic && window.PartyAudio) window.PartyAudio.setMusicMode("quiz");
       if (onTick) onTick(this.timeLeft);
@@ -451,6 +618,7 @@
         if (this.timeLeft <= 0) {
           clearInterval(this.timer);
           this.timer = null;
+          this._timerArgs = null;
           if (window.PartyAudio && quizMusic) window.PartyAudio.playTimeUp();
           if (onDone) onDone();
         }
@@ -470,6 +638,7 @@
         diffs,
         winsAwarded: false,
         customTime: typeof lobbyOpts.timeSec === "number" ? lobbyOpts.timeSec : null,
+        drinkAnonymous: Boolean(lobbyOpts.drinkAnonymous),
       };
       this.stageEl = document.getElementById("game-stage");
       if (window.PartyFX) window.PartyFX.stopShower();
@@ -481,7 +650,7 @@
         p.pinkCow = false;
       });
 
-      const meta = GAME_CATALOG.find((g) => g.id === gameId);
+      const meta = [...GAME_CATALOG, ...PREVIA_CATALOG].find((g) => g.id === gameId) || GAME_CATALOG[0];
       document.getElementById("game-top-icon").textContent = meta.icon;
       document.getElementById("game-top-title").textContent = meta.name;
 
@@ -544,11 +713,21 @@
       } else if (gameId === "codigo_secreto") {
         this.startCodigoSecreto(configValue || "setup");
       } else if (gameId === "popurri") {
-        this.maxRounds = Number(configValue) || 6;
+        this.maxRounds = Number(configValue) || 12;
         this.state.buzzDeck = window.PartyContent.getPool("buzz", diffs);
         this.state.mlDeck = window.PartyContent.getPool("most_likely", diffs);
         this.state.drawDeck = window.PartyContent.getPool("pinturillo", diffs).filter((w) => w && w.word && !/[\s-]/.test(String(w.word).trim()));
         this.state.impDeck = window.PartyContent.getPool("impostor", diffs);
+        this.state.cowDeck = window.PartyContent.getPool("mente_vacuna", [1, 2, 3]);
+        this.state.cnDeck = window.PartyContent.getPool("codigo_secreto", [1, 2, 3]);
+        this.state.trivDecks = this._buildTrivialDecks(diffs);
+        this.state.popQueue = [];
+        this.state.popLastMode = null;
+        this.state.popDrawIdx = 0;
+        this.state.popGarticIdx = 0;
+        this.state.popSpyIdx = 0;
+        this.state.popTrivIdx = 0;
+        this.state.popBuzzIdx = 0;
         this.state.subMode = null;
         this.nextPopurriRound();
       } else if (gameId === "drink") {
@@ -557,6 +736,10 @@
         this.state.deck = shuffle(pool.length ? pool : window.PartyContent.getPool("drink", [1, 2, 3]));
         this.maxRounds = Math.min(12, this.state.deck.length);
         this.nextDrinkRound();
+      } else if (gameId === "drink_horses") {
+        this.startHorseRaceGame(Number(configValue) || 3);
+      } else if (gameId === "drink_cow") {
+        this.startMenteVacuna(Number(configValue) || 8, true);
       }
     }
 
@@ -749,7 +932,7 @@
       if (payload) {
         this.host.sendToPlayer(player, {
           type: "game_state",
-          stateKey: `${this.gameId || ""}|${this.phase || ""}|${this.round || 0}`,
+          stateKey: `${this.gameId || ""}|${this.state.subMode || ""}|${this.phase || ""}|${this.round || 0}|${this.state.garticVoteIdx ?? ""}`,
           phase: this.phase || "",
           score: player.score,
           wins: player.wins || 0,
@@ -783,13 +966,26 @@
 
     handleAdminAction(action, msg = {}) {
       if (!this.active) return;
+      if (action === "gartic_admin_rate" && this.phase === "GARTIC_VOTE") {
+        if (msg.category) this.resolveGarticChainVote(this.state.garticVoteIdx || 0, msg.category);
+        return;
+      }
       if (action === "cow_adj" && this.phase === "COW_REVEAL") {
         const target = this.host.getPlayerById(msg.targetId);
         const delta = Number(msg.delta) || 0;
         if (target && delta !== 0) {
-          target.score = Math.max(0, target.score + delta);
-          if (!this.state.cowAdminAdj) this.state.cowAdminAdj = {};
-          this.state.cowAdminAdj[target.id] = (this.state.cowAdminAdj[target.id] || 0) + delta;
+          if (this.state.drinkCowMode) {
+            // In Previa Mente Vacuna, +1 promotes player to Majority (+3 tragos a repartir), -1 removes them
+            if (!this.state.cowDrinkMajorityIds) this.state.cowDrinkMajorityIds = new Set();
+            if (delta > 0) this.state.cowDrinkMajorityIds.add(target.id);
+            else this.state.cowDrinkMajorityIds.delete(target.id);
+            if (!this.state.cowAdminAdj) this.state.cowAdminAdj = {};
+            this.state.cowAdminAdj[target.id] = delta > 0 ? 1 : -1;
+          } else {
+            target.score = Math.max(0, target.score + delta);
+            if (!this.state.cowAdminAdj) this.state.cowAdminAdj = {};
+            this.state.cowAdminAdj[target.id] = (this.state.cowAdminAdj[target.id] || 0) + delta;
+          }
           if (window.PartyAudio) {
             if (delta > 0) window.PartyAudio.playCorrect();
             else window.PartyAudio.playTab();
@@ -820,6 +1016,14 @@
         else if (this.phase === "ML_VOTE") this.resolveMostLikely();
         else if (this.phase === "COW_INPUT") this.revealCowRound();
         else if (this.phase === "DRAW_ACTIVE") this.endPinturilloRound();
+        else if (this.phase === "GARTIC_PROMPT") this.advanceGarticToDraw();
+        else if (this.phase === "GARTIC_DRAW") this.finishGarticDrawAndAdvance();
+        else if (this.phase === "GARTIC_GUESS") this.showGarticGallery(0);
+        else if (this.phase === "GARTIC_VOTE") this.resolveGarticChainVote(this.state.garticVoteIdx || 0);
+        else if (this.phase === "POP_TRIV_Q") this.revealPopTrivQuestion();
+        else if (this.phase === "POP_CN_PLAY") this.finishPopCodenames("⏱ Tiempo agotado");
+        else if (this.phase === "DRINK_ASSIGN") this.revealDrinkLedger();
+        else if (this.phase === "HORSE_BET") this.launchHorseTrack();
         else if (this.phase === "DRINK_SPEED") this.resolveDrinkSpeed();
         else if (this.phase === "DRINK_VOTE") this.resolveDrinkVote();
         else if (this.phase === "CN_GUESS") this._passCodenamesTurn();
@@ -835,14 +1039,23 @@
       for (const p of this.host.players) {
         if (p.connected && p.clientId) this.syncPlayer(p);
       }
+      if (this.host && typeof this.host.checkPendingReflex === "function") {
+        this.host.checkPendingReflex();
+      }
     }
 
     handleAction(player, msg) {
       if (!this.active || !player) return;
+      if (this.phase === "DRINK_ASSIGN") {
+        this._onDrinkAssignAction(player, msg);
+        return;
+      }
       const effMode = this.getEffectiveMode();
       if (effMode === "buzz") this._onBuzzAction(player, msg);
       else if (effMode === "trivial") this._onTrivialAction(player, msg);
       else if (effMode === "trivial_tablero") this._onTPAction(player, msg);
+      else if (effMode === "pop_triv") this._onPopTrivAction(player, msg);
+      else if (effMode === "pop_cn") this._onPopCodenamesAction(player, msg);
       else if (effMode === "impostor") this._onImpostorAction(player, msg);
       else if (effMode === "most_likely") this._onMostLikelyAction(player, msg);
       else if (effMode === "pueblo_duerme") this._onPuebloAction(player, msg);
@@ -852,6 +1065,7 @@
       else if (effMode === "mente_vacuna") this._onCowAction(player, msg);
       else if (effMode === "codigo_secreto") this._onCodenamesAction(player, msg);
       else if (effMode === "drink") this._onDrinkAction(player, msg);
+      else if (effMode === "drink_horses") this._onHorseAction(player, msg);
     }
 
     _buildMobilePayloadFor(player) {
@@ -862,6 +1076,73 @@
 
       if (this.phase === "PODIUM") {
         return { view: "waiting", title: "¡Fin de la partida!", subtitle: "Mira la TV para ver el podio 🏆" };
+      }
+
+      // Universal Secret Drink Assignment & Reveal Views (shared by ALL Previa games!)
+      if (this.phase === "DRINK_ASSIGN") {
+        const ctx = this.state.drinkAssignCtx || {};
+        const quota = (ctx.toAssign && ctx.toAssign[player.id]) || 0;
+        const alreadySent = Boolean(ctx.submissions && ctx.submissions[player.id]);
+        const ownObj = ctx.selfDrinks && ctx.selfDrinks[player.id];
+        const ownCount = ownObj ? ownObj.amount || 0 : 0;
+        if (quota > 0 && !alreadySent) {
+          const targets = activePlayers.filter((p) => p.id !== player.id);
+          return {
+            view: "drink_assign",
+            title: `🍺 ¡Reparte ${quota} trago${quota > 1 ? "s" : ""} en secreto!`,
+            subtitle: this.state.drinkAnonymous
+              ? "Modo ANÓNIMO activo 🕵️ — ¡puedes traicionar sin que sepan quién fuiste!"
+              : "Reparto secreto — se revelará quién mandó cada trago cuando todos acaben.",
+            quota,
+            ownCount,
+            targets: targets.length ? targets : activePlayers,
+          };
+        }
+        return {
+          view: "waiting",
+          title: alreadySent ? "✅ ¡Reparto secreto enviado!" : "🤫 Reparto de tragos en curso...",
+          subtitle: ownCount > 0
+            ? `Llevas ${ownCount} trago(s) propio(s). ¡Cruza los dedos para que no te caigan más!`
+            : "Esperando a que los ganadores repartan sus tragos en secreto...",
+        };
+      }
+
+      if (this.phase === "DRINK_LEDGER") {
+        const ledger = this.state.drinkLedger || [];
+        const mine = ledger.find((e) => e.player.id === player.id);
+        if (mine) {
+          return {
+            view: "drink_receipt",
+            totalRound: mine.totalRound,
+            totalCum: mine.player.sips || 0,
+            own: mine.own,
+            ownReason: mine.ownReason || "",
+            gifts: mine.gifts,
+            anonymous: Boolean(this.state.drinkAnonymous),
+          };
+        }
+        return { view: "waiting", title: "🍻 ¡Hora de beber!", subtitle: "Mira la pantalla de la TV" };
+      }
+
+      if (effMode === "drink_horses") {
+        if (this.phase === "HORSE_BET") {
+          const myBet = this.state.horseBets && this.state.horseBets[player.id];
+          if (myBet) {
+            const h = HORSE_SUITS.find((x) => x.id === myBet.suit) || HORSE_SUITS[0];
+            return {
+              view: "waiting",
+              title: `✅ Apuesta: ${h.icon} ${h.name} · ${myBet.amount} 🍺`,
+              subtitle: "Esperando al resto de jugadores para dar la salida...",
+            };
+          }
+          return {
+            view: "horse_bet",
+            title: "🐎 Carrera de Caballos",
+            subtitle: "Elige tu caballo y cuántos tragos apuestas (1 a 5)",
+            horses: HORSE_SUITS,
+          };
+        }
+        return { view: "waiting", title: "🐎 ¡CARRERA EN DIRECTO!", subtitle: "¡Anima a tu caballo mirando la TV!" };
       }
 
       if (effMode === "buzz") {
@@ -1270,13 +1551,103 @@
         }
         if (this.phase === "GARTIC_DRAW") {
           const done = Boolean(this.state.submissions && this.state.submissions[player.id]);
-          return { view: "draw_submit", title: `🎨 Dibuja: "${(this.state.assignments && this.state.assignments[player.id]) || "..."}"`, subtitle: done ? "Dibujo enviado ✅" : "Haz tu dibujo y pulsa Enviar", disabled: done };
+          return { view: "draw_submit", title: `🎨 Dibuja: "${(this.state.assignments && this.state.assignments[player.id]) || "..."}"`, subtitle: done ? "Dibujo enviado ✅" : "Gira en horizontal si quieres dibujar más cómodo", disabled: done };
         }
         if (this.phase === "GARTIC_GUESS") {
           const done = Boolean(this.state.submissions && this.state.submissions[player.id]);
           return { view: "guess_image", title: "🤔 ¿Qué es este dibujo?", subtitle: done ? "Respuesta enviada ✅" : "Describe lo que ves", image: (this.state.assignments && this.state.assignments[player.id]) || "", disabled: done };
         }
+        if (this.phase === "GARTIC_VOTE") {
+          const isPop = this.gameId === "popurri";
+          const eligible = this.state.garticEligibleIds || [];
+          const ch = (this.state.chains || [])[this.state.garticVoteIdx || 0];
+          const origText = ch && ch.steps[0] ? ch.steps[0].value : "";
+          const guessText = ch && ch.steps[2] ? ch.steps[2].value : "";
+          const opts = GARTIC_VOTE_OPTS.map((o) => ({
+            id: o.id, icon: o.icon, label: o.label, color: o.color, pts: isPop ? o.popPts : o.pts,
+          }));
+          if (!eligible.includes(player.id)) {
+            return { view: "waiting", title: "🎬 ¡Es tu historia!", subtitle: "Participaste en esta historia — el resto del grupo la está votando" };
+          }
+          const votedId = (this.state.garticVotes && this.state.garticVotes[player.id]) || null;
+          return {
+            view: "gartic_vote",
+            title: "🗳️ Puntúa esta historia",
+            subtitle: votedId ? "Voto enviado ✅ Puedes cambiarlo hasta que cierre" : "¿Cómo de bien se transmitió la frase?",
+            origText,
+            guessText,
+            options: opts,
+            votedId,
+            canAdminValidate: player.id === this.host.adminId,
+          };
+        }
         return { view: "waiting", title: "Gartic Phone", subtitle: "¡Mira el álbum en la TV!" };
+      }
+
+      if (effMode === "pop_triv") {
+        if (this.phase === "POP_TRIV_Q") {
+          if (this.state.answers && this.state.answers[player.id] !== undefined) {
+            return { view: "waiting", title: "✅ Respuesta enviada", subtitle: "Esperando al resto de jugadores..." };
+          }
+          const cat = this.state.currentCat || TRIVIAL_CATS[0];
+          const q = this.state.currentQ;
+          return {
+            view: "trivial_options",
+            catName: `🎡 Preguntados · ${cat.name}`,
+            catIcon: cat.icon,
+            catColor: cat.color,
+            question: q ? q.q : "",
+            options: q ? q.options : [],
+            crowns: [],
+          };
+        }
+        return { view: "waiting", title: "🎡 Preguntados Popurrí", subtitle: "Mira el resultado en la TV" };
+      }
+
+      if (effMode === "pop_cn") {
+        if (this.phase === "POP_CN_END") {
+          return { view: "waiting", title: "🕵️‍♂️ Código Secreto 3×4", subtitle: "¡Mira la revelación en la TV!" };
+        }
+        const team = (this.state.teams && this.state.teams[player.id]) || "red";
+        const isSpy = this.state.spymasters && this.state.spymasters[team] === player.id;
+        const ts = (this.state.popCnTeams && this.state.popCnTeams[team]) || { stage: "clue", clue: null, guessesLeft: 0, picks: [] };
+        const picks = ts.picks || [];
+        const board = (this.state.board || []).map((c, idx) => ({
+          idx,
+          word: c.word,
+          revealed: false,
+          picked: picks.includes(idx),
+          color: isSpy ? c.color : "hidden",
+        }));
+        if (isSpy) {
+          return {
+            view: "codenames_spymaster",
+            secretSimultaneous: true,
+            cols: 4,
+            team,
+            teamStage: ts.stage,
+            canGiveClue: this.phase === "POP_CN_PLAY" && ts.stage === "clue",
+            clue: ts.clue,
+            picksCount: picks.length,
+            remRed: 4,
+            remBlue: 4,
+            board,
+          };
+        }
+        return {
+          view: "codenames_operative",
+          secretSimultaneous: true,
+          cols: 4,
+          team,
+          teamStage: ts.stage,
+          canGuess: this.phase === "POP_CN_PLAY" && ts.stage === "guess",
+          clue: ts.clue,
+          guessesLeft: ts.guessesLeft || 0,
+          picksCount: picks.length,
+          remRed: 4,
+          remBlue: 4,
+          board,
+        };
       }
 
       if (effMode === "tap_frenzy") {
@@ -1301,6 +1672,8 @@
         if (this.phase === "COW_REVEAL" && player.id === this.host.adminId) {
           return {
             view: "cow_admin_reveal",
+            isPopurri: this.gameId === "popurri",
+            adjStep: this.gameId === "popurri" ? 90 : 1,
             prompt: this.state.currentCow ? this.state.currentCow.q : "",
             targetPts: this.state.targetPts || 8,
             entries: (this.state.cowRevealCards || []).map((c) => ({
@@ -1423,20 +1796,23 @@
 
     nextBuzzRound() {
       this.clearTimers();
-      this.round++;
-      if (this.round > this.maxRounds) return this.showPodium();
+      const isPop = this.gameId === "popurri";
+      if (!isPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium();
+      }
 
-      const kind =
-        this.gameId === "popurri"
-          ? this.round % 2 === 0 ? "fastest" : "classic"
-          : (this.state.schedule && this.state.schedule[this.round - 1]) || "fastest";
+      const popBuzzKinds = this.host.getActivePlayers().length >= 2 ? ["fastest", "classic", "steal"] : ["fastest", "classic"];
+      const kind = isPop
+        ? popBuzzKinds[(this.state.popBuzzIdx++ || 0) % popBuzzKinds.length]
+        : (this.state.schedule && this.state.schedule[this.round - 1]) || "fastest";
 
-      const isModeChange = kind !== this.state.lastBuzzKind;
+      const isModeChange = !isPop && kind !== this.state.lastBuzzKind;
       this.state.buzzKind = kind;
       this.state.lastBuzzKind = kind;
       const meta = BUZZ_ROUND_META[kind] || BUZZ_ROUND_META.fastest;
       this.state.buzzRoundName = `${meta.icon} ${meta.name}`;
-      this.setRoundBadge(`${this.round}/${this.maxRounds} · ${this.state.buzzRoundName}`);
+      this.setRoundBadge(isPop ? `Popurrí ${this.round}/${this.maxRounds} · ${this.state.buzzRoundName}` : `${this.round}/${this.maxRounds} · ${this.state.buzzRoundName}`);
 
       const launchNow = () => {
         this.clearTimers();
@@ -1646,10 +2022,12 @@
           }
         });
       } else {
+        const isPop = this.gameId === "popurri";
         correctEntries.forEach((e, rank) => {
           const speedRatio = Math.max(0, Math.min(1, 1 - e.ms / maxMs));
-          const rankBonus = rank === 0 ? 40 : rank === 1 ? 15 : 0;
-          const pts = Math.round(120 + speedRatio * 190 + rankBonus);
+          const pts = isPop
+            ? Math.round(100 + speedRatio * 80 + (rank === 0 ? 20 : rank === 1 ? 10 : 0))
+            : Math.round(120 + speedRatio * 190 + (rank === 0 ? 40 : rank === 1 ? 15 : 0));
           e.player.score += pts;
           e.awarded = pts;
           deltas[e.player.id] = pts;
@@ -1671,13 +2049,14 @@
       if (kind === "steal" && correctEntries.length > 0 && this.host.getActivePlayers().length >= 2) {
         this._snapshotScores();
         const stealer = correctEntries[0].player;
+        const stealAmt = this.gameId === "popurri" ? 100 : 200;
         this.state.stealerId = stealer.id;
         this.phase = "BUZZ_STEAL_PICK";
         this.stageEl.innerHTML = `
           <div class="game-card center-stage">
             <div class="result-headline ok">🏴‍☠️ ¡${escapeHtml(stealer.name)} fue el más rápido (${(correctEntries[0].ms / 1000).toFixed(2)}s)!</div>
             <div style="margin:0.4rem auto;">${this.host.renderCharHtml ? this.host.renderCharHtml(stealer, "lg", "win") : stealer.avatar}</div>
-            <h2 class="stage-title">${escapeHtml(stealer.name)} elige a quién ROBAR 200 pts...</h2>
+            <h2 class="stage-title">${escapeHtml(stealer.name)} elige a quién ROBAR ${stealAmt} pts...</h2>
             <p class="stage-sub">Correcta: <strong>${escapeHtml(q.options[q.answer])}</strong></p>
             <div class="stage-actions">
               <button class="tv-btn secondary focusable" id="btn-steal-skip" data-autofocus="true">Saltar robo ▶</button>
@@ -1913,8 +2292,9 @@
         const victim = this.host.getPlayerById(msg.targetId);
         if (!victim) return;
         const prevScores = this.state.prevScores || {};
-        const stolen = Math.min(200, victim.score);
-        const gain = Math.max(100, stolen);
+        const maxSteal = this.gameId === "popurri" ? 100 : 200;
+        const stolen = Math.min(maxSteal, victim.score);
+        const gain = Math.max(this.gameId === "popurri" ? 70 : 100, stolen);
         victim.score -= stolen;
         player.score += gain;
         if (window.PartyAudio) window.PartyAudio.playSteal();
@@ -2001,7 +2381,8 @@
       } else if (this.phase === "BUZZ_ANSWER" && msg.action === "option" && player.id === this.state.buzzedPlayerId) {
         if (Number(msg.index) === this.state.currentQ.answer) {
           this.clearTimers();
-          player.score += 250;
+          const buzzReward = this.gameId === "popurri" ? 200 : 250;
+          player.score += buzzReward;
           if (window.PartyAudio) window.PartyAudio.playCorrect();
           if (window.PartyFX) window.PartyFX.burst(54, 0.5, 0.38);
           this.revealBuzzClassic(player, true);
@@ -2013,7 +2394,8 @@
 
     _handleBuzzWrong(player) {
       this.clearTimers();
-      player.score = Math.max(0, player.score - 150);
+      const buzzPenalty = this.gameId === "popurri" ? 100 : 150;
+      player.score = Math.max(0, player.score - buzzPenalty);
       this.state.lockedOut.add(player.id);
       if (window.PartyAudio) window.PartyAudio.playWrong();
       if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.38)");
@@ -2025,7 +2407,7 @@
         this.phase = "BUZZ_OPEN";
         this.renderBuzzClassicOpen(true);
         const banner = this.stageEl.querySelector(".buzz-banner");
-        if (banner) banner.textContent = `❌ ${player.name} falló o tardó >2s (-150 pts) — ¡REBOTA! Pulsa el botón rojo`;
+        if (banner) banner.textContent = `❌ ${player.name} falló o tardó >2s (-${buzzPenalty} pts) — ¡REBOTA! Pulsa el botón rojo`;
         this.broadcastAllMobileStates();
         remaining.filter((p) => p.bot).forEach((bot) => {
           this.scheduleBot(2800 + Math.random() * 3500, () => {
@@ -2060,7 +2442,7 @@
       this.stageEl.innerHTML = `
         <div class="game-card buzz-stage ${!correct ? "stage-fail-shake" : ""}">
           <div class="result-headline ${correct ? "ok" : "bad"}">
-            ${correct ? `🎉 ¡CORRECTO, ${escapeHtml(player.name)}! (+250 pts)` : "❌ Nadie acertó esta ronda"}
+            ${correct ? `🎉 ¡CORRECTO, ${escapeHtml(player.name)}! (+${this.gameId === "popurri" ? 200 : 250} pts)` : "❌ Nadie acertó esta ronda"}
           </div>
           <div class="buzz-options-grid">
             ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${cNames[idx][0]}</span>${escapeHtml(opt)}</div>`).join("")}
@@ -3641,21 +4023,28 @@
     startImpostorMatch(impConfig) {
       const players = this.host.getActivePlayers();
       players.forEach((p) => (p.alive = true));
+      const isPop = this.gameId === "popurri";
+      if (!this.state.deck || this.state.deck.length === 0) {
+        this.state.deck = window.PartyContent.getPool("impostor", this.state.diffs);
+      }
       const maxAllowedImp = Math.max(1, Math.floor((players.length - 1) / 2));
-      let impCount = impConfig === "auto" ? (players.length >= 7 ? 2 : 1) : Number(impConfig) || 1;
+      let impCount = isPop ? 1 : (impConfig === "auto" ? (players.length >= 7 ? 2 : 1) : Number(impConfig) || 1);
       impCount = Math.max(1, Math.min(impCount, maxAllowedImp));
 
       const shuffled = shuffle(players);
       this.state.impostorIds = shuffled.slice(0, impCount).map((p) => p.id);
       this.state.card = this.state.deck.shift();
       window.PartyContent.markSeen("impostor", this.state.card);
-      this.round = 0;
+      this.state.impSubRound = 0;
+      if (!isPop) this.round = 0;
       this.nextImpostorSurvivalRound();
     }
 
     nextImpostorSurvivalRound() {
       this.clearTimers();
-      this.round++;
+      const isPop = this.gameId === "popurri";
+      this.state.impSubRound = (this.state.impSubRound || 0) + 1;
+      if (!isPop) this.round++;
       const alive = this.host.getActivePlayers().filter((p) => p.alive !== false);
       const aliveImp = alive.filter((p) => this.state.impostorIds.includes(p.id)).length;
       const aliveInn = alive.length - aliveImp;
@@ -3663,13 +4052,17 @@
       this.state.votes = {};
       this.state.turnOrder = shuffle(alive);
       this.phase = "IMP_ROLES";
-      this.setRoundBadge(`Ronda ${this.round} · 😇 ${aliveInn} vs 🕵️ ${aliveImp}`);
+      this.setRoundBadge(
+        isPop
+          ? `Popurrí ${this.round}/${this.maxRounds} · 🕵️ El Impostor`
+          : `Ronda ${this.round} · 😇 ${aliveInn} vs 🕵️ ${aliveImp}`
+      );
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
-          <div class="pill-badge">🕵️ RONDA ${this.round} · ${aliveInn} Inocentes vivos vs ${aliveImp} Impostor${aliveImp > 1 ? "es" : ""}</div>
-          <h2 class="stage-title">${this.round === 1 ? "¡Mirad vuestros móviles y dad una pista!" : "¡Nueva ronda de pistas entre supervivientes!"}</h2>
-          <p class="stage-sub">Dad una pista sin regalar la palabra · Los Impostores ganan si igualan a los inocentes.</p>
+          <div class="pill-badge">🕵️ ${isPop ? "IMPOSTOR EXPRÉS" : `RONDA ${this.round}`} · ${aliveInn} Inocentes vivos vs ${aliveImp} Impostor${aliveImp > 1 ? "es" : ""}</div>
+          <h2 class="stage-title">${this.state.impSubRound === 1 ? "¡Mirad vuestros móviles y dad una pista!" : "¡Nueva ronda de pistas entre supervivientes!"}</h2>
+          <p class="stage-sub">${isPop ? "1 ronda rápida de pistas y expulsión · Inocentes +180 pts · Impostor +220 pts." : "Dad una pista sin regalar la palabra · Los Impostores ganan si igualan a los inocentes."}</p>
           <div class="turn-chips">
             ${this.state.turnOrder.map((p, i) => `<div class="turn-chip" style="--pcol:${p.color}"><span>${i + 1}.</span> ${p.avatar} ${escapeHtml(p.name)}</div>`).join("")}
           </div>
@@ -3683,7 +4076,7 @@
       document.getElementById("btn-imp-vote").onclick = () => this.startImpostorVote();
       window.PartyDPad.setScope("#screen-game", true);
       if (this.state.customTime > 0) {
-        this.startTimer(this.resolveTime(65), (t) => this.setTimerBadge(t), () => this.startImpostorVote(), false);
+        this.startTimer(this.resolveTime(isPop ? 48 : 65), (t) => this.setTimerBadge(t), () => this.startImpostorVote(), false);
       }
     }
 
@@ -3767,31 +4160,36 @@
       const innocentsWin = aliveImp === 0;
 
       if (this.gameId === "popurri" || impostorsWin || innocentsWin) {
+        const isPop = this.gameId === "popurri";
+        const innPts = isPop ? 180 : 200;
+        const impPts = isPop ? 220 : 300;
         const impostors = this.state.impostorIds.map((id) => this.host.getPlayerById(id)).filter(Boolean);
+        // Reset alive flags so subsequent Popurrí rounds have everyone active!
+        if (isPop) this.host.getActivePlayers().forEach((p) => (p.alive = true));
         if (innocentsWin) {
           if (window.PartyAudio) window.PartyAudio.playWin();
-          this.host.getActivePlayers().forEach((p) => { if (!this.state.impostorIds.includes(p.id)) p.score += 200; });
+          this.host.getActivePlayers().forEach((p) => { if (!this.state.impostorIds.includes(p.id)) p.score += innPts; });
         } else {
           if (window.PartyAudio) window.PartyAudio.playWrong();
-          impostors.forEach((p) => (p.score += 300));
+          impostors.forEach((p) => (p.score += impPts));
         }
 
         this.stageEl.innerHTML = `
           <div class="game-card center-stage">
             <div class="stage-sub">${escapeHtml(ejectText)}</div>
             <div class="result-headline ${innocentsWin ? "ok" : "bad"}">
-              ${innocentsWin ? "🎉 ¡VICTORIA DE LOS INOCENTES! (+200 pts)" : "😈 ¡VICTORIA DE LOS IMPOSTORES! (Igualaron a los supervivientes · +300 pts)"}
+              ${innocentsWin ? `🎉 ¡VICTORIA DE LOS INOCENTES! (+${innPts} pts)` : `😈 ¡VICTORIA DE LOS IMPOSTORES! (+${impPts} pts)`}
             </div>
             <h2 class="stage-title">Impostores: ${impostors.map((p) => `${p.avatar} ${escapeHtml(p.name)}`).join(", ")}</h2>
             <div class="secret-reveal-box">Palabra secreta: <strong>${escapeHtml(this.state.card.word)}</strong></div>
             <div class="stage-actions">
-              <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">${this.gameId === "popurri" ? "Siguiente ronda ▶" : "Ver Podio 🏆"}</button>
+              <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">${isPop ? "Siguiente ronda ▶" : "Ver Podio 🏆"}</button>
             </div>
           </div>
         `;
         this.broadcastAllMobileStates();
         document.getElementById("btn-game-next").onclick = () =>
-          this.gameId === "popurri" ? this.nextPopurriRound() : this.showPodium();
+          isPop ? this.nextPopurriRound() : this.showPodium();
         window.PartyDPad.setScope("#screen-game", true);
         return;
       }
@@ -3816,13 +4214,19 @@
     nextMostLikelyRound() {
       this.clearTimers();
       this._snapshotScores();
-      this.round++;
-      if (this.round > this.maxRounds || !this.state.deck || this.state.deck.length === 0) return this.showPodium();
+      const isPop = this.gameId === "popurri";
+      if (!isPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium();
+      }
+      if (!this.state.deck || this.state.deck.length === 0) {
+        this.state.deck = window.PartyContent.getPool("most_likely", this.state.diffs);
+      }
       this.state.prompt = this.state.deck.shift();
       window.PartyContent.markSeen("most_likely", this.state.prompt);
       this.state.votes = {};
       this.phase = "ML_VOTE";
-      this.setRoundBadge(`Ronda ${this.round} / ${this.maxRounds}`);
+      this.setRoundBadge(isPop ? `Popurrí ${this.round}/${this.maxRounds} · 👉 Más Probable` : `Ronda ${this.round} / ${this.maxRounds}`);
       const allPlayers = this.host.getActivePlayers();
 
       this.stageEl.innerHTML = `
@@ -3884,12 +4288,13 @@
       const maxV = ranked[0] ? ranked[0].votes : 0;
       const topIds = ranked.filter((r) => r.votes === maxV && maxV > 0).map((r) => r.player.id);
 
+      const mlReward = this.gameId === "popurri" ? 160 : 100;
       for (const [voterId, targetId] of Object.entries(this.state.votes)) {
         if (topIds.includes(targetId)) {
           const vp = this.host.getPlayerById(voterId);
           if (vp) {
-            vp.score += 100;
-            deltas[vp.id] = 100;
+            vp.score += mlReward;
+            deltas[vp.id] = mlReward;
             charStates[vp.id] = "win";
           }
         }
@@ -4364,17 +4769,24 @@
 
     nextPinturilloRound() {
       this.clearTimers();
-      this.round++;
+      const isPop = this.gameId === "popurri";
+      if (!isPop) {
+        this.round++;
+        if (this.round > this.maxRounds) return this.showPodium();
+      }
       const humans = this.getHumanPlayers();
-      if (this.round > this.maxRounds || !this.state.deck || this.state.deck.length === 0) return this.showPodium();
-      const drawer = humans[(this.round - 1) % humans.length];
+      if (!this.state.deck || this.state.deck.length === 0) {
+        this.state.deck = window.PartyContent.getPool("pinturillo", this.state.diffs).filter((w) => w && w.word && !/[\s-]/.test(String(w.word).trim()));
+      }
+      const drawerIdx = isPop ? ((this.state.popDrawIdx++ || 0) % humans.length) : ((this.round - 1) % humans.length);
+      const drawer = humans[drawerIdx];
       this.state.drawerId = drawer.id;
       this.state.word = this.state.deck.shift();
       window.PartyContent.markSeen("pinturillo", this.state.word);
       this.state.guessedIds = [];
       this.state.roundGains = {};
       this.phase = "DRAW_ACTIVE";
-      this.setRoundBadge(`Turno ${this.round} / ${this.maxRounds}`);
+      this.setRoundBadge(isPop ? `Popurrí ${this.round}/${this.maxRounds} · 🎨 Pinturillo` : `Turno ${this.round} / ${this.maxRounds}`);
 
       this.stageEl.innerHTML = `
         <div class="game-card draw-stage">
@@ -4405,7 +4817,7 @@
       document.getElementById("btn-draw-skip").onclick = () => this.endPinturilloRound();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.resolveTime(this.gameId === "popurri" ? 40 : 65), (t) => this.setTimerBadge(t), () => this.endPinturilloRound(), true);
+      this.startTimer(this.resolveTime(this.gameId === "popurri" ? 55 : 65), (t) => this.setTimerBadge(t), () => this.endPinturilloRound(), true);
     }
 
     _onPinturilloAction(player, msg) {
@@ -4435,14 +4847,21 @@
         const logEl = document.getElementById("draw-guess-log");
         if (attempt && (attempt === target || (target.length > 4 && attempt.includes(target)))) {
           this.state.guessedIds.push(player.id);
-          const bonus = Math.max(80, 220 - (this.state.guessedIds.length - 1) * 40);
+          const isPop = this.gameId === "popurri";
+          const bonus = isPop
+            ? Math.max(100, 200 - (this.state.guessedIds.length - 1) * 40)
+            : Math.max(80, 220 - (this.state.guessedIds.length - 1) * 40);
           player.score += bonus;
           this.state.roundGains[player.id] = bonus;
           const scoredIds = [player.id];
           const drawer = this.host.getPlayerById(this.state.drawerId);
-          if (drawer) {
-            drawer.score += 35;
-            this.state.roundGains[drawer.id] = (this.state.roundGains[drawer.id] || 0) + 35;
+          const drawerStep = isPop ? 40 : 35;
+          const drawerCap = isPop ? 160 : 9999;
+          const curDrawerGain = drawer ? (this.state.roundGains[drawer.id] || 0) : 0;
+          const addDrawer = drawer ? Math.max(0, Math.min(drawerStep, drawerCap - curDrawerGain)) : 0;
+          if (drawer && addDrawer > 0) {
+            drawer.score += addDrawer;
+            this.state.roundGains[drawer.id] = curDrawerGain + addDrawer;
             scoredIds.push(drawer.id);
             // Send lightweight score update only so we NEVER interrupt the drawer's canvas!
             if (drawer.clientId) {
@@ -4451,7 +4870,7 @@
           }
           if (window.PartyAudio) window.PartyAudio.playCorrect();
           if (window.PartyFX) window.PartyFX.burst(28, 0.82, 0.35);
-          if (logEl) logEl.textContent = `✅ ¡${player.name} acertó! (+${bonus} pts · 🎨 +35 al dibujante)`;
+          if (logEl) logEl.textContent = `✅ ¡${player.name} acertó! (+${bonus} pts${addDrawer > 0 ? ` · 🎨 +${addDrawer} al dibujante` : ""})`;
           this._updatePinturilloRanking(scoredIds);
           this.syncPlayer(player);
           const nonDrawers = this.getHumanPlayers().filter((p) => p.id !== this.state.drawerId);
@@ -4482,16 +4901,17 @@
 
     startGarticChain() {
       const players = this.getHumanPlayers();
+      const isPop = this.gameId === "popurri";
       this.state.variant = "gartic";
       this.state.chains = players.map((p) => ({ ownerId: p.id, ownerName: p.name, steps: [] }));
       this.state.submissions = {};
       this.phase = "GARTIC_PROMPT";
-      this.setRoundBadge("Gartic · Paso 1/3: Frase");
+      this.setRoundBadge(isPop ? `Popurrí ${this.round}/${this.maxRounds} · 📞 Gartic 1/3` : "Gartic · Paso 1/3: Frase");
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">📝📞</div>
-          <h2 class="stage-title">Teléfono Roto — Escribe una frase loca</h2>
-          <p class="stage-sub">Escribe algo divertido en tu móvil para que otro jugador intente dibujarlo.</p>
+          <h2 class="stage-title">Teléfono Roto — ¡Todos escriben una frase loca!</h2>
+          <p class="stage-sub">${isPop ? "Todos participáis a la vez. Al final se votará cada historia y solo puntuarán sus 3 participantes." : "Escribe algo divertido en tu móvil para que otro jugador intente dibujarlo."}</p>
           <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} enviados</div>
           <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Pasar al dibujo ▶</button></div>
         </div>
@@ -4499,21 +4919,30 @@
       document.getElementById("btn-gartic-skip").onclick = () => this.advanceGarticToDraw();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.resolveTime(35, 0.45, 20), (t) => this.setTimerBadge(t), () => this.advanceGarticToDraw(), true);
+      const promptSec = isPop ? this.resolveTime(26, 1, 15) : this.resolveTime(35, 0.45, 20);
+      this.startTimer(promptSec, (t) => this.setTimerBadge(t), () => this.advanceGarticToDraw(), true);
     }
 
     advanceGarticToDraw() {
       this.clearTimers();
-      const players = this.getHumanPlayers();
-      this.state.chains.forEach((ch) => ch.steps.push({ type: "text", author: ch.ownerName, value: this.state.submissions[ch.ownerId] || "Un perro haciendo paella" }));
-      this.state.submissions = {};
+      const isPop = this.gameId === "popurri";
       this.state.drafts = {};
       this.state.garticClosing = false;
       this.state.assignments = {};
+
+      const players = this.getHumanPlayers();
+      this.state.chains.forEach((ch) =>
+        ch.steps.push({ type: "text", playerId: ch.ownerId, author: ch.ownerName, value: this.state.submissions[ch.ownerId] || "Un perro haciendo paella" })
+      );
+      this.state.submissions = {};
       players.forEach((p, idx) => { this.state.assignments[p.id] = this.state.chains[(idx + 1) % players.length].steps[0].value; });
       this.phase = "GARTIC_DRAW";
-      const gDrawSec = this.resolveTime(90);
-      this.setRoundBadge(`Gartic · Paso 2/3: Dibujo (${gDrawSec === 0 ? "∞" : `${gDrawSec}s`})`);
+      const gDrawSec = isPop ? this.resolveTime(60, 1, 32) : this.resolveTime(90);
+      this.setRoundBadge(
+        isPop
+          ? `Popurrí ${this.round}/${this.maxRounds} · 📞 Gartic 2/3 (${gDrawSec === 0 ? "∞" : `${gDrawSec}s`})`
+          : `Gartic · Paso 2/3: Dibujo (${gDrawSec === 0 ? "∞" : `${gDrawSec}s`})`
+      );
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">🎨</div>
@@ -4526,14 +4955,13 @@
       document.getElementById("btn-gartic-skip").onclick = () => this.finishGarticDrawAndAdvance();
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.resolveTime(90), (t) => this.setTimerBadge(t), () => this.finishGarticDrawAndAdvance(), true);
+      this.startTimer(gDrawSec, (t) => this.setTimerBadge(t), () => this.finishGarticDrawAndAdvance(), true);
     }
 
     finishGarticDrawAndAdvance() {
       if (this.phase !== "GARTIC_DRAW" || this.state.garticClosing) return;
       this.clearTimers();
       this.state.garticClosing = true;
-      // Request immediate auto-submit from any phone that hasn't pressed Send yet!
       const pending = this.getHumanPlayers().filter((p) => !this.state.submissions[p.id] && p.connected && p.clientId);
       if (pending.length > 0) {
         pending.forEach((p) => {
@@ -4549,38 +4977,57 @@
 
     advanceGarticToGuess() {
       this.clearTimers();
+      const isPop = this.gameId === "popurri";
+      this.state.assignments = {};
       const players = this.getHumanPlayers();
       players.forEach((p, idx) => {
         const finalImg = this.state.submissions[p.id] || (this.state.drafts && this.state.drafts[p.id]) || "";
-        this.state.chains[(idx + 1) % players.length].steps.push({ type: "image", author: p.name, value: finalImg });
+        this.state.chains[(idx + 1) % players.length].steps.push({ type: "image", playerId: p.id, author: p.name, value: finalImg });
       });
       this.state.submissions = {};
       this.state.drafts = {};
-      this.state.assignments = {};
       players.forEach((p, idx) => {
         const ch = this.state.chains[(idx + 2) % players.length];
         this.state.assignments[p.id] = ch.steps[ch.steps.length - 1]?.value || "";
       });
       this.phase = "GARTIC_GUESS";
-      this.setRoundBadge("Gartic · Paso 3/3: Adivina");
+      this.setRoundBadge(isPop ? `Popurrí ${this.round}/${this.maxRounds} · 📞 Gartic 3/3` : "Gartic · Paso 3/3: Adivina");
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
           <div class="big-emoji">🤔</div>
           <h2 class="stage-title">¿Qué acaba de dibujar tu amigo?</h2>
           <p class="stage-sub">Mira el dibujo en tu móvil y escribe qué crees que es.</p>
           <div id="vote-progress" class="vote-progress-pill">0 / ${players.length} respuestas</div>
-          <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Ver álbum ▶</button></div>
+          <div class="stage-actions"><button class="tv-btn secondary focusable" id="btn-gartic-skip" data-autofocus="true">Ver álbum y votar ▶</button></div>
         </div>
       `;
       document.getElementById("btn-gartic-skip").onclick = () => this.showGarticGallery(0);
       window.PartyDPad.setScope("#screen-game", true);
       this.broadcastAllMobileStates();
-      this.startTimer(this.resolveTime(35, 0.45, 20), (t) => this.setTimerBadge(t), () => this.showGarticGallery(0), true);
+      const guessSec = isPop ? this.resolveTime(26, 1, 15) : this.resolveTime(35, 0.45, 20);
+      this.startTimer(guessSec, (t) => this.setTimerBadge(t), () => this.showGarticGallery(0), true);
     }
 
     _onGarticAction(player, msg) {
-      // Strictly ignore stale actions from a previous Gartic phase!
       if (msg.forPhase && msg.forPhase !== this.phase) return;
+
+      if (msg.action === "gartic_vote" && this.phase === "GARTIC_VOTE") {
+        const eligible = this.state.garticEligibleIds || [];
+        if (!eligible.includes(player.id)) return;
+        if (!GARTIC_VOTE_OPTS.some((o) => o.id === msg.category)) return;
+        this.state.garticVotes[player.id] = msg.category;
+        this.syncPlayer(player);
+        const total = Object.keys(this.state.garticVotes).length;
+        const el = document.getElementById("vote-progress");
+        if (el) el.textContent = `${total} / ${eligible.length} votos`;
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        if (total >= eligible.length) {
+          setTimeout(() => {
+            if (this.phase === "GARTIC_VOTE") this.resolveGarticChainVote(this.state.garticVoteIdx || 0);
+          }, 320);
+        }
+        return;
+      }
 
       if (msg.action === "gartic_draft" && this.phase === "GARTIC_DRAW") {
         if (!this.state.drafts) this.state.drafts = {};
@@ -4588,7 +5035,7 @@
         return;
       }
       if (msg.action === "gartic_submit") {
-        if (this.state.submissions[player.id]) return; // Ignore duplicate submit
+        if (this.state.submissions[player.id]) return;
         this.state.submissions[player.id] = msg.value;
         if (!this.state.garticClosing) this.syncPlayer(player);
         const total = Object.keys(this.state.submissions).length;
@@ -4608,21 +5055,49 @@
       this.clearTimers();
       this.setTimerBadge(null);
       if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
-      const players = this.getHumanPlayers();
-      if (index === 0) {
+      if (index === 0 && this.state.chains && this.state.chains[0] && this.state.chains[0].steps.length < 3) {
+        const players = this.getHumanPlayers();
         players.forEach((p, idx) => {
-          this.state.chains[(idx + 2) % players.length].steps.push({ type: "text", author: p.name, value: this.state.submissions[p.id] || "???" });
-          p.score += 150;
+          this.state.chains[(idx + 2) % players.length].steps.push({ type: "text", playerId: p.id, author: p.name, value: this.state.submissions[p.id] || "???" });
         });
       }
-      if (index >= this.state.chains.length) return this.showPodium();
-      this.phase = "GARTIC_GALLERY";
-      this.setRoundBadge(`Álbum ${index + 1} / ${this.state.chains.length}`);
+      if (!this.state.chains || index >= this.state.chains.length) {
+        return this.gameId === "popurri" ? this.nextPopurriRound() : this.showPodium();
+      }
+      this.startGarticChainVote(index);
+    }
+
+    startGarticChainVote(index) {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this._snapshotScores();
+      const isPop = this.gameId === "popurri";
       const chain = this.state.chains[index];
-      if (window.PartyAudio) window.PartyAudio.playCorrect();
+      const participantIds = [...new Set(chain.steps.map((s) => s.playerId).filter(Boolean))];
+      const participants = participantIds.map((id) => this.host.getPlayerById(id)).filter(Boolean);
+      const allPlayers = this.host.getActivePlayers();
+      // Story participants do NOT vote UNLESS 4 or fewer players are playing!
+      const canParticipantsVote = allPlayers.length <= 4;
+      const eligibleVoters = canParticipantsVote
+        ? allPlayers
+        : allPlayers.filter((p) => !participantIds.includes(p.id));
+
+      this.phase = "GARTIC_VOTE";
+      this.state.garticVoteIdx = index;
+      this.state.garticVotes = {};
+      this.state.garticParticipants = participantIds;
+      this.state.garticEligibleIds = eligibleVoters.map((p) => p.id);
+
+      this.setRoundBadge(
+        isPop
+          ? `Popurrí ${this.round}/${this.maxRounds} · 🗳️ Votar Historia`
+          : `Historia ${index + 1} / ${this.state.chains.length} · 🗳️ Votación`
+      );
+      if (window.PartyAudio) window.PartyAudio.playSelect();
+
       this.stageEl.innerHTML = `
         <div class="game-card center-stage">
-          <h2 class="stage-title">📖 Historia de ${escapeHtml(chain.ownerName)}</h2>
+          <div class="pill-badge">📖 HISTORIA DE ${escapeHtml(chain.ownerName).toUpperCase()} · 🗳️ VOTACIÓN</div>
           <div class="gartic-strip">
             ${chain.steps.map((st) =>
               st.type === "image"
@@ -4630,33 +5105,598 @@
                 : `<div class="gartic-step"><div class="g-author">💬 ${escapeHtml(st.author)}</div><div class="g-text">"${escapeHtml(st.value)}"</div></div>`
             ).join("")}
           </div>
-          <div class="stage-actions"><button class="tv-btn primary focusable" id="btn-gartic-next" data-autofocus="true">${index + 1 < this.state.chains.length ? "Siguiente historia ▶" : "Ver Podio 🏆"}</button></div>
+          <div class="gv-participants">
+            👥 Participantes evaluados: ${participants.map((p) => `${p.avatar} ${escapeHtml(p.name)}`).join(" · ")}
+          </div>
+          <div class="gartic-vote-legend">
+            ${GARTIC_VOTE_OPTS.map((o) => `<span class="gv-pill" style="--gvcol:${o.color}">${o.icon} ${o.label} (+${isPop ? o.popPts : o.pts})</span>`).join("")}
+          </div>
+          <p class="stage-sub" style="margin:0.15rem 0 0.35rem;">
+            ${canParticipantsVote ? "✅ Votan todos (≤ 4 jugadores) · Empate entre categorías = media de puntos." : "🚫 Los participantes de esta historia no votan · Empate entre categorías = media de puntos."}
+          </p>
+          <div id="vote-progress" class="vote-progress-pill">0 / ${eligibleVoters.length} votos</div>
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-gartic-close-vote" data-autofocus="true">Cerrar votación y puntuar ▶</button>
+          </div>
         </div>
       `;
+
       this.broadcastAllMobileStates();
-      document.getElementById("btn-gartic-next").onclick = () => this.showGarticGallery(index + 1);
+      document.getElementById("btn-gartic-close-vote").onclick = () => this.resolveGarticChainVote(index);
+      window.PartyDPad.setScope("#screen-game", true);
+
+      // Bots among eligible voters vote automatically
+      eligibleVoters.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1400 + Math.random() * 2600, () => {
+          if (this.phase === "GARTIC_VOTE" && this.state.garticVoteIdx === index) {
+            const pick = GARTIC_VOTE_OPTS[Math.floor(Math.random() * GARTIC_VOTE_OPTS.length)].id;
+            this._onGarticAction(bot, { action: "gartic_vote", category: pick });
+          }
+        });
+      });
+    }
+
+    resolveGarticChainVote(index, forcedCatId = null) {
+      if (this.phase !== "GARTIC_VOTE") return;
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "GARTIC_GALLERY";
+
+      const isPop = this.gameId === "popurri";
+      const chain = this.state.chains[index];
+      const participantIds = this.state.garticParticipants || [...new Set(chain.steps.map((s) => s.playerId).filter(Boolean))];
+      const participants = participantIds.map((id) => this.host.getPlayerById(id)).filter(Boolean);
+      const prevScores = this.state.prevScores || {};
+      const counts = {};
+      GARTIC_VOTE_OPTS.forEach((o) => (counts[o.id] = 0));
+      Object.values(this.state.garticVotes || {}).forEach((cid) => {
+        if (counts[cid] !== undefined) counts[cid]++;
+      });
+
+      let winners = [];
+      let awardedPts = 0;
+      let headline = "";
+
+      if (forcedCatId) {
+        const opt = GARTIC_VOTE_OPTS.find((o) => o.id === forcedCatId) || GARTIC_VOTE_OPTS[0];
+        winners = [opt];
+        awardedPts = isPop ? opt.popPts : opt.pts;
+        headline = `👑 Validado por Admin: ${opt.icon} ${opt.label} (+${awardedPts} pts)`;
+      } else {
+        const maxV = Math.max(...Object.values(counts));
+        if (maxV <= 0) {
+          headline = "🤷 Sin votos registrados — 0 pts esta historia";
+        } else {
+          winners = GARTIC_VOTE_OPTS.filter((o) => counts[o.id] === maxV);
+          awardedPts = Math.round(
+            winners.reduce((sum, o) => sum + (isPop ? o.popPts : o.pts), 0) / winners.length
+          );
+          if (winners.length === 1) {
+            headline = `${winners[0].icon} ¡${winners[0].label.toUpperCase()}! (+${awardedPts} pts)`;
+          } else {
+            headline = `⚖️ ¡EMPATE (${winners.map((w) => w.label).join(" + ")})! Media: +${awardedPts} pts`;
+          }
+        }
+      }
+
+      const deltas = {};
+      const charStates = {};
+      if (awardedPts > 0) {
+        participants.forEach((p) => {
+          p.score += awardedPts;
+          deltas[p.id] = awardedPts;
+          charStates[p.id] = "win";
+        });
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(46, 0.5, 0.4);
+      } else {
+        participants.forEach((p) => (charStates[p.id] = "fail"));
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+      }
+
+      const totalVotes = Math.max(1, Object.values(counts).reduce((a, b) => a + b, 0));
+      const hasMore = index + 1 < this.state.chains.length;
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="result-headline ${awardedPts > 0 ? "ok" : "bad"}">${escapeHtml(headline)}</div>
+          <div class="gv-participants">
+            ${awardedPts > 0
+              ? `🎉 Suman +${awardedPts} pts: ${participants.map((p) => `${p.avatar} ${escapeHtml(p.name)}`).join(" · ")}`
+              : `👥 Participantes: ${participants.map((p) => `${p.avatar} ${escapeHtml(p.name)}`).join(" · ")}`}
+          </div>
+          <div class="bars-list" style="margin:0.35rem auto;">
+            ${GARTIC_VOTE_OPTS.map((o) => `
+              <div class="bar-row">
+                <div class="bar-name">${o.icon} ${escapeHtml(o.label)} (${isPop ? o.popPts : o.pts})</div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.round((counts[o.id] / totalVotes) * 100)}%; background:${o.color}"></div></div>
+                <div class="bar-val">${counts[o.id]}</div>
+              </div>
+            `).join("")}
+          </div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-gartic-next" data-autofocus="true">
+              ${hasMore ? "Siguiente historia ▶" : (isPop ? "Siguiente ronda Popurrí ▶" : "Ver Podio 🏆")}
+            </button>
+          </div>
+        </div>
+      `;
+      this._runRevealAnimations();
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-gartic-next").onclick = () => {
+        if (hasMore) this.showGarticGallery(index + 1);
+        else if (isPop) this.nextPopurriRound();
+        else this.showPodium();
+      };
       window.PartyDPad.setScope("#screen-game", true);
     }
 
-    // ==================== 6. POPURRÍ ====================
+    // ==================== 6. POPURRÍ RENOVADO (SIN PUEBLO DUERME NI TRIVIAL + PUNTOS NIVELADOS) ====================
+    _getPopurriEligibleModes() {
+      const n = this.host.getActivePlayers().length;
+      const modes = ["buzz", "preguntados", "pinturillo", "tap_frenzy"];
+      if (n >= 2) modes.push("most_likely");
+      if (n >= 3) modes.push("mente_vacuna", "impostor", "gartic");
+      if (n >= 4) modes.push("pop_cn");
+      return modes;
+    }
+
     nextPopurriRound() {
       this.clearTimers();
-      if (this.round >= this.maxRounds) return this.showPodium();
-      const modes = ["buzz", "most_likely", "tap_frenzy", "pinturillo"];
-      const pick = modes[this.round % modes.length];
-      this.state.subMode = pick;
-      if (pick === "buzz") { this.state.deck = this.state.buzzDeck; this.nextBuzzRound(); }
-      else if (pick === "most_likely") { this.state.deck = this.state.mlDeck; this.nextMostLikelyRound(); }
-      else if (pick === "pinturillo") { this.state.deck = this.state.drawDeck; this.nextPinturilloRound(); }
-      else if (pick === "tap_frenzy") { this.startTapFrenzyRound(); }
+      this.round++;
+      if (this.round > this.maxRounds) return this.showPodium();
+
+      if (!this.state.popQueue || this.state.popQueue.length === 0) {
+        const eligible = shuffle(this._getPopurriEligibleModes());
+        if (eligible.length > 1 && eligible[0] === this.state.popLastMode) {
+          eligible.push(eligible.shift());
+        }
+        this.state.popQueue = eligible;
+      }
+      const pick = this.state.popQueue.shift();
+      this.state.popLastMode = pick;
+
+      const POP_META = {
+        buzz:         { eff: "buzz",         ico: "⚡", name: "Buzz! Concurso",           desc: "Pregunta rápida estilo PS2 (puntos nivelados hasta 200 pts)." },
+        preguntados:  { eff: "pop_triv",     ico: "🎡", name: "Preguntados Relámpago",    desc: "Categoría aleatoria — ¡todos responden a la vez por velocidad!" },
+        impostor:     { eff: "impostor",     ico: "🕵️", name: "El Impostor Exprés",       desc: "1 ronda de pistas y votación · Inocentes +180 · Impostor +220." },
+        most_likely:  { eff: "most_likely",  ico: "👉", name: "¿Quién es más probable?",  desc: "Vota en secreto — acertar la mayoría suma +160 pts." },
+        pinturillo:   { eff: "pinturillo",   ico: "🎨", name: "Pinturillo Exprés",        desc: "1 jugador dibuja en vivo y el resto adivina rápido." },
+        gartic:       { eff: "gartic",       ico: "📞", name: "Gartic Phone (Todos)",     desc: "¡Todos jugáis a la vez! Cada historia se vota al final." },
+        mente_vacuna: { eff: "mente_vacuna", ico: "🐄", name: "Mente Vacuna Exprés",      desc: "Coincide con la mayoría (+180 pts) y evita la Vaca Rosa (-60 pts)." },
+        pop_cn:       { eff: "pop_cn",       ico: "🕵️‍♂️", name: "Código Secreto 3×4 (2 Equipos)", desc: "Rojo vs Azul EN SECRETO a la vez: 4 palabras cada uno + 1 💀 negra. ¡Se revela al acabar ambos!" },
+        tap_frenzy:   { eff: "tap_frenzy",   ico: "👆", name: "Dedos de Rayo",            desc: "¡Pulsa sin parar! Podio de velocidad: +200 / +130 / +70 pts." },
+      };
+      const meta = POP_META[pick] || POP_META.buzz;
+      this.state.subMode = meta.eff;
+      this.phase = "POP_SPLASH";
+      this.setTimerBadge(null);
+      this.setRoundBadge(`Popurrí ${this.round} / ${this.maxRounds}`);
+
+      const speedVal = typeof this.state.customTime === "number" ? this.state.customTime : 1;
+      const splashMs = speedVal === 0 ? 2800 : Math.max(1700, Math.min(3400, Math.round(2500 * speedVal)));
+
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playModeTransition();
+      }
+      if (window.PartyFX) window.PartyFX.burst(28, 0.5, 0.45);
+
+      const launchPicked = () => {
+        this.clearTimers();
+        if (pick === "buzz") { this.state.deck = this.state.buzzDeck; this.nextBuzzRound(); }
+        else if (pick === "preguntados") { this.startPopurriPreguntadosRound(); }
+        else if (pick === "impostor") { this.state.deck = this.state.impDeck; this.startImpostorMatch(1); }
+        else if (pick === "most_likely") { this.state.deck = this.state.mlDeck; this.nextMostLikelyRound(); }
+        else if (pick === "pinturillo") { this.state.deck = this.state.drawDeck; this.nextPinturilloRound(); }
+        else if (pick === "gartic") { this.startGarticChain(); }
+        else if (pick === "mente_vacuna") { this.nextCowRound(); }
+        else if (pick === "pop_cn") { this.startPopurriCodenamesRound(); }
+        else { this.startTapFrenzyRound(); }
+      };
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage mode-transition-card ps2-marquee-card">
+          <div class="pill-badge">🎰 POPURRÍ · RONDA ${this.round} DE ${this.maxRounds}</div>
+          <div class="transition-emoji">${meta.ico}</div>
+          <h2 class="transition-title">${escapeHtml(meta.name)}</h2>
+          <div class="mode-rule-box">
+            <div class="mode-rule-label">📋 MINIJUEGO DE ESTA RONDA</div>
+            <p class="mode-rule-text">${escapeHtml(meta.desc)}</p>
+          </div>
+          <div class="transition-bar"><div class="transition-bar-fill" style="animation-duration:${(splashMs / 1000).toFixed(1)}s;"></div></div>
+          <div class="stage-actions">
+            <button class="tv-btn primary sm focusable" id="btn-pop-go" data-autofocus="true">¡Empezar ya! ▶</button>
+          </div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-pop-go").onclick = launchPicked;
+      window.PartyDPad.setScope("#screen-game", true);
+      this.transitionTimer = setTimeout(launchPicked, splashMs);
+    }
+
+    // --- POPURRÍ MINI-ENGINE A: PREGUNTADOS RELÁMPAGO ---
+    startPopurriPreguntadosRound() {
+      this.clearTimers();
+      const cat = TRIVIAL_CATS[Math.floor(Math.random() * TRIVIAL_CATS.length)];
+      this._launchPopTrivQuestion(cat);
+    }
+
+    _launchPopTrivQuestion(cat) {
+      this._snapshotScores();
+      this.state.currentCat = cat;
+      this.state.currentQ = this._pullTrivialQuestion(cat.id);
+      this.state.answers = {};
+      this.state.openedAt = performance.now();
+      this.phase = "POP_TRIV_Q";
+      const q = this.state.currentQ;
+      const allPlayers = this.host.getActivePlayers();
+      const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      this.setRoundBadge(`Popurrí ${this.round}/${this.maxRounds} · ${cat.icon} ${cat.short}`);
+
+      this.stageEl.innerHTML = `
+        <div class="game-card buzz-stage">
+          <div class="buzz-top-pills">
+            <span class="pill-badge" style="background:${cat.color};color:#fff;">${cat.icon} ${escapeHtml(cat.name)}</span>
+            <span class="pill-badge alt">🎡 Preguntados</span>
+            <span class="pill-badge alt">${window.PartyContent.getDiffLabel(q.diff || 2)}</span>
+          </div>
+          <h2 class="game-question q-bounce">${escapeHtml(q.q)}</h2>
+          <div class="buzz-options-grid">
+            ${q.options.map((opt, idx) => `<div class="buzz-opt opt-stagger ${colors[idx]}" style="--stagger-i:${idx}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+          </div>
+          <div class="buzz-banner" id="pop-triv-progress">⚡ Todos responden desde su móvil · 0 / ${allPlayers.length}</div>
+          ${this._renderLiveDeskDock()}
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      allPlayers.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1800 + Math.random() * 4200, () => {
+          if (this.phase === "POP_TRIV_Q") {
+            const pick = Math.random() < 0.62 ? q.answer : Math.floor(Math.random() * 4);
+            this._onPopTrivAction(bot, { action: "option", index: pick });
+          }
+        });
+      });
+      this.startTimer(this.resolveTime(18), (t) => this.setTimerBadge(t), () => this.revealPopTrivQuestion(), true);
+    }
+
+    _onPopTrivAction(player, msg) {
+      if (this.phase === "POP_TRIV_Q" && msg.action === "option") {
+        if (this.state.answers[player.id] !== undefined) return;
+        const ms = Math.max(15, Math.round(performance.now() - this.state.openedAt));
+        this.state.answers[player.id] = { index: Number(msg.index), ms };
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this._markDeskReact(player.id, "✅", "desk-answered");
+        this.syncPlayer(player);
+        const total = this.host.getActivePlayers().length;
+        const done = Object.keys(this.state.answers).length;
+        const el = document.getElementById("pop-triv-progress");
+        if (el) el.textContent = `⚡ ${done} / ${total} respuestas recibidas`;
+        if (done >= total) {
+          setTimeout(() => { if (this.phase === "POP_TRIV_Q") this.revealPopTrivQuestion(); }, 320);
+        }
+      }
+    }
+
+    revealPopTrivQuestion() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "POP_TRIV_REVEAL";
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+      const q = this.state.currentQ;
+      const cat = this.state.currentCat || TRIVIAL_CATS[0];
+      const maxMs = (this.state.roundDurationSec || 18) * 1000;
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
+      const entries = Object.entries(this.state.answers || {})
+        .map(([pid, d]) => ({ player: this.host.getPlayerById(pid), ...d }))
+        .filter((e) => e.player)
+        .sort((a, b) => a.ms - b.ms);
+      const correctEntries = entries.filter((e) => e.index === q.answer);
+
+      correctEntries.forEach((e) => {
+        const speedRatio = Math.max(0, Math.min(1, 1 - e.ms / maxMs));
+        const pts = Math.round(110 + speedRatio * 90);
+        e.player.score += pts;
+        deltas[e.player.id] = pts;
+        charStates[e.player.id] = "win";
+      });
+      entries.filter((e) => e.index !== q.answer).forEach((e) => (charStates[e.player.id] = "fail"));
+
+      if (correctEntries.length > 0) {
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(46, 0.5, 0.38);
+      } else {
+        if (window.PartyAudio) window.PartyAudio.playWrong();
+        if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.34)");
+      }
+
+      const colors = ["buzz-blue", "buzz-orange", "buzz-green", "buzz-yellow"];
+      this.stageEl.innerHTML = `
+        <div class="game-card buzz-stage ${correctEntries.length === 0 ? "stage-fail-shake" : ""}">
+          <div class="result-headline ${correctEntries.length ? "ok" : "bad"}">
+            ${correctEntries.length ? `${cat.icon} ¡${correctEntries.length} acierto(s)!` : `${cat.icon} ¡Nadie acertó esta pregunta!`}
+          </div>
+          <div class="buzz-options-grid">
+            ${q.options.map((opt, idx) => `<div class="buzz-opt ${colors[idx]} ${idx === q.answer ? "correct" : "dim"}"><span class="opt-letter">${"ABCD"[idx]}</span>${escapeHtml(opt)}</div>`).join("")}
+          </div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda Popurrí ▶</button>
+          </div>
+        </div>
+      `;
+      this._runRevealAnimations();
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-game-next").onclick = () => this.nextPopurriRound();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    // --- POPURRÍ MINI-ENGINE B: CÓDIGO SECRETO 3×4 SIMULTÁNEO EN SECRETO (2 EQUIPOS · ≥4 JUGADORES) ---
+    startPopurriCodenamesRound() {
+      this.clearTimers();
+      this._snapshotScores();
+      const players = shuffle(this.host.getActivePlayers());
+      const teams = {};
+      players.forEach((p, idx) => {
+        teams[p.id] = idx % 2 === 0 ? "red" : "blue";
+      });
+      const redMembers = players.filter((p) => teams[p.id] === "red");
+      const blueMembers = players.filter((p) => teams[p.id] === "blue");
+
+      this.state.teams = teams;
+      this.state.spymasters = {
+        red: (redMembers.find((p) => !p.bot) || redMembers[0])?.id || null,
+        blue: (blueMembers.find((p) => !p.bot) || blueMembers[0])?.id || null,
+      };
+      this.state.popCnTeams = {
+        red:  { stage: "clue", clue: null, guessesLeft: 0, picks: [] },
+        blue: { stage: "clue", clue: null, guessesLeft: 0, picks: [] },
+      };
+
+      if (!this.state.cnDeck || this.state.cnDeck.length < 12) {
+        this.state.cnDeck = window.PartyContent.getPool("codigo_secreto", [1, 2, 3]);
+      }
+      const chosen = this.state.cnDeck.splice(0, 12);
+      chosen.forEach((w) => window.PartyContent.markSeen("codigo_secreto", w));
+      // 3x4 = 12 words: 4 Red, 4 Blue, 1 Shared Black Assassin 💀, 3 Neutral!
+      const colors = shuffle([
+        ...Array(4).fill("red"),
+        ...Array(4).fill("blue"),
+        "black",
+        ...Array(3).fill("neutral"),
+      ]);
+      this.state.board = chosen.map((item, idx) => ({
+        word: item.word,
+        color: colors[idx],
+        revealed: false,
+      }));
+      this.phase = "POP_CN_PLAY";
+      this._renderPopCodenamesBoard();
+
+      // Auto-drive any bot spymaster
+      ["red", "blue"].forEach((t) => {
+        const spy = this.host.getPlayerById(this.state.spymasters[t]);
+        if (spy && spy.bot) {
+          this.scheduleBot(2200 + Math.random() * 1500, () => {
+            if (this.phase === "POP_CN_PLAY" && this.state.popCnTeams[t].stage === "clue") {
+              this._onPopCodenamesAction(spy, { action: "cn_clue", word: "SECRETO", num: 2 });
+            }
+          });
+        }
+      });
+
+      this.startTimer(this.resolveTime(75, 1, 35), (t) => this.setTimerBadge(t), () => this.finishPopCodenames("⏱ ¡Tiempo agotado! Revelando selecciones..."), false);
+    }
+
+    _syncPopCnTeam(team) {
+      this.host.players.forEach((p) => {
+        if (p.connected && p.clientId && this.state.teams[p.id] === team) {
+          this.syncPlayer(p);
+        }
+      });
+    }
+
+    _renderPopCodenamesBoard(broadcastAll = true) {
+      const redT = this.state.popCnTeams.red;
+      const blueT = this.state.popCnTeams.blue;
+      const redSpy = this.host.getPlayerById(this.state.spymasters.red);
+      const blueSpy = this.host.getPlayerById(this.state.spymasters.blue);
+      const fmtStatus = (ts, spy) => {
+        if (ts.stage === "done") return `✅ ¡Listo! (${ts.picks.length} 🔒)`;
+        if (ts.stage === "guess") return `🎯 Eligiendo (${ts.picks.length}/${ts.clue ? ts.clue.num : "?"})`;
+        return `🕵️ ${spy ? escapeHtml(spy.name) : "Jefe"} pensando pista...`;
+      };
+
+      this.setRoundBadge(`Popurrí ${this.round}/${this.maxRounds} · 🕵️‍♂️ Código 3×4`);
+      this.stageEl.innerHTML = `
+        <div class="cn-stage">
+          <div class="cn-hud">
+            <div class="cn-score-pill red ${redT.stage !== "done" ? "active" : ""}">🔴 ROJO: <strong>${fmtStatus(redT, redSpy)}</strong></div>
+            <div class="cn-clue-banner blue">🔒 ¡EN SECRETO! 4 🔴 · 4 🔵 · 1 💀 Negra · Se revela al acabar los dos equipos</div>
+            <div class="cn-score-pill blue ${blueT.stage !== "done" ? "active" : ""}">🔵 AZUL: <strong>${fmtStatus(blueT, blueSpy)}</strong></div>
+          </div>
+          <div class="cn-grid-5x5 cn-grid-3x4">
+            ${this.state.board
+              .map(
+                (c) => `
+              <div class="cn-card unrevealed">
+                <span class="cn-word">${escapeHtml(c.word)}</span>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <div class="cn-footer">
+            <span class="cn-log">Ambos equipos eligen en secreto desde sus móviles — nada se revela hasta el final.</span>
+            <button class="tv-btn primary sm focusable" id="btn-pop-cn-reveal" data-autofocus="true">Revelar ya ▶</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-pop-cn-reveal").onclick = () => this.finishPopCodenames("🎬 ¡Revelación simultánea!");
+      if (broadcastAll) this.broadcastAllMobileStates();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    _onPopCodenamesAction(player, msg) {
+      if (this.phase !== "POP_CN_PLAY") return;
+      const team = this.state.teams && this.state.teams[player.id];
+      if (!team || !this.state.popCnTeams[team]) return;
+      const ts = this.state.popCnTeams[team];
+      const isSpy = this.state.spymasters[team] === player.id;
+
+      if (ts.stage === "clue" && msg.action === "cn_clue" && isSpy) {
+        const word = String(msg.word || "").trim().toUpperCase().split(/\s+/)[0].slice(0, 20);
+        const num = Math.max(1, Math.min(4, Number(msg.num) || 1));
+        if (!word) return;
+        ts.clue = { word, num };
+        ts.guessesLeft = num;
+        ts.stage = "guess";
+        if (window.PartyAudio) window.PartyAudio.playSelect();
+        this._renderPopCodenamesBoard(false);
+        this._syncPopCnTeam(team);
+
+        // If all non-spymaster members of this team are bots, let a bot pick secretly
+        const humanAgents = this.host.getActivePlayers().filter((p) => !p.bot && this.state.teams[p.id] === team && p.id !== this.state.spymasters[team]);
+        if (humanAgents.length === 0) {
+          const botAgent = this.host.getActivePlayers().find((p) => p.bot && this.state.teams[p.id] === team && p.id !== this.state.spymasters[team]);
+          if (botAgent) {
+            this.scheduleBot(2000, () => {
+              if (this.phase === "POP_CN_PLAY" && ts.stage === "guess") {
+                const candidates = this.state.board.map((c, idx) => ({ c, idx })).filter((x) => !ts.picks.includes(x.idx));
+                const pick = candidates.find((x) => x.c.color === team) || candidates[0];
+                if (pick) this._onPopCodenamesAction(botAgent, { action: "cn_pick", index: pick.idx });
+                if (this.phase === "POP_CN_PLAY" && ts.stage === "guess") this._onPopCodenamesAction(botAgent, { action: "cn_pass" });
+              }
+            });
+          }
+        }
+        return;
+      }
+
+      if (ts.stage === "guess" && !isSpy) {
+        if (msg.action === "cn_pick") {
+          const idx = Number(msg.index);
+          if (idx < 0 || idx >= this.state.board.length || ts.picks.includes(idx)) return;
+          ts.picks.push(idx);
+          ts.guessesLeft--;
+          if (window.PartyAudio) window.PartyAudio.playVote();
+          if (ts.guessesLeft <= 0) ts.stage = "done";
+          if (this.state.popCnTeams.red.stage === "done" && this.state.popCnTeams.blue.stage === "done") {
+            this.finishPopCodenames("🎉 ¡Ambos equipos han terminado! Revelando tablero...");
+          } else {
+            this._renderPopCodenamesBoard(false);
+            this._syncPopCnTeam(team);
+          }
+        } else if (msg.action === "cn_pass") {
+          ts.stage = "done";
+          if (window.PartyAudio) window.PartyAudio.playVote();
+          if (this.state.popCnTeams.red.stage === "done" && this.state.popCnTeams.blue.stage === "done") {
+            this.finishPopCodenames("🎉 ¡Ambos equipos han terminado! Revelando tablero...");
+          } else {
+            this._renderPopCodenamesBoard(false);
+            this._syncPopCnTeam(team);
+          }
+        }
+      }
+    }
+
+    finishPopCodenames(reasonText) {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "POP_CN_END";
+      if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
+
+      const redPicks = (this.state.popCnTeams?.red?.picks) || [];
+      const bluePicks = (this.state.popCnTeams?.blue?.picks) || [];
+      const evalTeam = (team, picks) => {
+        const opp = team === "red" ? "blue" : "red";
+        let own = 0, rival = 0, black = false;
+        picks.forEach((idx) => {
+          const c = this.state.board[idx];
+          if (!c) return;
+          if (c.color === "black") black = true;
+          else if (c.color === team) own++;
+          else if (c.color === opp) rival++;
+        });
+        const pts = black ? -60 : Math.max(0, own * 50 - rival * 25);
+        return { own, rival, black, pts };
+      };
+      const redRes = evalTeam("red", redPicks);
+      const blueRes = evalTeam("blue", bluePicks);
+
+      const prevScores = this.state.prevScores || {};
+      const deltas = {};
+      const charStates = {};
+      this.host.getActivePlayers().forEach((p) => {
+        const t = this.state.teams[p.id];
+        const res = t === "red" ? redRes : blueRes;
+        if (res.pts > 0) {
+          p.score += res.pts;
+          deltas[p.id] = res.pts;
+          charStates[p.id] = "win";
+        } else if (res.pts < 0) {
+          p.score = Math.max(0, p.score + res.pts);
+          deltas[p.id] = res.pts;
+          charStates[p.id] = "fail";
+        }
+      });
+
+      if (redRes.black || blueRes.black) {
+        if (window.PartyAudio) window.PartyAudio.playSpyAssassin();
+      } else if (redRes.pts > 0 || blueRes.pts > 0) {
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.4);
+      }
+
+      const fmtTeamSum = (ico, name, res, clue) =>
+        `${ico} ${name}${clue ? ` (${clue.word}·${clue.num})` : ""}: ${res.black ? "💀 NEGRA (-60 pts)" : `${res.own}/4 aciertos${res.rival ? ` · ${res.rival} rival` : ""} (+${res.pts} pts)`}`;
+
+      this.stageEl.innerHTML = `
+        <div class="cn-stage">
+          <div class="result-headline ok" style="margin-bottom:0.25rem;font-size:1.05rem;">
+            ${escapeHtml(fmtTeamSum("🔴", "Rojo", redRes, this.state.popCnTeams?.red?.clue))} &nbsp;|&nbsp; ${escapeHtml(fmtTeamSum("🔵", "Azul", blueRes, this.state.popCnTeams?.blue?.clue))}
+          </div>
+          <div class="cn-grid-5x5 cn-grid-3x4 compact">
+            ${this.state.board
+              .map((c, idx) => {
+                const byRed = redPicks.includes(idx);
+                const byBlue = bluePicks.includes(idx);
+                const tag = (byRed ? "🔴" : "") + (byBlue ? "🔵" : "");
+                return `
+              <div class="cn-card revealed c-${c.color} ${tag ? "" : "dim-unpicked"}">
+                <span class="cn-word">${escapeHtml(c.word)}</span>
+                ${c.color === "black" ? '<span class="cn-skull">💀</span>' : ""}
+                ${tag ? `<span class="cn-pick-tags">${tag}</span>` : ""}
+              </div>
+            `;
+              })
+              .join("")}
+          </div>
+          ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
+          <div class="stage-actions" style="margin-top:0.35rem;">
+            <button class="tv-btn primary focusable" id="btn-pop-cn-next" data-autofocus="true">Siguiente ronda Popurrí ▶</button>
+          </div>
+        </div>
+      `;
+      this._runRevealAnimations();
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-pop-cn-next").onclick = () => this.nextPopurriRound();
+      window.PartyDPad.setScope("#screen-game", true);
     }
 
     startTapFrenzyRound() {
-      this.round++;
+      const isPop = this.gameId === "popurri";
+      if (!isPop) this.round++;
+      this._snapshotScores();
       this.phase = "TAP_ACTIVE";
       this.state.taps = {};
       this.host.getActivePlayers().forEach((p) => (this.state.taps[p.id] = 0));
-      this.setRoundBadge(`Popurrí ${this.round}/${this.maxRounds} · ⚡ Rayo`);
+      this.setRoundBadge(`Popurrí ${this.round}/${this.maxRounds} · 👆 Rayo`);
 
       const renderBars = () => {
         const list = this.host.getActivePlayers().map((p) => ({ p, c: this.state.taps[p.id] || 0 })).sort((a, b) => b.c - a.c);
@@ -4666,7 +5706,7 @@
             <div class="pill-badge">👆 MINIJUEGO DE VELOCIDAD</div>
             <h2 class="stage-title">¡DEDOS DE RAYO! Pulsa sin parar en tu móvil</h2>
             <div class="bars-list">
-              ${list.slice(0, 5).map((r) => `
+              ${list.slice(0, 6).map((r) => `
                 <div class="bar-row">
                   <div class="bar-name">${r.p.avatar} ${escapeHtml(r.p.name)}</div>
                   <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.round((r.c / maxC) * 100))}%; background:${r.p.color}"></div></div>
@@ -4680,22 +5720,49 @@
       this._renderTapBars = renderBars;
       renderBars();
       this.broadcastAllMobileStates();
-      this.startTimer(10, (t) => this.setTimerBadge(t), () => {
+
+      this.host.getActivePlayers().filter((p) => p.bot).forEach((bot) => {
+        const botTaps = 18 + Math.floor(Math.random() * 28);
+        for (let k = 0; k < botTaps; k++) {
+          this.scheduleBot(300 + k * 250 + Math.random() * 140, () => {
+            if (this.phase === "TAP_ACTIVE") this._onTapFrenzyAction(bot, { action: "tap" });
+          });
+        }
+      });
+
+      const tapSec = this.resolveTime(10, 1, 6) || 10;
+      this.startTimer(tapSec, (t) => this.setTimerBadge(t), () => {
         this.phase = "TAP_RESULT";
         this.setTimerBadge(null);
         if (window.PartyAudio) window.PartyAudio.setMusicMode("lobby");
         const list = this.host.getActivePlayers().map((p) => ({ p, c: this.state.taps[p.id] || 0 })).sort((a, b) => b.c - a.c);
-        if (list[0] && list[0].c > 0) { list[0].p.score += 200; if (window.PartyAudio) window.PartyAudio.playCorrect(); }
-        renderBars();
-        const card = this.stageEl.querySelector(".game-card");
-        if (card) {
-          const act = document.createElement("div");
-          act.className = "stage-actions";
-          act.innerHTML = `<button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda ▶</button>`;
-          card.appendChild(act);
-          document.getElementById("btn-game-next").onclick = () => this.nextPopurriRound();
-          window.PartyDPad.setScope("#screen-game", true);
+        const prizes = [200, 130, 70];
+        const prevScores = this.state.prevScores || {};
+        const deltas = {};
+        const charStates = {};
+        list.forEach((r, idx) => {
+          if (r.c > 0 && prizes[idx]) {
+            r.p.score += prizes[idx];
+            deltas[r.p.id] = prizes[idx];
+            charStates[r.p.id] = "win";
+          }
+        });
+        if (list[0] && list[0].c > 0) {
+          if (window.PartyAudio) window.PartyAudio.playCorrect();
+          if (window.PartyFX) window.PartyFX.burst(46, 0.5, 0.38);
         }
+        this.stageEl.innerHTML = `
+          <div class="game-card center-stage">
+            <div class="result-headline ok">${list[0] && list[0].c > 0 ? `⚡ ¡${escapeHtml(list[0].p.name)} ganó con ${list[0].c} toques! (+200 / +130 / +70)` : "Sin toques esta ronda"}</div>
+            ${this._renderRevealRankingHtml(prevScores, deltas, charStates)}
+            <div class="stage-actions">
+              <button class="tv-btn primary focusable" id="btn-game-next" data-autofocus="true">Siguiente ronda Popurrí ▶</button>
+            </div>
+          </div>
+        `;
+        this._runRevealAnimations();
+        document.getElementById("btn-game-next").onclick = () => this.nextPopurriRound();
+        window.PartyDPad.setScope("#screen-game", true);
         this.broadcastAllMobileStates();
       }, true);
     }
@@ -4707,7 +5774,567 @@
       }
     }
 
-    // ==================== 7. DRINK! PREVIAS ====================
+    // ==================== 7A. UNIVERSAL SECRET DRINK DISTRIBUTION & LEDGER REVEAL ====================
+    /**
+     * Universal Previa drink assignment & reveal phase (shared by ALL Previa games).
+     * Prevents alliances and enables betrayals (named OR anonymous with witty phrases!).
+     * @param {Object} opts
+     *   - selfDrinks: { [playerId]: { amount: number, reason: string } }
+     *   - toAssign: { [playerId]: number }
+     *   - title: string
+     *   - subtitle: string
+     *   - nextLabel: string
+     *   - onComplete: () => void
+     */
+    startDrinkAssignPhase(opts) {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      const selfDrinks = opts.selfDrinks || {};
+      const toAssign = opts.toAssign || {};
+      const assigners = this.host.getActivePlayers().filter((p) => (toAssign[p.id] || 0) > 0);
+
+      this.state.drinkAssignCtx = {
+        selfDrinks,
+        toAssign,
+        title: opts.title || "🍻 Reparto secreto de tragos",
+        subtitle: opts.subtitle || "",
+        nextLabel: opts.nextLabel || "Siguiente ronda 🍺 ▶",
+        onComplete: opts.onComplete || (() => this.showPodium(true)),
+        submissions: {},
+      };
+
+      // If nobody has drinks to assign (e.g. only self drinks or all 0), jump straight to reveal!
+      if (assigners.length === 0) {
+        this.revealDrinkLedger();
+        return;
+      }
+
+      this.phase = "DRINK_ASSIGN";
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("tension");
+        window.PartyAudio.playDrink();
+      }
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage">
+          <div class="pill-badge">${this.state.drinkAnonymous ? "🕵️ REPARTO SECRETO · MODO ANÓNIMO" : "🍻 REPARTO SECRETO DE TRAGOS"}</div>
+          <h2 class="stage-title">${escapeHtml(opts.title || "¡Hora de mandar tragos en secreto!")}</h2>
+          ${opts.subtitle ? `<p class="stage-sub">${escapeHtml(opts.subtitle)}</p>` : ""}
+          <div class="turn-chips">
+            ${assigners.map((p) => `<div class="turn-chip" id="da-chip-${p.id}" style="--pcol:${p.color}">${p.avatar} ${escapeHtml(p.name)}: reparte <strong>${toAssign[p.id]} 🍺</strong> <span data-da-st="${p.id}">⏳</span></div>`).join("")}
+          </div>
+          <div id="vote-progress" class="vote-progress-pill">0 / ${assigners.length} repartos enviados</div>
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-da-reveal" data-autofocus="true">Revelar tragos ahora 🍻 ▶</button>
+          </div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-da-reveal").onclick = () => this.revealDrinkLedger();
+      window.PartyDPad.setScope("#screen-game", true);
+
+      // Bots auto-distribute their drinks randomly among other players
+      const allPlayers = this.host.getActivePlayers();
+      assigners.filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1500 + Math.random() * 2500, () => {
+          if (this.phase !== "DRINK_ASSIGN") return;
+          const quota = toAssign[bot.id] || 0;
+          const others = allPlayers.filter((x) => x.id !== bot.id);
+          const pool = others.length ? others : allPlayers;
+          const alloc = {};
+          for (let i = 0; i < quota; i++) {
+            const victim = pool[Math.floor(Math.random() * pool.length)];
+            alloc[victim.id] = (alloc[victim.id] || 0) + 1;
+          }
+          this._onDrinkAssignAction(bot, { action: "drink_assign_submit", allocations: alloc });
+        });
+      });
+    }
+
+    _onDrinkAssignAction(player, msg) {
+      if (this.phase !== "DRINK_ASSIGN" || msg.action !== "drink_assign_submit") return;
+      const ctx = this.state.drinkAssignCtx;
+      if (!ctx) return;
+      const quota = (ctx.toAssign && ctx.toAssign[player.id]) || 0;
+      if (quota <= 0 || ctx.submissions[player.id]) return;
+
+      // Sanitize allocations so total never exceeds quota and values are positive ints
+      const clean = {};
+      let used = 0;
+      const rawAlloc = msg.allocations && typeof msg.allocations === "object" ? msg.allocations : {};
+      for (const [tid, countRaw] of Object.entries(rawAlloc)) {
+        const count = Math.max(0, Math.floor(Number(countRaw) || 0));
+        if (count <= 0) continue;
+        const target = this.host.getPlayerById(tid);
+        if (!target) continue;
+        const take = Math.min(count, quota - used);
+        if (take > 0) {
+          clean[tid] = (clean[tid] || 0) + take;
+          used += take;
+        }
+        if (used >= quota) break;
+      }
+
+      ctx.submissions[player.id] = clean;
+      this.syncPlayer(player);
+      if (window.PartyAudio) window.PartyAudio.playVote();
+
+      const stEl = document.querySelector(`[data-da-st="${player.id}"]`);
+      if (stEl) stEl.textContent = "✅";
+
+      const assigners = this.host.getActivePlayers().filter((p) => (ctx.toAssign[p.id] || 0) > 0);
+      const done = Object.keys(ctx.submissions).length;
+      const prog = document.getElementById("vote-progress");
+      if (prog) prog.textContent = `${done} / ${assigners.length} repartos enviados`;
+      if (done >= assigners.length) {
+        setTimeout(() => {
+          if (this.phase === "DRINK_ASSIGN") this.revealDrinkLedger();
+        }, 420);
+      }
+    }
+
+    revealDrinkLedger() {
+      this.clearTimers();
+      this.setTimerBadge(null);
+      this.phase = "DRINK_LEDGER";
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("lobby");
+        window.PartyAudio.playDrink();
+      }
+      if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.35, ["#fde047", "#f59e0b", "#ffffff", "#fb923c"]);
+
+      const ctx = this.state.drinkAssignCtx || { selfDrinks: {}, submissions: {}, nextLabel: "Siguiente ▶", onComplete: () => this.showPodium(true) };
+      const anon = Boolean(this.state.drinkAnonymous);
+      const phraseDeck = shuffle(ANON_DRINK_PHRASES);
+      let phraseIdx = 0;
+      const nextPhrase = () => phraseDeck[(phraseIdx++) % phraseDeck.length];
+
+      const players = this.host.getActivePlayers();
+      const giftsByTarget = {};
+      players.forEach((p) => (giftsByTarget[p.id] = []));
+
+      Object.entries(ctx.submissions || {}).forEach(([fromId, alloc]) => {
+        const sender = this.host.getPlayerById(fromId);
+        if (!sender) return;
+        Object.entries(alloc || {}).forEach(([toId, amt]) => {
+          if (amt > 0 && giftsByTarget[toId]) {
+            giftsByTarget[toId].push({
+              fromId,
+              fromName: sender.name,
+              fromAvatar: sender.avatar,
+              amount: amt,
+              phrase: nextPhrase(),
+            });
+          }
+        });
+      });
+
+      const ledger = players
+        .map((p) => {
+          const ownEntry = ctx.selfDrinks && ctx.selfDrinks[p.id];
+          const own = ownEntry ? (ownEntry.amount || 0) : 0;
+          const ownReason = ownEntry ? (ownEntry.reason || "") : "";
+          const gifts = giftsByTarget[p.id] || [];
+          const receivedTotal = gifts.reduce((s, g) => s + g.amount, 0);
+          const totalRound = own + receivedTotal;
+          p.sips = (p.sips || 0) + totalRound;
+          return { player: p, own, ownReason, gifts, totalRound };
+        })
+        .sort((a, b) => b.totalRound - a.totalRound || (b.player.sips || 0) - (a.player.sips || 0));
+
+      this.state.drinkLedger = ledger;
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage" style="max-width:72rem;width:100%;">
+          <div class="pill-badge">${anon ? "🕵️ REVELACIÓN DE TRAGOS · ANÓNIMO" : "🍻 REVELACIÓN DE TRAGOS · ¡A BEBER!"}</div>
+          <h2 class="stage-title" style="margin:0.15rem 0 0.3rem;">¡Cuentas claras! Esto bebe cada uno esta ronda</h2>
+          <div class="drink-ledger-grid">
+            ${ledger
+              .map((e) => {
+                const cls = e.totalRound >= 4 ? "heavy" : e.totalRound === 0 ? "safe" : "";
+                const itemsHtml = [];
+                if (e.own > 0) {
+                  itemsHtml.push(`<div class="dl-gift-row own">📌 <strong>+${e.own} propio${e.own > 1 ? "s" : ""}</strong>${e.ownReason ? ` (${escapeHtml(e.ownReason)})` : ""}</div>`);
+                }
+                e.gifts.forEach((g) => {
+                  if (anon) {
+                    itemsHtml.push(`<div class="dl-gift-row anon">🎭 <strong>+${g.amount} 🍺</strong> — "${escapeHtml(g.phrase)}"</div>`);
+                  } else {
+                    itemsHtml.push(`<div class="dl-gift-row">🎯 <strong>+${g.amount} 🍺</strong> de ${g.fromAvatar} <strong>${escapeHtml(g.fromName)}</strong></div>`);
+                  }
+                });
+                if (itemsHtml.length === 0) {
+                  itemsHtml.push(`<div class="dl-gift-row">😌 ¡Te libraste por completo esta ronda!</div>`);
+                }
+                return `
+                  <div class="drink-ledger-card focusable ${cls}" tabindex="0">
+                    <div class="dl-head">
+                      <div class="dl-who">
+                        ${this.host.renderCharHtml ? this.host.renderCharHtml(e.player, "xs", e.totalRound > 0 ? "react" : "win") : e.player.avatar}
+                        <span>${escapeHtml(e.player.name)}</span>
+                      </div>
+                      <span class="dl-total">${e.totalRound > 0 ? `🍺 ${e.totalRound}` : "✨ 0"}</span>
+                    </div>
+                    <div class="dl-items">${itemsHtml.join("")}</div>
+                    <div class="dl-cum">Acumulado previa: <strong>${e.player.sips || 0} 🍺</strong></div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+          <div class="stage-actions" style="margin-top:0.45rem;">
+            <button class="tv-btn primary focusable" id="btn-dl-next" data-autofocus="true">${escapeHtml(ctx.nextLabel || "Siguiente ronda 🍺 ▶")}</button>
+          </div>
+        </div>
+      `;
+      this.broadcastAllMobileStates();
+      document.getElementById("btn-dl-next").onclick = () => {
+        if (typeof ctx.onComplete === "function") ctx.onComplete();
+      };
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    // ==================== 7B. CARRERA DE CABALLOS (PREVIA · 7 ETAPAS + 6 RETROCESOS) ====================
+    startHorseRaceGame(totalRaces = 3) {
+      this.maxRounds = totalRaces;
+      this.round = 0;
+      this.state.horsePaceMs = typeof this.state.customTime === "number" && this.state.customTime >= 400 ? this.state.customTime : 1050;
+      this.nextHorseRace();
+    }
+
+    nextHorseRace() {
+      this.clearTimers();
+      this.round++;
+      if (this.round > this.maxRounds) return this.showPodium(true);
+
+      this.phase = "HORSE_BET";
+      this.state.horseBets = {};
+      this.setTimerBadge(null);
+      this.setRoundBadge(this.maxRounds >= 99 ? `🐎 Carrera #${this.round}` : `🐎 Carrera ${this.round} / ${this.maxRounds}`);
+      if (window.PartyAudio) window.PartyAudio.playDrink();
+
+      this._renderHorseBetLobby();
+      this.broadcastAllMobileStates();
+
+      // Bots automatically pick a horse and bet 1-5 drinks
+      this.host.getActivePlayers().filter((p) => p.bot).forEach((bot) => {
+        this.scheduleBot(1200 + Math.random() * 2400, () => {
+          if (this.phase === "HORSE_BET" && !this.state.horseBets[bot.id]) {
+            const suit = HORSE_SUITS[Math.floor(Math.random() * HORSE_SUITS.length)].id;
+            const amount = 1 + Math.floor(Math.random() * 5);
+            this._onHorseAction(bot, { action: "horse_bet", suit, amount });
+          }
+        });
+      });
+    }
+
+    _renderHorseBetLobby() {
+      const players = this.host.getActivePlayers();
+      const bets = this.state.horseBets || {};
+      const placed = Object.keys(bets).length;
+
+      this.stageEl.innerHTML = `
+        <div class="game-card center-stage horse-stage">
+          <div class="pill-badge">🐎 CARRERA DE CABALLOS · APUESTAS (1–5 TRAGOS)</div>
+          <h2 class="stage-title" style="margin:0.1rem 0;">¡Elige tu caballo y apuesta desde el móvil!</h2>
+          <p class="stage-sub" style="margin:0;">🥇 1º: reparte ×2 · 🥈 2º: reparte mitad (bebe 1 si impar) · 🥉 3º: 0 · 💀 4º: bebe su apuesta</p>
+          <div class="horse-bet-grid">
+            ${HORSE_SUITS.map((h) => {
+              const backers = players.filter((p) => bets[p.id] && bets[p.id].suit === h.id);
+              return `
+                <div class="horse-bet-col" style="--hcol:${h.color}">
+                  <h4>${h.icon} ${h.name} ${h.horse}</h4>
+                  ${backers.length
+                    ? backers.map((p) => `<div class="horse-bet-chip"><span>${p.avatar} ${escapeHtml(p.name)}</span><strong>${bets[p.id].amount} 🍺</strong></div>`).join("")
+                    : `<div class="small-muted" style="text-align:center;">Sin apuestas aún</div>`}
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div id="vote-progress" class="vote-progress-pill">${placed} / ${players.length} apuestas confirmadas</div>
+          <div class="stage-actions">
+            <button class="tv-btn primary focusable" id="btn-horse-go" data-autofocus="true">🏁 ¡Dar la salida!</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btn-horse-go").onclick = () => this.launchHorseTrack();
+      window.PartyDPad.setScope("#screen-game", true);
+    }
+
+    _onHorseAction(player, msg) {
+      if (this.phase === "HORSE_BET" && msg.action === "horse_bet") {
+        if (!HORSE_SUITS.some((h) => h.id === msg.suit)) return;
+        const amount = Math.max(1, Math.min(5, Math.floor(Number(msg.amount) || 1)));
+        this.state.horseBets[player.id] = { suit: msg.suit, amount };
+        this.syncPlayer(player);
+        if (window.PartyAudio) window.PartyAudio.playVote();
+        this._renderHorseBetLobby();
+        const total = Object.keys(this.state.horseBets).length;
+        if (total >= this.host.getActivePlayers().length) {
+          this.transitionTimer = setTimeout(() => {
+            if (this.active && this.phase === "HORSE_BET") this.launchHorseTrack();
+          }, 800);
+        }
+      }
+    }
+
+    launchHorseTrack() {
+      this.clearTimers();
+      this.phase = "HORSE_RACE";
+      // Assign a default random bet for any player who didn't pick before start
+      this.host.getActivePlayers().forEach((p) => {
+        if (!this.state.horseBets[p.id]) {
+          this.state.horseBets[p.id] = {
+            suit: HORSE_SUITS[Math.floor(Math.random() * HORSE_SUITS.length)].id,
+            amount: 1,
+          };
+        }
+      });
+
+      // Authentic 40-card deck (9 remaining per suit): 6 face-down setback cards + 30 draw pile
+      const fullDeck = shuffle([
+        ...Array(9).fill("oros"),
+        ...Array(9).fill("copas"),
+        ...Array(9).fill("espadas"),
+        ...Array(9).fill("bastos"),
+      ]);
+      const setbackCards = fullDeck.splice(0, 6).map((suit, i) => ({ stage: i + 1, suit, flipped: false }));
+
+      this.state.horses = HORSE_SUITS.map((h) => ({ ...h, pos: 0 }));
+      this.state.horseDeck = fullDeck;
+      this.state.horseSetbacks = setbackCards;
+      this.state.horseFinishOrder = [];
+      this.state.horseLastCard = { text: "🏁 ¡SALIDA! Todos en la línea de partida", isSetback: false };
+      this.state.horsePendingSetbackStage = null;
+
+      if (window.PartyAudio) {
+        window.PartyAudio.setMusicMode("quiz_fast");
+        window.PartyAudio.playModeTransition();
+      }
+      this._renderHorseTrack();
+      this.broadcastAllMobileStates();
+      this._scheduleNextHorseStep(900);
+    }
+
+    _scheduleNextHorseStep(delayMs) {
+      this.transitionTimer = setTimeout(() => {
+        if (this.active && this.phase === "HORSE_RACE") this._stepHorseRace();
+      }, delayMs || this.state.horsePaceMs || 1050);
+    }
+
+    _stepHorseRace() {
+      if (this.phase !== "HORSE_RACE") return;
+      const horses = this.state.horses;
+      const finished = this.state.horseFinishOrder;
+
+      // 1. If a setback flip is pending (all 4 horses reached/passed stage S), execute the setback now!
+      if (this.state.horsePendingSetbackStage) {
+        const sIdx = this.state.horsePendingSetbackStage - 1;
+        const sb = this.state.horseSetbacks[sIdx];
+        this.state.horsePendingSetbackStage = null;
+        if (sb && !sb.flipped) {
+          sb.flipped = true;
+          // Prefer the dealt card's horse if still racing; otherwise pick a random unfinished horse so every setback creates drama!
+          const activeHorses = horses.filter((h) => !finished.includes(h.id));
+          let victim = activeHorses.find((h) => h.id === sb.suit);
+          if (!victim && activeHorses.length > 0) {
+            victim = activeHorses[Math.floor(Math.random() * activeHorses.length)];
+            sb.suit = victim.id;
+          }
+          if (victim) {
+            victim.pos = Math.max(0, victim.pos - 1);
+            this.state.horseLastCard = {
+              text: `🔄 ¡RETROCESO ETAPA ${sb.stage}! ${victim.icon} ${victim.name} retrocede 1 paso`,
+              isSetback: true,
+            };
+            if (window.PartyAudio) window.PartyAudio.playWrong();
+            if (window.PartyFX) window.PartyFX.flashScreen("rgba(239, 68, 68, 0.28)");
+          }
+        }
+        this._renderHorseTrack();
+        this._scheduleNextHorseStep();
+        return;
+      }
+
+      // 2. Draw next card from deck (reshuffle active suits if deck empties)
+      const racingIds = horses.filter((h) => !finished.includes(h.id)).map((h) => h.id);
+      if (racingIds.length <= 1) {
+        this._finishHorseRace();
+        return;
+      }
+
+      let drawnSuit = null;
+      while (!drawnSuit) {
+        if (this.state.horseDeck.length === 0) {
+          this.state.horseDeck = shuffle([
+            ...Array(6).fill("oros"),
+            ...Array(6).fill("copas"),
+            ...Array(6).fill("espadas"),
+            ...Array(6).fill("bastos"),
+          ]);
+        }
+        const cand = this.state.horseDeck.shift();
+        if (racingIds.includes(cand)) drawnSuit = cand;
+      }
+
+      const runner = horses.find((h) => h.id === drawnSuit);
+      runner.pos = Math.min(7, runner.pos + 1);
+      if (window.PartyAudio) window.PartyAudio.playCardFlip();
+
+      if (runner.pos >= 7 && !finished.includes(runner.id)) {
+        finished.push(runner.id);
+        const medals = ["🥇 1º", "🥈 2º", "🥉 3º"];
+        this.state.horseLastCard = {
+          text: `${medals[finished.length - 1] || "🏁"} ¡${runner.icon} ${runner.name} CRUZA LA META!`,
+          isSetback: false,
+        };
+        if (window.PartyAudio) window.PartyAudio.playCorrect();
+        if (window.PartyFX) window.PartyFX.burst(36, 0.85, 0.45);
+
+        // Once 3 horses finish, the 4th is immediately determined!
+        if (finished.length >= 3) {
+          const last = horses.find((h) => !finished.includes(h.id));
+          if (last) finished.push(last.id);
+          this._renderHorseTrack();
+          this.transitionTimer = setTimeout(() => {
+            if (this.active && this.phase === "HORSE_RACE") this._finishHorseRace();
+          }, 1400);
+          return;
+        }
+      } else {
+        this.state.horseLastCard = {
+          text: `🃏 Sale ${runner.icon} ${runner.name} — ¡avanza a etapa ${runner.pos}/7!`,
+          isSetback: false,
+        };
+      }
+
+      // 3. Check if ALL 4 horses have reached/passed an unflipped setback stage (1..6)!
+      const nextUnflipped = this.state.horseSetbacks.find((sb) => !sb.flipped && horses.every((h) => h.pos >= sb.stage));
+      if (nextUnflipped) {
+        this.state.horsePendingSetbackStage = nextUnflipped.stage;
+      }
+
+      this._renderHorseTrack();
+      this._scheduleNextHorseStep(nextUnflipped ? Math.max(700, Math.round(this.state.horsePaceMs * 0.85)) : this.state.horsePaceMs);
+    }
+
+    _renderHorseTrack() {
+      const horses = this.state.horses || [];
+      const bets = this.state.horseBets || {};
+      const players = this.host.getActivePlayers();
+      const finished = this.state.horseFinishOrder || [];
+      const setbacks = this.state.horseSetbacks || [];
+      const last = this.state.horseLastCard || { text: "🏁 Carrera en curso...", isSetback: false };
+      const rankLabels = ["🥇 1º", "🥈 2º", "🥉 3º", "💀 4º"];
+
+      this.stageEl.innerHTML = `
+        <div class="game-card horse-stage">
+          <div class="horse-top-strip">
+            <div class="pill-badge" style="margin:0;">🐎 CARRERA DE CABALLOS · 7 ETAPAS</div>
+            <div class="horse-drawn-card ${last.isSetback ? "setback" : ""}">${escapeHtml(last.text)}</div>
+            <button class="tv-btn secondary sm focusable" id="btn-horse-speed" data-autofocus="true">
+              ${this.state.horsePaceMs <= 700 ? "⚡ Velocidad: Turbo" : "⚡ Acelerar"}
+            </button>
+          </div>
+          <div class="horse-track-wrap">
+            ${horses
+              .map((h) => {
+                const fIdx = finished.indexOf(h.id);
+                const backers = players
+                  .filter((p) => bets[p.id] && bets[p.id].suit === h.id)
+                  .map((p) => `${p.name}(${bets[p.id].amount})`)
+                  .join(", ");
+                return `
+                  <div class="horse-lane" style="--hcol:${h.color}">
+                    <div class="horse-lane-meta">
+                      <div class="horse-lane-title">${h.icon} ${h.name}</div>
+                      <div class="horse-lane-bets">${escapeHtml(backers || "Sin apuestas")}</div>
+                    </div>
+                    ${Array.from({ length: 8 }, (_, col) => {
+                      const here = h.pos === col;
+                      return `
+                        <div class="horse-cell ${col === 7 ? "finish" : ""}">
+                          ${here ? `<div class="horse-token">${h.icon}${h.horse}</div>` : (col === 7 ? "🏁" : "")}
+                          ${here && fIdx >= 0 ? `<span class="horse-rank-badge">${rankLabels[fIdx]}</span>` : ""}
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                `;
+              })
+              .join("")}
+            <div class="horse-setback-row">
+              <div class="horse-setback-lbl">🔄 Retrocesos:</div>
+              <div style="text-align:center;font-size:0.72rem;color:#fde68a;font-weight:800;">SALIDA</div>
+              ${setbacks
+                .map((sb) => {
+                  const hs = HORSE_SUITS.find((x) => x.id === sb.suit);
+                  return `
+                    <div class="setback-card ${sb.flipped ? "flipped" : ""}">
+                      ${sb.flipped ? `<span>${hs ? hs.icon : "🃏"} -1</span>` : `<span>🂠 E${sb.stage}</span>`}
+                    </div>
+                  `;
+                })
+                .join("")}
+              <div style="text-align:center;font-size:0.76rem;color:#fde047;font-weight:900;">🏁 META</div>
+            </div>
+          </div>
+        </div>
+      `;
+      const spBtn = document.getElementById("btn-horse-speed");
+      if (spBtn) {
+        spBtn.onclick = () => {
+          this.state.horsePaceMs = this.state.horsePaceMs <= 700 ? 1050 : 520;
+          spBtn.textContent = this.state.horsePaceMs <= 700 ? "⚡ Velocidad: Turbo" : "⚡ Acelerar";
+        };
+      }
+      window.PartyDPad.setScope("#screen-game", false);
+    }
+
+    _finishHorseRace() {
+      this.clearTimers();
+      const order = this.state.horseFinishOrder || HORSE_SUITS.map((h) => h.id);
+      const bets = this.state.horseBets || {};
+      const selfDrinks = {};
+      const toAssign = {};
+
+      this.host.getActivePlayers().forEach((p) => {
+        const b = bets[p.id];
+        if (!b) return;
+        const rank = order.indexOf(b.suit) + 1; // 1, 2, 3, or 4
+        if (rank === 1) {
+          toAssign[p.id] = b.amount * 2;
+        } else if (rank === 2) {
+          // 2nd place distributes half (rounded up) and drinks 1 if odd to level it!
+          toAssign[p.id] = Math.ceil(b.amount / 2);
+          if (b.amount % 2 === 1) {
+            selfDrinks[p.id] = { amount: 1, reason: `2º caballo (apuesta impar de ${b.amount})` };
+          }
+        } else if (rank === 4) {
+          selfDrinks[p.id] = { amount: b.amount, reason: `4º caballo (${b.amount} apostados)` };
+        }
+        // rank === 3 -> 0 self, 0 assign
+      });
+
+      const podiumTxt = order
+        .map((sid, i) => {
+          const h = HORSE_SUITS.find((x) => x.id === sid);
+          return `${["🥇", "🥈", "🥉", "💀"][i]} ${h ? `${h.icon} ${h.name}` : sid}`;
+        })
+        .join("  ·  ");
+
+      const hasMore = this.round < this.maxRounds;
+      this.startDrinkAssignPhase({
+        selfDrinks,
+        toAssign,
+        title: `🏁 Resultado: ${podiumTxt}`,
+        subtitle: "Los ganadores (1º ×2 y 2º mitad) reparten sus tragos EN SECRETO desde el móvil.",
+        nextLabel: hasMore ? "🐎 Siguiente carrera ▶" : "🏆 Ver Podio de la Previa",
+        onComplete: () => (hasMore ? this.nextHorseRace() : this.showPodium(true)),
+      });
+    }
+
+    // ==================== 7. DRINK! PREVIAS (CARTAS CLÁSICAS) ====================
     nextDrinkRound() {
       this.clearTimers();
       this.round++;
@@ -4817,8 +6444,21 @@
       let msg = "";
       if (card.interactive === "speed_first") {
         const first = this.state.pressOrder[0];
-        if (first) { const fp = this.host.getPlayerById(first.id); if (fp) fp.score += 150; msg = `⚡ ¡${first.avatar} ${first.name} fue el más rápido y reparte ${card.sips} tragos!`; }
-        else msg = "Nadie pulsó a tiempo — ¡todos beben 1 trago!";
+        if (first) {
+          const fp = this.host.getPlayerById(first.id);
+          if (fp) fp.score += 150;
+          const sips = card.sips || 2;
+          this.startDrinkAssignPhase({
+            selfDrinks: {},
+            toAssign: { [first.id]: sips },
+            title: `⚡ ¡${first.name} fue el más rápido y reparte ${sips} tragos!`,
+            subtitle: "Reparto secreto desde el móvil.",
+            nextLabel: "Siguiente carta 🍻 ▶",
+            onComplete: () => this.nextDrinkRound(),
+          });
+          return;
+        }
+        msg = "Nadie pulsó a tiempo — ¡todos beben 1 trago!";
       } else {
         const loser = missing[0] || this.state.pressOrder[this.state.pressOrder.length - 1];
         if (loser) { const lp = this.host.getPlayerById(loser.id); if (lp) lp.sips = (lp.sips || 0) + (card.sips || 2); msg = `💣 ¡${loser.avatar} ${loser.name} fue el más lento! Bebe ${card.sips || 2} tragos 🍻`; }
@@ -4857,9 +6497,11 @@
       window.PartyDPad.setScope("#screen-game", true);
     }
 
-    // ==================== 8. MENTE VACUNA (HERD MENTALITY) ====================
-    startMenteVacuna(targetPts = 8) {
+    // ==================== 8. MENTE VACUNA (CLÁSICO, POPURRÍ Y EDICIÓN PREVIA 3 TRAGOS) ====================
+    startMenteVacuna(targetPts = 8, isDrinkCow = false) {
+      this.state.drinkCowMode = Boolean(isDrinkCow);
       this.state.targetPts = targetPts;
+      this.maxRounds = targetPts;
       this.state.cowDeck = window.PartyContent.getPool("mente_vacuna", [1, 2, 3]);
       this.state.pinkCowHolderId = null;
       this.round = 0;
@@ -4868,7 +6510,10 @@
 
     nextCowRound() {
       this.clearTimers();
-      this.round++;
+      const isPop = this.gameId === "popurri";
+      const isDrinkCow = Boolean(this.state.drinkCowMode);
+      if (!isPop) this.round++;
+      if (isDrinkCow && this.round > this.maxRounds) return this.showPodium(true);
       if (!this.state.cowDeck || this.state.cowDeck.length === 0) {
         this.state.cowDeck = window.PartyContent.getPool("mente_vacuna", [1, 2, 3]);
       }
@@ -4880,17 +6525,23 @@
 
       const allPlayers = this.host.getActivePlayers();
       const pinkHolder = this.host.getPlayerById(this.state.pinkCowHolderId);
-      this.setRoundBadge(`Ronda ${this.round} · Objetivo: ${this.state.targetPts} 🐮`);
+      this.setRoundBadge(
+        isPop
+          ? `Popurrí ${this.round}/${this.maxRounds} · 🐄 Mente Vacuna`
+          : isDrinkCow
+            ? `🍺 Mente Vacuna · Ronda ${this.round}/${this.maxRounds}`
+            : `Ronda ${this.round} · Objetivo: ${this.state.targetPts} 🐮`
+      );
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage cow-stage">
           <div class="buzz-top-pills">
-            <span class="pill-badge">🐄 MENTE VACUNA</span>
+            <span class="pill-badge">${isDrinkCow ? "🍺🐄 MENTE VACUNA (PREVIA)" : "🐄 MENTE VACUNA"}</span>
             <span class="pill-badge alt">${escapeHtml(prompt.cat || "Rebaño")}</span>
             ${pinkHolder ? `<span class="pill-badge pink-cow-pill">🩷 Vaca Rosa: ${pinkHolder.avatar} ${escapeHtml(pinkHolder.name)}</span>` : ""}
           </div>
           <h2 class="game-question q-bounce">${escapeHtml(prompt.q)}</h2>
-          <p class="stage-sub">Escribe en tu móvil lo mismo que crees que dirá la MAYORÍA del grupo.</p>
+          <p class="stage-sub">${isDrinkCow ? "Mayoría = mandas 3 tragos en secreto · Ni mayoría ni solo = 0 · 🩷 Vaca Rosa = bebes 3." : "Escribe en tu móvil lo mismo que crees que dirá la MAYORÍA del grupo."}</p>
           <div class="vote-progress-pill" id="cow-progress">0 / ${allPlayers.length} respuestas</div>
           ${this._renderLiveDeskDock()}
         </div>
@@ -4990,23 +6641,40 @@
       const topTied = clusters.filter((c) => c.items.length === topCount).length > 1;
       const hasMajority = topCount >= 2 && !topTied;
 
-      let headline = "🤷 ¡Empate! Nadie suma puntos esta ronda";
+      const isPop = this.gameId === "popurri";
+      const isDrinkCow = Boolean(this.state.drinkCowMode);
+      const majPts = isPop ? 180 : 1;
+      const pinkPen = isPop ? 60 : 1;
+      this.state.cowDrinkMajorityIds = new Set();
+      this.state.cowDrinkPinkId = null;
+
+      let headline = isDrinkCow ? "🤷 ¡Empate! Nadie reparte tragos esta ronda" : "🤷 ¡Empate! Nadie suma puntos esta ronda";
       if (hasMajority) {
         clusters[0].isMajority = true;
-        clusters[0].items.forEach(({ player }) => (player.score += 1));
-        headline = `🐮 ¡MAYORÍA! "${clusters[0].label}" (+1 punto a los ${clusters[0].items.length} que coincidieron)`;
+        if (isDrinkCow) {
+          clusters[0].items.forEach(({ player }) => this.state.cowDrinkMajorityIds.add(player.id));
+          headline = `🐮 ¡MAYORÍA! "${clusters[0].label}" — Reparten 3 🍺 cada uno (${clusters[0].items.length} ganadores)`;
+        } else {
+          clusters[0].items.forEach(({ player }) => (player.score += majPts));
+          headline = `🐮 ¡MAYORÍA! "${clusters[0].label}" (+${majPts} ${isPop ? "pts" : "punto"} a los ${clusters[0].items.length} que coincidieron)`;
+        }
         if (window.PartyFX) window.PartyFX.burst(42, 0.5, 0.4);
       }
 
-      // If EXACTLY ONE player is alone (lone outlier), they lose -1 point (Pink Cow penalty!)
+      // If EXACTLY ONE player is alone (lone outlier), Pink Cow penalty!
       const loneClusters = clusters.filter((c) => c.items.length === 1);
       let pinkMsg = "";
       if (loneClusters.length === 1 && clusters.length > 1) {
         const victim = loneClusters[0].items[0].player;
-        victim.score = Math.max(0, victim.score - 1);
         this.state.pinkCowHolderId = victim.id;
         loneClusters[0].isPinkCow = true;
-        pinkMsg = `🩷 ¡VACA ROSA! ${victim.avatar} ${victim.name} se quedó SOLO con "${loneClusters[0].items[0].raw}" y pierde -1 punto`;
+        if (isDrinkCow) {
+          this.state.cowDrinkPinkId = victim.id;
+          pinkMsg = `🩷 ¡VACA ROSA! ${victim.avatar} ${victim.name} se quedó SOLO con "${loneClusters[0].items[0].raw}" → ¡BEBE 3 TRAGOS! 🍺`;
+        } else {
+          victim.score = Math.max(0, victim.score - pinkPen);
+          pinkMsg = `🩷 ¡VACA ROSA! ${victim.avatar} ${victim.name} se quedó SOLO con "${loneClusters[0].items[0].raw}" y pierde -${pinkPen} ${isPop ? "pts" : "punto"}`;
+        }
       } else {
         this.state.pinkCowHolderId = null;
       }
@@ -5034,7 +6702,9 @@
             player,
             raw,
             colorClass: c.colorClass,
-            delta: c.isMajority ? "+1 🐮" : c.isPinkCow ? "-1 🩷" : c.items.length >= 2 ? `×${c.items.length}` : "Solo",
+            delta: isDrinkCow
+              ? (c.isMajority ? "🎯 Manda 3 🍺" : c.isPinkCow ? "🩷 Bebe 3 🍺" : "0 🍺")
+              : (c.isMajority ? `+${majPts} 🐮` : c.isPinkCow ? `-${pinkPen} 🩷` : c.items.length >= 2 ? `×${c.items.length}` : "Solo"),
             isMajority: Boolean(c.isMajority),
             isPinkCow: Boolean(c.isPinkCow),
           });
@@ -5057,9 +6727,11 @@
     }
 
     _renderCowReveal() {
+      const isPop = this.gameId === "popurri";
+      const isDrinkCow = Boolean(this.state.drinkCowMode);
       const orderedCards = this.state.cowRevealCards || [];
       const adjMap = this.state.cowAdminAdj || {};
-      const winners = this.host.getActivePlayers().filter((p) => p.score >= this.state.targetPts);
+      const winners = (isPop || isDrinkCow) ? [] : this.host.getActivePlayers().filter((p) => p.score >= this.state.targetPts);
 
       this.stageEl.innerHTML = `
         <div class="game-card center-stage cow-stage">
@@ -5069,25 +6741,30 @@
             ${orderedCards
               .map((card) => {
                 const adj = adjMap[card.player.id] || 0;
-                const adjTag = adj !== 0 ? ` <span class="cow-adj-tag">⚖️ ${adj > 0 ? `+${adj}` : adj}</span>` : "";
+                const isMajNow = isDrinkCow && this.state.cowDrinkMajorityIds && this.state.cowDrinkMajorityIds.has(card.player.id);
+                const effDelta = isDrinkCow
+                  ? (isMajNow ? "🎯 Manda 3 🍺" : card.isPinkCow ? "🩷 Bebe 3 🍺" : "0 🍺")
+                  : card.delta;
+                const adjTag = !isDrinkCow && adj !== 0 ? ` <span class="cow-adj-tag">⚖️ ${adj > 0 ? `+${adj}` : adj}</span>` : (isDrinkCow && adj !== 0 ? ` <span class="cow-adj-tag">⚖️ Admin</span>` : "");
+                const effClass = isDrinkCow && isMajNow ? "cow-g-maj" : card.colorClass;
                 return `
-              <div class="cow-pcard ${card.colorClass} ${card.isPinkCow ? "stage-fail-shake" : ""}">
+              <div class="cow-pcard ${effClass} ${card.isPinkCow ? "stage-fail-shake" : ""}">
                 <div class="cow-pcard-top">
-                  ${this.host.renderCharHtml ? this.host.renderCharHtml(card.player, "xs", card.isMajority ? "win" : card.isPinkCow ? "fail" : "idle") : `<span class="cow-pav">${card.player.avatar}</span>`}
+                  ${this.host.renderCharHtml ? this.host.renderCharHtml(card.player, "xs", (isMajNow || card.isMajority) ? "win" : card.isPinkCow ? "fail" : "idle") : `<span class="cow-pav">${card.player.avatar}</span>`}
                   <span class="cow-pname">${escapeHtml(card.player.name)}</span>
-                  <span class="cow-pdelta">${card.delta}${adjTag}</span>
+                  <span class="cow-pdelta">${effDelta}${adjTag}</span>
                 </div>
                 <div class="cow-panswer">"${escapeHtml(card.raw)}"</div>
-                <div class="cow-pscore">Total: ${card.player.score}/${this.state.targetPts} pts</div>
+                <div class="cow-pscore">${isDrinkCow ? `Acumulado: ${card.player.sips || 0} 🍺` : isPop ? `Total: ${card.player.score} pts` : `Total: ${card.player.score}/${this.state.targetPts} pts`}</div>
               </div>
             `;
               })
               .join("")}
           </div>
-          <p class="small-muted" style="margin:0 0 0.35rem;">👑 El Admin puede ajustar +1 / -1 desde su móvil si dos respuestas significan lo mismo (ej: fútbol / soccer).</p>
+          <p class="small-muted" style="margin:0 0 0.35rem;">👑 El Admin puede ajustar desde su móvil ${isDrinkCow ? "(+1 para incluir sinónimos en la mayoría de 3 tragos)" : `${isPop ? "+90 / -90" : "+1 / -1"} si dos respuestas significan lo mismo (ej: fútbol / soccer)`}.</p>
           <div class="stage-actions">
             <button class="tv-btn primary focusable" id="btn-cow-next" data-autofocus="true">
-              ${winners.length ? "🏆 ¡Ver Ganador!" : "Siguiente pregunta 🐄 ▶"}
+              ${isDrinkCow ? "🍻 Repartir tragos en secreto ▶" : isPop ? "Siguiente ronda Popurrí ▶" : (winners.length ? "🏆 ¡Ver Ganador!" : "Siguiente pregunta 🐄 ▶")}
             </button>
           </div>
         </div>
@@ -5095,7 +6772,32 @@
 
       this.broadcastAllMobileStates();
       document.getElementById("btn-cow-next").onclick = () => {
-        if (winners.length) {
+        if (isDrinkCow) {
+          const toAssign = {};
+          const selfDrinks = {};
+          (this.state.cowDrinkMajorityIds || new Set()).forEach((pid) => {
+            toAssign[pid] = 3;
+          });
+          if (this.state.cowDrinkPinkId) {
+            selfDrinks[this.state.cowDrinkPinkId] = { amount: 3, reason: "🩷 Vaca Rosa (se quedó solo)" };
+          }
+          const hasMore = this.round < this.maxRounds;
+          if (Object.keys(toAssign).length === 0 && Object.keys(selfDrinks).length === 0) {
+            if (hasMore) this.nextCowRound();
+            else this.showPodium(true);
+            return;
+          }
+          this.startDrinkAssignPhase({
+            selfDrinks,
+            toAssign,
+            title: "🐄 Mente Vacuna — Reparto secreto de tragos",
+            subtitle: "Los ganadores de la mayoría mandan 3 tragos en secreto · Vaca Rosa bebe 3.",
+            nextLabel: hasMore ? "Siguiente pregunta 🐄 ▶" : "🏆 Ver Podio de la Previa",
+            onComplete: () => (hasMore ? this.nextCowRound() : this.showPodium(true)),
+          });
+        } else if (isPop) {
+          this.nextPopurriRound();
+        } else if (winners.length) {
           this.showPodium(false, winners.map((w) => w.id));
         } else {
           this.nextCowRound();
@@ -5519,5 +7221,7 @@
   }
 
   window.PARTY_GAMES = GAME_CATALOG;
+  window.PARTY_PREVIA_GAMES = PREVIA_CATALOG;
+  window.PARTY_ANON_DRINK_PHRASES = ANON_DRINK_PHRASES;
   window.PartyGameRunner = GameRunner;
 })();

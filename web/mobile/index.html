@@ -23,8 +23,8 @@
   <!-- VIEW 1: JOIN OR RECLAIM SLOT -->
   <main id="view-join" class="m-main">
     <section id="reclaim-box" class="card reclaim-card hidden">
-      <h3>🔄 ¿Te desconectaste? Recupera tu puesto</h3>
-      <p class="small">Toca tu personaje para volver sin perder puntos ni progreso:</p>
+      <h3>🔄 Jugadores offline — Recupera tu puesto</h3>
+      <p class="small">¿Te saliste de la partida? Pulsa tu personaje para volver sin duplicarte ni perder tus puntos:</p>
       <div id="reclaim-list" class="reclaim-list"></div>
     </section>
 
@@ -94,6 +94,11 @@
       <div id="admin-bar-actions" class="admin-bar-actions"></div>
     </div>
   </main>
+
+  <!-- SURPRISE REFLEX ALERT OVERLAY (DOES NOT WIPE ACTIVE GAME VIEW UNDERNEATH!) -->
+  <div id="m-reflex-overlay" class="m-modal reflex-m-overlay hidden">
+    <div class="m-modal-card reflex-m-card" id="m-reflex-card"></div>
+  </div>
 
   <!-- MOBILE CONTENT EDITOR & SUGGESTIONS MODAL -->
   <div id="m-editor-modal" class="m-modal hidden">
